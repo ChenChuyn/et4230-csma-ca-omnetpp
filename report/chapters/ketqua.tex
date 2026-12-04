@@ -1,3 +1,75 @@
 \chapter{Kết quả và phân tích}\label{chap:ketqua}
 \input{chapters/ketqua_plots}
-\begin{figure}[H]\centering\plotLoad{thr}{Thông lượng (Mbit/s)}{ymin=0}\caption{S2 (tạm).}\end{figure}
+
+Mỗi điểm trên đồ thị là trung bình của 5 lần lặp, kèm nửa khoảng tin cậy 95\%. Thanh sai số ở hầu hết các điểm nhỏ hơn kích thước ký hiệu. Đường nét đứt là kết quả mô hình Bianchi (Mục~\ref{sec:bianchi}), tính bằng \texttt{scripts/bianchi.py} với cùng tham số thời gian. Trong chương này, \emph{quan sát} là số đo trực tiếp từ mô phỏng, còn \emph{giải thích} là suy luận của nhóm dựa trên lý thuyết ở Chương~\ref{chap:lythuyet}.
+
+\section{S1 -- Ảnh hưởng của số trạm}\label{sec:s1}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSthr}\caption{Thông lượng bão hòa}\label{fig:s1-thr}\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSp}\caption{Tỷ lệ truy nhập thất bại}\label{fig:s1-p}\end{subfigure}
+\caption{S1: thông lượng và tỷ lệ thử lại theo số trạm $N$, tải bão hòa.}\label{fig:s1}
+\end{figure}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{Tỷ lệ thử lại khớp mô hình Bianchi.} Tỷ lệ thử lại tăng đơn điệu từ $0{,}11$ ($N=2$) lên $0{,}60$ ($N=50$). Ở mọi $N$, giá trị mô phỏng lệch xác suất va chạm có điều kiện $p$ của Bianchi không quá $0{,}015$ (Hình~\ref{fig:s1-p}). Đây là đại lượng mà mô phỏng và mô hình khớp nhau tốt nhất.
+  \item \textbf{Thông lượng truy nhập cơ bản đạt cực đại ở $N=2$.} Thông lượng là $25{,}19$~Mbit/s khi $N=2$, cao hơn $N=1$ ($24{,}57$~Mbit/s), rồi giảm dần còn $17{,}72$~Mbit/s ở $N=50$, tức giảm 30\% so với cực đại.
+  \item \textbf{Mô phỏng thấp hơn Bianchi gốc nhưng gần biến thể EIFS.} Thông lượng mô phỏng thấp hơn mô hình Bianchi gốc từ 3\% ($N=2$) đến 11\% ($N=50$). Biến thể tính thêm EIFS sau va chạm cho sai lệch nhỏ hơn: tối đa 1{,}6\% khi $N\le 30$ và 2{,}6\% khi $N=50$.
+  \item \textbf{Thông lượng RTS/CTS gần như không đổi.} Với RTS/CTS, thông lượng chỉ dao động trong khoảng $17{,}8$--$20{,}1$~Mbit/s. Ở $N\le 30$ nó thấp hơn truy nhập cơ bản, còn ở $N=50$ hai cơ chế cho kết quả xấp xỉ nhau ($17{,}84$ so với $17{,}72$~Mbit/s).
+  \item \textbf{Công bằng giữ ở mức cao, trễ tăng gần tuyến tính.} Chỉ số Jain luôn lớn hơn $0{,}98$. Trễ đầu-cuối tăng gần tuyến tính theo $N$, từ 16~ms lên khoảng 1{,}1~s.
+\end{itemize}
+
+\paragraph{Giải thích.}
+\begin{itemize}
+  \item \textbf{Cực đại ở $N=2$.} Khi chỉ có một trạm, kênh rỗi trung bình $CW_{\min}/2 = 7{,}5$ khe trước mỗi khung. Khi có hai trạm, kênh rỗi đến lúc bộ đếm \emph{nhỏ hơn} trong hai bộ đếm về 0, nên thời gian rỗi giảm nhiều hơn phần thời gian mất do va chạm.
+  \item \textbf{Thông lượng giảm khi $N$ tăng.} Khi $N$ tăng, xác suất để hai trạm cùng chọn một khe tăng theo. Mỗi va chạm chiếm trọn thời gian của một khung DATA dài (khoảng 180~$\mu$s ở 54~Mbit/s), sau đó các trạm còn phải chờ EIFS.
+  \item \textbf{Vai trò của EIFS.} Mô hình gốc của Bianchi coi thời gian va chạm bằng thời gian khung cộng DIFS. Trên thực tế, các trạm nghe thấy khung hỏng phải chờ EIFS ($\approx 88\,\mu$s), dài hơn DIFS. Vì vậy biến thể có EIFS gần mô phỏng hơn.
+  \item \textbf{RTS/CTS ít nhạy với va chạm.} Với RTS/CTS, va chạm chỉ xảy ra trên khung RTS ngắn, nên thông lượng ít phụ thuộc vào $N$. Bù lại, mỗi khung thành công phải trả thêm RTS, CTS và hai SIFS. Ở 54~Mbit/s, phần phụ phí này lớn so với thời gian truyền 1000~B dữ liệu, nên RTS/CTS chỉ hòa vốn khi $N$ rất lớn. Mô hình Bianchi dự đoán điểm cắt nằm giữa $N=30$ và $N=50$, và mô phỏng cho thấy điều tương tự.
+  \item \textbf{Trễ tăng tuyến tính.} Đây là hệ quả của tải bão hòa: hàng đợi 50 gói luôn đầy, nên trễ xấp xỉ bằng $50$ lần thời gian phục vụ trung bình của một trạm. Thời gian phục vụ này tỷ lệ với $N$ vì kênh được chia đều cho $N$ trạm.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{S1: thông lượng (Mbit/s) và tỷ lệ thử lại, truy nhập cơ bản, so với mô hình Bianchi.}\label{tab:s1}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & Mô phỏng & Bianchi gốc & Bianchi + EIFS & Thử lại (mô phỏng) & $p$ (Bianchi)\\
+\midrule
+1 & $24{,}57$ & $24{,}58$ & $24{,}58$ & $0$ & $0$\\
+2 & $25{,}19$ & $25{,}89$ & $25{,}60$ & $0{,}110$ & $0{,}105$\\
+5 & $24{,}06$ & $25{,}15$ & $24{,}32$ & $0{,}261$ & $0{,}272$\\
+10 & $22{,}46$ & $23{,}79$ & $22{,}62$ & $0{,}369$ & $0{,}384$\\
+20 & $20{,}63$ & $22{,}24$ & $20{,}80$ & $0{,}470$ & $0{,}481$\\
+30 & $19{,}44$ & $21{,}25$ & $19{,}68$ & $0{,}527$ & $0{,}533$\\
+50 & $17{,}72$ & $19{,}90$ & $18{,}19$ & $0{,}602$ & $0{,}595$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{S2 -- Ảnh hưởng của tải}\label{sec:s2}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{thr}{Thông lượng (Mbit/s)}{ymin=0}}\caption{Thông lượng}\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{pdr}{PDR}{ymin=0,ymax=1.05}}\caption{PDR}\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{delay_ms}{Trễ trung bình (ms)}{ymode=log}}\caption{Trễ (thang log)}\end{subfigure}
+\caption{S2: $N=10$, tải tổng $L$ tăng từ 2 đến 40~Mbit/s.}\label{fig:s2}
+\end{figure}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{Chưa bão hòa ($L\le 20$~Mbit/s).} Thông lượng bằng tải đưa vào, PDR $\approx 1$, và trễ chỉ tăng từ $0{,}20$ lên $1{,}0$~ms.
+  \item \textbf{Bão hòa ($L\ge 25$~Mbit/s).} Thông lượng dừng ở $22{,}5$~Mbit/s, đúng bằng thông lượng bão hòa của $N=10$ trong S1 ($22{,}46$~Mbit/s). PDR giảm còn $0{,}56$ khi $L=40$~Mbit/s, trễ tăng vọt lên 100--170~ms, và tỷ lệ thử lại tăng từ $0{,}12$ lên $0{,}37$.
+\end{itemize}
+
+\paragraph{Giải thích.}
+\begin{itemize}
+  \item \textbf{Điểm gãy.} Điểm gãy nằm giữa 20 và 25~Mbit/s, tức là lúc tải vượt thông lượng bão hòa. Từ đó hàng đợi MAC đầy, gói bị bỏ vì tràn hàng đợi (PDR giảm), và trễ bị chi phối bởi thời gian chờ trong hàng đợi.
+  \item \textbf{Va chạm ở tải nhẹ.} Ở tải nhẹ, phần lớn gói đến lúc kênh rỗi, nên trạm phát ngay sau DIFS mà không phải backoff. Va chạm hiếm, với tỷ lệ thử lại dưới 2\% khi $L\le 10$~Mbit/s.
+  \item \textbf{PDR nhỉnh hơn 1.} Ở $L=20$~Mbit/s, PDR đo được là $1{,}00007$, lớn hơn 1. Đây là hiệu ứng biên của warm-up: vài gói phát trước $t=1$~s nhưng nhận sau $t=1$~s vẫn được đếm ở sink. Sai số này nhỏ hơn $10^{-4}$, không ảnh hưởng tới kết luận.
+\end{itemize}
+
+% S3–S5: điền sau khi batch xong

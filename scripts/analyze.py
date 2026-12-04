@@ -45,6 +45,7 @@ def metrics(run):
     # trễ trung bình có trọng số theo số gói của từng luồng
     dsum = sum(v * sc.get((m, "endToEndDelay:histogram:count"), 0) for m, n, v in s
                if is_sink_app(m) and n == "endToEndDelay:histogram:mean")
+    dcnt = tot(is_sink_app, "endToEndDelay:histogram:count")  # thiếu histogram -> nan, không ghi 0
     # Số lần truy nhập kênh: khung DATA (RTS tắt) hoặc khung RTS (RTS bật; mỗi DATA thành công kèm 1 RTS thành công).
     # Bit Retry không được INET đặt cho RTS phát lại nên dùng: thất bại = truy nhập - thành công.
     frames = tot(lambda m: is_sta(m) and m.endswith(".mac.dcf"), "packetSentToPeer:count")
@@ -54,7 +55,7 @@ def metrics(run):
     out = {
         "thr": rxb * 8 / T_MEAS / 1e6,
         "pdr": rx / sent if sent else 0.0,
-        "delay_ms": dsum / rx * 1e3 if rx else 0.0,
+        "delay_ms": dsum / dcnt * 1e3 if dcnt else float("nan"),
         "retry": 1 - rx / att if att else 0.0,
         "drop_rl": drop_rl,
         "jain": jain(list(flows.values())),
@@ -72,10 +73,12 @@ def aggregate(runs, keys):
     for g, ms in sorted(groups.items(), key=lambda kv: [float(x) for x in kv[0]]):
         row = dict(zip(keys, g))
         row["n"] = len(ms)
+        if len(ms) != 5:
+            print("CẢNH BÁO: điểm", dict(zip(keys, g)), "có", len(ms), "lần chạy (cần 5)", file=sys.stderr)
         for name in ms[0]:
             vals = [m[name] for m in ms]
             row[name] = st.mean(vals)
-            row[name + "_ci"] = T95.get(len(vals) - 1, 1.96) * st.stdev(vals) / len(vals) ** 0.5 if len(vals) > 1 else 0.0
+            row[name + "_ci"] = T95[len(vals) - 1] * st.stdev(vals) / len(vals) ** 0.5 if len(vals) - 1 in T95 else float("nan")
         rows.append(row)
     return rows
 

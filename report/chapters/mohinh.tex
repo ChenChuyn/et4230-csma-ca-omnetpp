@@ -89,10 +89,15 @@ Mỗi lần chạy ghi các đại lượng vô hướng (\emph{scalar}) của I
   \item \textbf{Throughput}: tổng \texttt{packetReceived:sum(packetBytes)} của các \texttt{UdpSink} $\times 8 / 10$~s (chỉ tính tải trọng UDP).
   \item \textbf{PDR}: tổng \texttt{packetReceived:count} tại sink / tổng \texttt{packetSent:count} của các \texttt{UdpBasicApp}. Gói bị mất do tràn hàng đợi MAC hoặc vượt retry limit đều làm giảm PDR.
   \item \textbf{Trễ}: \texttt{endToEndDelay:mean} của từng sink, lấy trung bình có trọng số theo số gói; gồm trễ hàng đợi, trễ truy nhập và trễ truyền.
-  \item \textbf{Tỷ lệ thử lại}: \texttt{packetSentToPeerWithRetry:count} / \texttt{packetSentToPeer:count} tại mô-đun \texttt{dcf} của các trạm phát ..
+  \item \textbf{Tỷ lệ thử lại}: $1 - (\text{số khung DATA nhận thành công}) / (\text{số lần phát})$. Khi RTS/CTS tắt, số lần phát là số khung DATA do \texttt{dcf} các trạm gửi xuống PHY. Khi RTS/CTS bật, INET không đặt bit Retry cho khung RTS gửi lại, nên nhóm lấy số lần phát bằng tổng số khung (RTS và DATA) trừ đi số khung DATA thành công. Theo định nghĩa này, mỗi lần tranh chấp thất bại được tính đúng một lần.
   \item \textbf{Fairness}: chỉ số Jain trên thông lượng của các luồng.
 \end{itemize}
 Mỗi điểm trên đồ thị là trung bình 5 lần lặp, thanh sai số là nửa khoảng tin cậy 95\% theo phân phối Student $t$ với 4 bậc tự do.
 
 \section{Kiểm thử mô hình}\label{sec:kiemthu}
-\TODO{điền sau}
+Trước khi chạy các kịch bản, nhóm kiểm tra mô hình ở hai trường hợp có lời giải phân tích (số liệu lấy từ S1, RTS/CTS tắt, 5 lần lặp):
+\begin{itemize}
+  \item \textbf{$N=1$, không có tranh chấp.} Mỗi khung chỉ chờ DIFS và backoff trung bình $CW_{\min}/2=7{,}5$ khe rồi phát DATA, SIFS, ACK. Thông lượng mô phỏng là $24{,}57\pm0{,}02$~Mbit/s, còn công thức Bianchi với cùng tham số thời gian cho $24{,}58$~Mbit/s. Hai giá trị lệch nhau dưới $0{,}1\%$, nghĩa là các tham số thời gian (slot, SIFS, DIFS, phần mở rộng tín hiệu 6~$\mu$s, kích thước MPDU 1064~B) trong mô hình khớp với tính toán tay.
+  \item \textbf{$N=2$, có va chạm.} Tỷ lệ thử lại mô phỏng là $0{,}110\pm0{,}002$, gần xác suất va chạm có điều kiện $p=0{,}105$ của mô hình Bianchi. Thông lượng mô phỏng $25{,}19$~Mbit/s thấp hơn mô hình gốc ($25{,}89$~Mbit/s) khoảng $2{,}7\%$ và gần hơn với biến thể có tính EIFS sau va chạm ($25{,}60$~Mbit/s), phù hợp với việc INET áp dụng EIFS khi nhận khung lỗi.
+\end{itemize}
+Ở tải bão hòa, PDR thấp ($0{,}61$ khi $N=1$) không phải do lỗi kênh mà do nguồn phát 40~Mbit/s vượt khả năng kênh nên hàng đợi MAC tràn. Vì vậy ở S1 và S3, nhóm dùng thông lượng và tỷ lệ thử lại làm chỉ tiêu chính, còn PDR chỉ có ý nghĩa ở S2 và S5.
