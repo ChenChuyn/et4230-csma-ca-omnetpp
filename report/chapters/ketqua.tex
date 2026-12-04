@@ -3,7 +3,7 @@
 
 Mỗi điểm trên đồ thị là trung bình của 5 lần lặp, kèm nửa khoảng tin cậy 95\%. Thanh sai số ở hầu hết các điểm nhỏ hơn kích thước ký hiệu. Đường nét đứt là kết quả mô hình Bianchi (Mục~\ref{sec:bianchi}), tính bằng \texttt{scripts/bianchi.py} với cùng tham số thời gian. Trong chương này, \emph{quan sát} là số đo trực tiếp từ mô phỏng, còn \emph{giải thích} là suy luận của nhóm dựa trên lý thuyết ở Chương~\ref{chap:lythuyet}.
 
-\paragraph{Diễn biến trao đổi bản tin.} Đầu mỗi mục, trước các số liệu thống kê, nhóm trình bày mạng hoạt động thế nào trong một đoạn ngắn (dưới 2,5~ms) của một lần chạy thật. Các bảng diễn biến được sinh tự động bởi \texttt{scripts/steps.py} từ log sự kiện chi tiết của Cmdenv, nên mỗi hàng là một sự kiện mô phỏng có thật. Cột $t$ tính bằng $\mu$s kể từ mốc $t_0$ ghi ở chú thích bảng; hàng màu đỏ là va chạm hoặc lần phát thất bại. Khi RTS/CTS tắt, mọi lần gửi gói đều theo các bước sau:
+\paragraph{Diễn biến trao đổi bản tin.} Đầu mỗi mục, trước các số liệu thống kê, nhóm trình bày mạng hoạt động thế nào trong một đoạn ngắn (dưới 2,5~ms) của một lần chạy thật. Các bảng diễn biến (Phụ lục~\ref{app:steps}) được sinh tự động bởi \texttt{scripts/steps.py} từ log sự kiện chi tiết của Cmdenv, nên mỗi hàng là một sự kiện mô phỏng có thật. Cột $t$ tính bằng $\mu$s kể từ mốc $t_0$ ghi ở chú thích bảng; hàng màu đỏ là va chạm hoặc lần phát thất bại. Khi RTS/CTS tắt, mọi lần gửi gói đều theo các bước sau:
 \begin{enumerate}
   \item Gói từ tầng UDP/IP xuống hàng đợi MAC của trạm.
   \item Trạm bắt đầu tranh chấp: rút ngẫu nhiên số khe backoff trong $[0, CW]$. Nếu kênh đã rỗi liên tục quá DIFS lúc gói tới, trạm được phát ngay, không cần đếm lùi.
@@ -32,7 +32,6 @@ Bảng~\ref{tab:steps-s1} lấy từ lần chạy $N=5$ (lần lặp 0). Mọi t
   \item \textbf{Bước 17--24: tách ra sau khi tăng $CW$.} sta[3] phát lại trước và thành công. sta[1] đếm được 1 khe thì kênh bận, nên đóng băng ở 8 khe; sau ACK nó đếm tiếp và phát lại gói 2 tại 998,8~$\mu$s, tức 597~$\mu$s sau lần phát đầu. Riêng sta[3] sau khi thành công trở về $CW=15$ (bước 22).
 \end{itemize}
 Diễn biến này cho thấy vì sao thông lượng giảm khi $N$ tăng: càng nhiều trạm thì càng dễ có hai bộ đếm về 0 cùng một khe (tỷ lệ thử lại tăng từ $0{,}11$ khi $N=2$ lên $0{,}60$ khi $N=50$), và mỗi va chạm làm mất trọn một khoảng DATA cộng thời gian chờ ACK.
-\input{figs/steps_s1}
 
 \subsection{Kết quả thống kê}
 \begin{figure}[H]
@@ -89,7 +88,6 @@ Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$,
   \item \textbf{Bước 19--21:} sink thu đúng và trả ACK; không có va chạm nào trong cả khoảng 1~ms.
 \end{itemize}
 Ở tải nhẹ, kênh rỗi phần lớn thời gian (trong 1~ms chỉ có 3 khung DATA) và hiếm khi hai trạm có gói cùng lúc, nên va chạm hiếm và trễ chỉ cỡ một lần gửi DATA--ACK. Điều này khớp với trễ $0{,}20$~ms đo được ở $L=2$~Mbit/s (Hình~\ref{fig:s2}). Khi $L$ vượt điểm bão hòa, hàng đợi của mọi trạm luôn có gói và các trạm luôn tranh chấp, nên diễn biến chuyển sang dạng như Bảng~\ref{tab:steps-s1}.
-\input{figs/steps_s2}
 
 \subsection{Kết quả thống kê}
 \begin{figure}[H]
@@ -117,7 +115,7 @@ Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$,
 
 \section{S3 -- Ảnh hưởng của cửa sổ tranh chấp}\label{sec:s3}
 \subsection{Diễn biến trao đổi bản tin}
-Hai bảng dưới đây lấy từ cùng mạng $N=5$, ở hai đầu của khoảng $CW_{\min}$ đã thử.
+Hai bảng ở Phụ lục~\ref{app:steps} lấy từ cùng mạng $N=5$, ở hai đầu của khoảng $CW_{\min}$ đã thử.
 
 \textbf{$CW_{\min}=7$} (Bảng~\ref{tab:steps-s3a}). Mỗi trạm chỉ rút trong 8 giá trị $0..7$, nên hai trạm rất dễ trùng khe.
 \begin{itemize}
@@ -125,7 +123,6 @@ Hai bảng dưới đây lấy từ cùng mạng $N=5$, ở hai đầu của kho
   \item \textbf{Bước 8--14:} $CW$ tăng lên 15, hai trạm rút được 10 và 4 khe nên tách ra; sta[1] phát lại tại 340,2~$\mu$s.
 \end{itemize}
 Chỉ trong 0,45~ms đã có một va chạm làm mất khoảng 230~$\mu$s.
-\input{figs/steps_s3a}
 
 \textbf{$CW_{\min}=255$} (Bảng~\ref{tab:steps-s3b}). Mỗi trạm rút trong 256 giá trị, nên số khe rút được thường rất lớn (192, 216, 120\ldots).
 \begin{itemize}
@@ -136,7 +133,6 @@ Chỉ trong 0,45~ms đã có một va chạm làm mất khoảng 230~$\mu$s.
   \item \textbf{Bước 28:} sta[3] phát tại 2398~$\mu$s.
 \end{itemize}
 Trong 2,4~ms chỉ có 3 khung DATA, không va chạm nào nhưng kênh rỗi phần lớn thời gian. Hai bảng minh họa đúng hai loại lãng phí đã nêu ở phần giải thích dưới đây: $CW$ nhỏ thì lãng phí vì va chạm, $CW$ lớn thì lãng phí vì kênh rỗi.
-\input{figs/steps_s3b}
 
 \subsection{Kết quả thống kê}
 \begin{figure}[H]
@@ -163,7 +159,7 @@ Khi $N$ tăng, phần va chạm tăng nhanh hơn phần rỗi, nên điểm cân
 
 \section{S4 -- RTS/CTS theo kích thước gói khi không có nút ẩn}\label{sec:s4}
 \subsection{Diễn biến trao đổi bản tin}
-Hai bảng sau lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS bật. Để bảng gọn, nhóm chỉ giữ các nút liên quan và một vài trạm đứng ngoài; các trạm còn lại hành xử giống các trạm đứng ngoài này.
+Hai bảng ở Phụ lục~\ref{app:steps} lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS bật. Để bảng gọn, nhóm chỉ giữ các nút liên quan và một vài trạm đứng ngoài; các trạm còn lại hành xử giống các trạm đứng ngoài này.
 
 \textbf{Một lần gửi thành công} (Bảng~\ref{tab:steps-s4a}):
 \begin{itemize}
@@ -173,7 +169,6 @@ Hai bảng sau lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS b�
   \item \textbf{Bước 13--16:} hết NAV, các trạm đếm tiếp backoff còn lại.
 \end{itemize}
 Cả lần gửi chiếm kênh 318,6~$\mu$s, so với 230~$\mu$s ở truy nhập cơ bản (Bảng~\ref{tab:steps-s1}). Phần chênh 88~$\mu$s (RTS, CTS và hai SIFS) là phụ phí cố định mà mọi khung phải trả.
-\input{figs/steps_s4a}
 
 \textbf{Hai RTS va chạm} (Bảng~\ref{tab:steps-s4b}):
 \begin{itemize}
@@ -183,7 +178,6 @@ Cả lần gửi chiếm kênh 318,6~$\mu$s, so với 230~$\mu$s ở truy nhập
   \item \textbf{Bước 11--14:} hai trạm hết thời gian chờ CTS tại 337,9~$\mu$s và tăng $CW$ lên 31.
 \end{itemize}
 Lần va chạm này chỉ chiếm kênh $34+44=78$~$\mu$s, thay vì khoảng 230~$\mu$s nếu hai khung DATA va chạm như ở Bảng~\ref{tab:steps-s1}. Đó là lợi ích của RTS/CTS; nhưng với gói nhỏ, khoản tiết kiệm này không bù được 88~$\mu$s phụ phí của mỗi lần gửi thành công.
-\input{figs/steps_s4b}
 
 \subsection{Kết quả thống kê}
 \begin{figure}[H]
@@ -240,7 +234,6 @@ Bảng~\ref{tab:steps-s5a} và~\ref{tab:steps-s5b} là log sự kiện của đ�
   \item \textbf{Bước 20:} trong lúc staA phát lại, staC vẫn đếm lùi vì không nghe thấy staA. Nó chỉ đóng băng khi nghe ACK của sink, lúc đó còn 2 trong 21 khe. Nếu bộ đếm của staC về 0 sớm hơn, lần phát lại của staA cũng đã va chạm. Đây là lý do tỷ lệ thử lại ở S5 cao dù mạng chỉ có ba trạm.
   \item \textbf{Bước 18 và 23:} staD chờ DIFS sau ACK rồi phát.
 \end{itemize}
-\input{figs/steps_s5a}
 
 \textbf{RTS/CTS bật} (Bảng~\ref{tab:steps-s5b}):
 \begin{itemize}
@@ -250,7 +243,6 @@ Bảng~\ref{tab:steps-s5a} và~\ref{tab:steps-s5b} là log sự kiện của đ�
   \item \textbf{Bước 14--26:} staC có gói (526,3~$\mu$s) và lặp lại quy trình; lần này CTS báo cho staA đặt NAV.
 \end{itemize}
 Khi bật RTS/CTS, hai RTS (34~$\mu$s) vẫn có thể va chạm nhưng không còn va chạm giữa hai khung DATA dài. Trong 100~ms đầu, số lần staA và staC phát chồng nhau giảm từ 35 xuống 7 (Hình~\ref{fig:trace-hidden}).
-\input{figs/steps_s5b}
 
 \subsection{Kết quả thống kê}
 

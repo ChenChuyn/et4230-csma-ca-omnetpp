@@ -4,6 +4,17 @@
 \section{Tệp \texttt{omnetpp.ini}}
 \VerbatimInput[fontsize=\scriptsize,frame=single,label={src/csmaca/omnetpp.ini}]{../src/csmaca/omnetpp.ini}
 
+\chapter{Bảng diễn biến trao đổi bản tin}\label{app:steps}
+Các bảng dưới đây được giải thích từng bước ở Chương~\ref{chap:ketqua}, đầu mỗi mục kịch bản. Mỗi hàng là một sự kiện trong log Cmdenv của một lần chạy thật, trích bằng \texttt{scripts/steps.py}; cột $t$ tính bằng $\mu$s kể từ mốc $t_0$ ghi ở chú thích, hàng màu đỏ là va chạm hoặc lần phát thất bại.
+\input{figs/steps_s1}
+\input{figs/steps_s2}
+\input{figs/steps_s3a}
+\input{figs/steps_s3b}
+\input{figs/steps_s4a}
+\input{figs/steps_s4b}
+\input{figs/steps_s5a}
+\input{figs/steps_s5b}
+
 \chapter{Hướng dẫn chạy lại}\label{app:run}
 \begin{enumerate}
   \item Cài OMNeT++ 6.5.0 và build (\texttt{make MODE=release}); tải INET 4.7.0 vào \texttt{deps/inet-4.7.0}, bật các tính năng cần thiết bằng \texttt{opp\_featuretool} rồi \texttt{make makefiles \&\& make MODE=release}.
