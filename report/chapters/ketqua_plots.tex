@@ -67,3 +67,12 @@
 \addplot+[mark=square,thick,errb] table[x=R,y=#1,y error=#1_ci]{\RES/S5_Hidden_rts0.dat};\addlegendentry{RTS/CTS bật}
 \end{axis}
 \end{tikzpicture}}
+\newcommand{\plotFlows}[1]{% #1 = 3000 (RTS tắt) hoặc 0 (RTS bật): thông lượng từng luồng S5
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=5pt,xlabel={Tải mỗi trạm $R$ (Mbit/s)},ylabel={Thông lượng luồng (Mbit/s)},
+  xtick={1,2,4,8,12},symbolic x coords={1,2,4,8,12},ymin=0,ymax=13,legend pos=north west,legend style={font=\scriptsize}]
+\addplot+[errb] table[x=R,y=flow0,y error=flow0_ci]{\RES/S5_Hidden_rts#1.dat};\addlegendentry{staA (ẩn)}
+\addplot+[errb] table[x=R,y=flow1,y error=flow1_ci]{\RES/S5_Hidden_rts#1.dat};\addlegendentry{staC (ẩn)}
+\addplot+[errb] table[x=R,y=flow2,y error=flow2_ci]{\RES/S5_Hidden_rts#1.dat};\addlegendentry{staD}
+\end{axis}
+\end{tikzpicture}}

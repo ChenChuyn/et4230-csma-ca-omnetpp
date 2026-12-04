@@ -15,7 +15,13 @@
 \usepgfplotslibrary{groupplots}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
-\onehalfspacing
+\setstretch{1.2}
+% Tiêu đề chương gọn (không có titlesec): "Chương n. Tên" trên một dòng, ít khoảng trắng
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{\vspace*{-1.5em}{\parindent\z@\raggedright\normalfont\LARGE\bfseries
+  \ifnum\c@secnumdepth>\m@ne\@chapapp~\thechapter.\enskip\fi #1\par\nobreak\vskip 1.2em}}
+\renewcommand{\@makeschapterhead}[1]{\vspace*{-1.5em}{\parindent\z@\raggedright\normalfont\LARGE\bfseries #1\par\nobreak\vskip 1.2em}}
+\makeatother
 \captionsetup{font=small,labelfont=bf}
 \newcommand{\TODO}[1]{\textcolor{red}{[#1]}}
 \graphicspath{{figs/}{../plots/}}

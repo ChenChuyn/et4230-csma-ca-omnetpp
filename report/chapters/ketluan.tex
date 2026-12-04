@@ -1,1 +1,41 @@
 \chapter{Hạn chế và kết luận}\label{chap:ketluan}
+
+\section{Hạn chế}
+Ngoài các giản lược mô hình kênh và MAC đã nêu ở Chương~\ref{chap:lythuyet}, kết quả của nhóm còn chịu các hạn chế về phương pháp sau:
+\begin{itemize}
+  \item \textbf{Khe thời gian ngắn trong chế độ ad hoc.} Theo IEEE 802.11-2020, mạng IBSS không được dùng khe ngắn; với ERP, khe dài là 20~$\mu$s và DIFS là 50~$\mu$s. INET khi ghép \texttt{Ieee80211MgmtAdhoc} với \texttt{g(erp)} lại dùng khe 9~$\mu$s. Nhóm giữ cấu hình này vì mô phỏng và mô hình Bianchi dùng cùng bộ tham số, nên vẫn so sánh được với nhau. Tuy vậy, kết quả nên hiểu là của một mạng DCF lý tưởng hóa, không phải của một mạng IBSS tuân thủ đầy đủ chuẩn.
+  \item \textbf{Số lần thử lại hữu hạn.} Mô hình Bianchi giả thiết số lần thử lại không giới hạn, còn INET bỏ gói sau 7 lần thử và đặt lại $CW$. Ở $N=50$ có khoảng 840 gói bị bỏ trong 10~s vì vượt giới hạn thử lại. Đây là một nguồn sai lệch giữa mô phỏng và mô hình khi xác suất va chạm lớn.
+  \item \textbf{Hiệu chỉnh EIFS là gần đúng.} Biến thể EIFS cộng cùng một hằng số vào mọi khe va chạm. Trong thực tế, EIFS chỉ áp dụng cho các trạm nhận được khung lỗi, còn trạm phát phải chờ hết thời gian chờ ACK hoặc CTS. Vì vậy việc mô phỏng khớp với biến thể này không chứng minh rằng thời gian va chạm thực đúng bằng giá trị trong mô hình.
+  \item \textbf{Cách đếm thử lại khi bật RTS/CTS.} INET không đặt bit Retry cho khung RTS gửi lại, nên số lần phát được suy gián tiếp bằng tổng số khung trừ số khung DATA thành công. Cách suy này chỉ chính xác khi không có khung DATA bị mất sau CTS. Ở S5 (có nút ẩn), giá trị thu được cần xem là ước lượng.
+  \item \textbf{PDR theo cửa sổ thời gian.} PDR là tỷ số giữa số gói nhận và số gói gửi trong cùng cửa sổ $[1, 11)$~s, nên không theo dõi từng gói riêng lẻ. Gói phát trước và nhận sau thời điểm 1~s làm PDR có thể lớn hơn 1 một chút; ngược lại, gói còn nằm trong hàng đợi lúc kết thúc bị tính là mất.
+  \item \textbf{Quy mô thống kê.} Mỗi điểm chỉ có 5 lần lặp, mỗi lần đo 10~s, đủ cho các xu hướng đã nêu nhưng khoảng tin cậy dựa trên giả thiết các lần lặp độc lập và trung bình xấp xỉ phân phối chuẩn.
+\end{itemize}
+
+\section{Kết luận}
+Nhóm đã xây dựng mô hình CSMA/CA (IEEE 802.11g DCF) trên OMNeT++ 6.5 và INET 4.7, chạy 5 kịch bản với tổng 290 lần chạy (5 seed mỗi điểm), và đối chiếu kết quả với mô hình Bianchi do nhóm tự lập trình. Các kết luận chính:
+\begin{enumerate}
+  \item \textbf{Mô hình mô phỏng đáng tin cậy trong phạm vi giả thiết.}
+  \begin{itemize}
+    \item Với $N=1$, thông lượng khớp tính toán tay tới $0{,}1\%$.
+    \item Tỷ lệ thử lại khớp xác suất va chạm $p$ của Bianchi ở mọi $N$ và mọi $CW_{\min}$ đã thử, sai lệch không quá $0{,}035$.
+    \item Thông lượng thấp hơn mô hình gốc, nhưng lệch không quá $2{,}6\%$ so với biến thể có tính EIFS.
+    \item Kết quả tái lập chính xác khi chạy lại với cùng seed.
+  \end{itemize}
+  \item \textbf{Tranh chấp làm giảm hiệu suất kênh khi số trạm tăng.} Thông lượng bão hòa giảm 30\% khi $N$ tăng từ 2 lên 50, và tỷ lệ thử lại lên tới $0{,}60$. Khi tải vượt điểm bão hòa, trễ tăng khoảng 100 lần và PDR giảm mạnh do tràn hàng đợi.
+  \item \textbf{Cửa sổ tranh chấp là tham số quyết định.} $CW_{\min}$ tối ưu tăng theo $N$, đúng như mô hình dự đoán. Giá trị mặc định $CW_{\min}=15$ làm mất tới 32\% thông lượng khi $N=50$.
+  \item \textbf{RTS/CTS không miễn phí.}
+  \begin{itemize}
+    \item \textbf{Không có nút ẩn:} RTS/CTS chỉ thêm phụ phí, làm giảm thông lượng tới 29\% với gói nhỏ.
+    \item \textbf{Có nút ẩn:} RTS/CTS giảm rõ va chạm, trễ và số gói bị bỏ. Hình~\ref{fig:qtenv-s5} và giản đồ thời gian ở Hình~\ref{fig:trace-hidden} cho thấy CTS chặn trạm ẩn đúng như lý thuyết.
+    \item \textbf{Hạn chế ở 54~Mbit/s:} RTS/CTS không cải thiện thông lượng tổng và độ công bằng khi mạng quá tải.
+  \end{itemize}
+  Như vậy, quyết định bật RTS/CTS (qua \texttt{rtsThreshold}) cần dựa trên kích thước khung, tốc độ truyền và mức độ nút ẩn trong mạng.
+\end{enumerate}
+
+\paragraph{Hướng phát triển.}
+\begin{itemize}
+  \item Thay kênh unit-disk bằng mô hình suy hao và pha-đinh để xét lỗi bit và hiệu ứng bắt giữ.
+  \item Dùng timing ERP khe dài cho IBSS để bám chuẩn.
+  \item Bổ sung mô hình Bianchi có giới hạn số lần thử lại.
+  \item Khảo sát EDCA (802.11e) với $CW$ khác nhau theo lớp lưu lượng, và cơ chế gộp khung A-MPDU của 802.11n/ac.
+\end{itemize}

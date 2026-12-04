@@ -22,3 +22,7 @@ report/*.xdv
 report/build.log
 __pycache__/
 src/csmaca/Makefile.*
+results/rerun/
+results/trace/*.vec
+results/trace/*.vci
+results/trace/*.log

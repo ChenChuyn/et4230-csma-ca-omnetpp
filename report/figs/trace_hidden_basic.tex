@@ -1,0 +1,24 @@
+\begin{tikzpicture}[font=\scriptsize]
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,2.05) {staA};
+\draw[gray] (0,1.8) -- (12.80,1.8);
+\draw[fill=blue!25] (0.861,1.8) rectangle (3.837,2.3) node[midway] {DATA};
+\draw[fill=blue!25] (5.565,1.8) rectangle (8.541,2.3) node[midway] {DATA};
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,1.15) {staC};
+\draw[gray] (0,0.9) -- (12.80,0.9);
+\draw[fill=red!25] (1.761,0.9) rectangle (4.737,1.4) node[midway] {DATA};
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,0.25) {sink};
+\draw[gray] (0,0.0) -- (12.80,0.0);
+\draw[fill=orange!35] (8.714,0.0) rectangle (9.258,0.5) node[midway] {ACK};
+\draw[->] (0,-0.35) -- (12.80,-0.35) node[above left] {$t-15$~ms ($\mu$s)};
+\fill[pattern=north east lines,pattern color=red] (1.761,0.0) rectangle (3.837,0.5);
+\node[red,font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (2.799,0.75) {va chạm tại sink};
+\draw (0.00,-0.3) -- (0.00,-0.4) node[below] {0};
+\draw (1.60,-0.3) -- (1.60,-0.4) node[below] {100};
+\draw (3.20,-0.3) -- (3.20,-0.4) node[below] {200};
+\draw (4.80,-0.3) -- (4.80,-0.4) node[below] {300};
+\draw (6.40,-0.3) -- (6.40,-0.4) node[below] {400};
+\draw (8.00,-0.3) -- (8.00,-0.4) node[below] {500};
+\draw (9.60,-0.3) -- (9.60,-0.4) node[below] {600};
+\draw (11.20,-0.3) -- (11.20,-0.4) node[below] {700};
+\draw (12.80,-0.3) -- (12.80,-0.4) node[below] {800};
+\end{tikzpicture}

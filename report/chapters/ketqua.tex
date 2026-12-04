@@ -4,6 +4,12 @@
 Mỗi điểm trên đồ thị là trung bình của 5 lần lặp, kèm nửa khoảng tin cậy 95\%. Thanh sai số ở hầu hết các điểm nhỏ hơn kích thước ký hiệu. Đường nét đứt là kết quả mô hình Bianchi (Mục~\ref{sec:bianchi}), tính bằng \texttt{scripts/bianchi.py} với cùng tham số thời gian. Trong chương này, \emph{quan sát} là số đo trực tiếp từ mô phỏng, còn \emph{giải thích} là suy luận của nhóm dựa trên lý thuyết ở Chương~\ref{chap:lythuyet}.
 
 \section{S1 -- Ảnh hưởng của số trạm}\label{sec:s1}
+Hình~\ref{fig:qtenv-s1} chụp mạng S1 với $N=20$ trong Qtenv. Tất cả 20 trạm đều nằm trong tầm nghe của nhau, nên mỗi khung DATA một trạm phát ra đều tới được mọi nút khác; mũi tên đỏ trên hình là các liên kết vật lý đó. Vì vậy, khi một trạm đang phát, toàn bộ các trạm còn lại đều thấy kênh bận và đóng băng bộ đếm backoff.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth,trim=100 136 141 185,clip]{qtenv_s1_n20.pdf}
+\caption{Qtenv, kịch bản S1 ($N=20$, truy nhập cơ bản, lần lặp 0) tại $t\approx1{,}25$~ms: một khung DATA lan tới cả 20 nút.}\label{fig:qtenv-s1}
+\end{figure}
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSthr}\caption{Thông lượng bão hòa}\label{fig:s1-thr}\end{subfigure}
@@ -72,4 +78,113 @@ $N$ & Mô phỏng & Bianchi gốc & Bianchi + EIFS & Thử lại (mô phỏng) &
   \item \textbf{PDR nhỉnh hơn 1.} Ở $L=20$~Mbit/s, PDR đo được là $1{,}00007$, lớn hơn 1. Đây là hiệu ứng biên của warm-up: vài gói phát trước $t=1$~s nhưng nhận sau $t=1$~s vẫn được đếm ở sink. Sai số này nhỏ hơn $10^{-4}$, không ảnh hưởng tới kết luận.
 \end{itemize}
 
-% S3–S5: điền sau khi batch xong
+\section{S3 -- Ảnh hưởng của cửa sổ tranh chấp}\label{sec:s3}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotCW{thr}{Thông lượng (Mbit/s)}{S}}\caption{Thông lượng}\label{fig:s3-thr}\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotCW{retry}{Tỷ lệ thử lại}{p}}\caption{Tỷ lệ thử lại}\label{fig:s3-p}\end{subfigure}
+\caption{S3: thông lượng bão hòa và tỷ lệ thử lại theo $CW_{\min}$ ($CW_{\max}=1023$), truy nhập cơ bản.}\label{fig:s3}
+\end{figure}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{$CW_{\min}$ tối ưu tăng theo số trạm.} Thông lượng đạt cực đại tại $CW_{\min}=31$ với $N=5$ ($24{,}26$~Mbit/s), tại $CW_{\min}=127$ với $N=20$ ($23{,}61$~Mbit/s), và tại giá trị lớn nhất đã thử, $CW_{\min}=255$, với $N=50$ ($23{,}38$~Mbit/s). Mô hình Bianchi cho đúng ba vị trí cực đại này.
+  \item \textbf{$CW_{\min}=15$ (mặc định 802.11g) chỉ hợp với mạng nhỏ.} Với $N=50$, tăng $CW_{\min}$ từ 15 lên 255 làm thông lượng tăng 32\% (từ $17{,}72$ lên $23{,}38$~Mbit/s), số gói bị bỏ do vượt giới hạn thử lại giảm từ 840 xuống 3, và chỉ số Jain tăng từ $0{,}983$ lên $0{,}998$. Ngược lại, với $N=5$, đặt $CW_{\min}=255$ làm thông lượng giảm còn $15{,}78$~Mbit/s.
+  \item \textbf{Tỷ lệ thử lại khớp $p$ của Bianchi.} Tỷ lệ thử lại giảm đều khi $CW_{\min}$ tăng. Sai lệch so với $p$ tính theo mô hình không quá $0{,}035$, và lớn nhất ở $CW_{\min}=7$.
+\end{itemize}
+
+\paragraph{Giải thích.} $CW_{\min}$ quyết định sự đánh đổi giữa hai loại lãng phí kênh:
+\begin{itemize}
+  \item \textbf{$CW$ nhỏ:} trạm phát sớm, nhưng xác suất hai trạm chọn cùng một khe tăng, nên thời gian mất vì va chạm lớn.
+  \item \textbf{$CW$ lớn:} va chạm hiếm, nhưng kênh rỗi trung bình khoảng $CW/(2N)$ khe trước mỗi lần phát.
+\end{itemize}
+Khi $N$ tăng, phần va chạm tăng nhanh hơn phần rỗi, nên điểm cân bằng dịch về phía $CW$ lớn. Điều này cho thấy chọn một $CW_{\min}$ cố định không tối ưu cho mọi kích thước mạng. Đây cũng là lý do 802.11e/EDCA cho phép cấu hình $CW$ theo từng lớp lưu lượng.
+
+\section{S4 -- RTS/CTS theo kích thước gói khi không có nút ẩn}\label{sec:s4}
+\begin{figure}[H]
+\centering
+\resizebox{0.6\linewidth}{!}{\plotSize}
+\caption{S4: thông lượng bão hòa theo kích thước tải trọng, $N=20$, RTS/CTS tắt và bật (ngưỡng phân mảnh MAC đặt 2346~B để gói 1500~B không bị phân mảnh).}\label{fig:s4}
+\end{figure}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{RTS/CTS thua với gói nhỏ, hòa với gói lớn.} RTS/CTS cho thông lượng thấp hơn truy nhập cơ bản 29\% với gói 100~B ($2{,}79$ so với $3{,}93$~Mbit/s), 18\% với 500~B và 7\% với 1000~B. Với 1500~B, hai cơ chế gần bằng nhau ($24{,}28$ so với $24{,}36$~Mbit/s).
+  \item \textbf{Tỷ lệ thử lại không phụ thuộc kích thước gói.} Tỷ lệ thử lại gần như không đổi ($0{,}467$--$0{,}472$) ở mọi kích thước và cả hai cơ chế, sát giá trị $p=0{,}481$ mà Bianchi tính cho $N=20$.
+\end{itemize}
+
+\paragraph{Giải thích.}
+\begin{itemize}
+  \item \textbf{Vì sao tỷ lệ thử lại không đổi.} Theo mô hình Bianchi, $p$ chỉ phụ thuộc $N$ và $CW$, không phụ thuộc độ dài khung, và mô phỏng xác nhận điều này. Kích thước gói chỉ quyết định \emph{giá} của mỗi va chạm.
+  \item \textbf{Chi phí cố định của RTS/CTS.} Mỗi khung thành công phải trả thêm RTS, CTS và hai SIFS (khoảng 88~$\mu$s ở 24~Mbit/s), trong khi khung DATA 100~B ở 54~Mbit/s chỉ dài khoảng 50~$\mu$s.
+  \item \textbf{RTS/CTS có lợi khi khung đủ dài.} Va chạm khung RTS ngắn rẻ hơn nhiều so với va chạm khung DATA dài, nên RTS/CTS chỉ có lợi khi khung DATA đủ dài.
+  \item \textbf{So với mô hình.} Bianchi dự đoán điểm hòa vốn quanh 1250--1500~B. Mô phỏng cho kết quả hòa ở 1500~B nhưng chưa thấy RTS/CTS vượt lên, Nhóm cho rằng nguyên nhân có thể là mô hình không tính thời gian chờ CTS sau mỗi lần RTS va chạm. Giả thuyết này chưa được kiểm chứng riêng.
+\end{itemize}
+
+\section{S5 -- Nút ẩn}\label{sec:s5}
+Mạng \texttt{HiddenNet} (Hình~\ref{fig:qtenv-hidden}) có hai trạm ẩn là staA và staC: chúng không nghe được nhau nhưng cùng gửi tới sink. Trạm thứ ba, staD, nghe được cả hai. Hình~\ref{fig:qtenv-collision} ghi lại đúng một va chạm do nút ẩn trong Qtenv; Hình~\ref{fig:trace-hidden} là giản đồ thời gian của cùng thời điểm đó, vẽ trực tiếp từ vector trạng thái radio mà mô phỏng ghi lại.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden_collision.pdf}\caption{RTS/CTS tắt, $t=15{,}11$~ms: staC bắt đầu phát DATA khi staA đang phát; sink ghi ``not attempting'' (va chạm).}\label{fig:qtenv-collision}\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden_cts.pdf}\caption{RTS/CTS bật, $t=1{,}62$~ms: sink trả CTS cho staA, CTS tới được cả staC, nên staC đặt NAV và không phát.}\label{fig:qtenv-cts}\end{subfigure}
+\caption{Ảnh Qtenv của mạng nút ẩn (cấu hình \texttt{DemoHidden} và \texttt{DemoHiddenRts}, mỗi trạm 4~Mbit/s).}\label{fig:qtenv-s5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_hidden_basic}}\caption{RTS/CTS tắt: DATA của staA và staC chồng nhau 130~$\mu$s, sink không trả ACK, staA phải phát lại.}\end{subfigure}
+
+\vspace{2mm}
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_hidden_rts}}\caption{RTS/CTS bật: staA trao đổi RTS--CTS--DATA--ACK; staC đợi hết NAV mới gửi RTS của mình.}\end{subfigure}
+\caption{Giản đồ thời gian sinh từ vector \texttt{transmissionState} của mô phỏng (\texttt{scripts/trace.py}). Trong 100~ms đầu, số lần staA và staC phát chồng nhau giảm từ 35 xuống 7 khi bật RTS/CTS.}\label{fig:trace-hidden}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{thr}{Thông lượng tổng (Mbit/s)}{ymin=0,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Thông lượng tổng}\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{retry}{Tỷ lệ thử lại}{ymin=0,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Tỷ lệ thử lại}\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{delay_ms}{Trễ trung bình (ms)}{ymode=log,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Trễ (thang log)}\end{subfigure}
+
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotFlows{3000}}\caption{Thông lượng từng luồng, RTS/CTS tắt}\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotFlows{0}}\caption{Thông lượng từng luồng, RTS/CTS bật}\end{subfigure}
+\caption{S5: kết quả theo tải mỗi trạm $R$ (tải tổng $3R$).}\label{fig:s5}
+\end{figure}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{Tải nhẹ và vừa ($R\le 4$~Mbit/s).} Cả hai cơ chế đều giao gần hết gói (PDR $\ge 0{,}998$). RTS/CTS giảm tỷ lệ thử lại từ $0{,}30$ xuống $0{,}13$ và giảm trễ từ $1{,}79$ xuống $0{,}85$~ms khi $R=4$.
+  \item \textbf{Bắt đầu quá tải ($R=8$).} Khi tắt RTS/CTS, số gói bị bỏ vì vượt giới hạn thử lại là 428 trong 10~s; khi bật thì chỉ còn 79. Tuy vậy, thông lượng tổng khi bật RTS/CTS lại thấp hơn ($18{,}64$ so với $20{,}97$~Mbit/s). Ở $R=12$, khoảng cách này rõ hơn: $18{,}99$ so với $23{,}71$~Mbit/s.
+  \item \textbf{Công bằng giảm khi quá tải, bất kể cơ chế.} staD, trạm nghe được cả hai trạm ẩn, luôn nhận phần thông lượng lớn nhất: ở $R=12$ là $12{,}0$~Mbit/s khi tắt RTS/CTS và $10{,}2$~Mbit/s khi bật. Chỉ số Jain giảm xuống $0{,}86$ khi tắt và $0{,}84$ khi bật. Khi tắt RTS/CTS, thông lượng của staA và staC dao động rất mạnh giữa các lần lặp: khoảng tin cậy $\pm1{,}7$~Mbit/s, trên trung bình khoảng 5--7~Mbit/s.
+\end{itemize}
+
+\paragraph{Giải thích.}
+\begin{itemize}
+  \item \textbf{RTS/CTS giảm va chạm.} Hình~\ref{fig:trace-hidden} cho thấy rõ cơ chế: CTS của sink thông báo cho trạm ẩn biết kênh sắp bận, nên va chạm giữa hai khung DATA dài được thay bằng va chạm (hiếm hơn) giữa hai khung RTS ngắn. Điều này giải thích vì sao tỷ lệ thử lại, trễ và số gói bị bỏ đều giảm.
+  \item \textbf{Vì sao thông lượng vẫn thấp hơn ở tải cao (suy luận của nhóm, chưa kiểm chứng riêng).} Ở 54~Mbit/s, một khung DATA 1000~B chỉ dài 186~$\mu$s, nên phụ phí RTS/CTS (khoảng 88~$\mu$s) mỗi lần phát là đáng kể. Khi các trạm luôn có gói, phụ phí này lớn hơn phần tiết kiệm được từ các va chạm tránh được.
+  \item \textbf{Khi nào RTS/CTS có lợi rõ.} Lợi ích sẽ rõ hơn khi khung DATA dài hơn hoặc tốc độ dữ liệu thấp hơn, tức là khi mỗi va chạm đắt hơn; S4 cho thấy xu hướng tương tự.
+  \item \textbf{staD được lợi.} staD không phải nút ẩn với ai, nên nó tham gia tranh chấp CSMA bình thường và được lợi khi hai trạm ẩn liên tục va chạm hoặc bị chặn bởi NAV.
+\end{itemize}
+
+\section{Tổng hợp}
+\begin{table}[H]
+\centering
+\caption{Tóm tắt kết luận theo kịch bản.}\label{tab:tomtat}
+\small
+\begin{tabular}{p{2.2cm}p{11.5cm}}
+\toprule
+Kịch bản & Kết quả chính\\
+\midrule
+S1 & Thông lượng bão hòa giảm 30\% khi $N$ tăng từ 2 lên 50. Tỷ lệ thử lại khớp $p$ của Bianchi (sai lệch $\le 0{,}015$); thông lượng khớp biến thể EIFS trong khoảng 2{,}6\%.\\
+S2 & Điểm bão hòa của $N=10$ nằm ở 22{,}5~Mbit/s. Vượt điểm này, PDR giảm và trễ tăng khoảng 100 lần.\\
+S3 & $CW_{\min}$ tối ưu tăng theo $N$ (31, 127, $\ge$255 cho $N=5,20,50$), đúng như mô hình dự đoán. Chọn đúng $CW$ tăng thông lượng tới 32\%.\\
+S4 & Khi không có nút ẩn, RTS/CTS chỉ tốn phụ phí với gói $\le$1000~B và hòa ở 1500~B.\\
+S5 & Với nút ẩn, RTS/CTS giảm va chạm, trễ và số gói bị bỏ, nhưng ở 54~Mbit/s không tăng được thông lượng tổng khi quá tải. Trạm không bị ẩn chiếm phần lớn kênh.\\
+\bottomrule
+\end{tabular}
+\end{table}

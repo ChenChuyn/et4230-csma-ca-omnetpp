@@ -5,9 +5,9 @@ Mô phỏng tranh chấp kênh vô tuyến CSMA/CA: 5 kịch bản (số trạm,
 ## Cấu trúc
 | Thư mục | Nội dung |
 |---|---|
-| `src/csmaca/` | `Networks.ned` (CsmaCaNet, HiddenNet), `omnetpp.ini` (S1–S5, Demo, DemoHidden) |
-| `scripts/` | `bianchi.py` (mô hình giải tích), `analyze.py` (tổng hợp CSV → .dat, CI 95%) |
-| `tools/` | `opp.sh` (chạy lệnh trong môi trường OMNeT++), `run.sh` (1 cấu hình), `run_all.sh` (toàn bộ) |
+| `src/csmaca/` | `Networks.ned` (CsmaCaNet, HiddenNet), `omnetpp.ini` (S1–S5, Demo, DemoHidden, DemoHiddenRts) |
+| `scripts/` | `bianchi.py` (mô hình giải tích), `analyze.py` (tổng hợp CSV → .dat, CI 95%), `trace.py` (giản đồ thời gian TikZ từ vector trạng thái radio) |
+| `tools/` | `opp.sh` (chạy lệnh trong môi trường OMNeT++), `run.sh` (1 cấu hình), `run_all.sh` (toàn bộ), `export.sh` (xuất scalar + histogram trễ ra CSV) |
 | `results/` | `*.csv` (scalar thô), `*_agg.dat` (đã tổng hợp), `bianchi_*.dat` |
 | `report/` | Báo cáo LaTeX (`main.tex`, biên dịch bằng XeLaTeX) |
 | `deps/` | INET 4.7.0 (không nộp kèm, tải từ https://github.com/inet-framework/inet/releases/tag/v4.7.0) |
@@ -23,10 +23,13 @@ tools/opp.sh /d/MMT 'tools/run_all.sh'        # 290 lần chạy, ~1 giờ với
 python scripts/bianchi.py results              # đường lý thuyết
 python scripts/analyze.py results              # trung bình + CI 95%
 cd report && latexmk -xelatex main.tex         # báo cáo PDF
-tools/opp.sh /d/MMT 'tools/run.sh Qtenv Demo'  # trình diễn (hoặc DemoHidden)
+tools/opp.sh /d/MMT 'tools/run.sh Qtenv Demo'  # trình diễn (hoặc DemoHidden, DemoHiddenRts)
+# giản đồ thời gian nút ẩn: ghi vector trạng thái radio 0,1 s rồi sinh TikZ
+tools/opp.sh /d/MMT/src/csmaca 'opp_run -u Cmdenv -c DemoHidden --sim-time-limit=0.1s --**.vector-recording=true --result-dir=/d/MMT/results/trace'
 ```
 Chạy một lần nhỏ để thử: `tools/opp.sh /d/MMT 'tools/run.sh Cmdenv S1_NumSta -r 0 --sim-time-limit=2s'`.
 
 ## Ghi chú
 - Tỷ lệ thử lại = 1 − (gói thành công / số lần truy nhập kênh); lần truy nhập là khung DATA (RTS tắt) hoặc RTS (RTS bật). INET không đặt bit Retry cho RTS phát lại nên không dùng thống kê `packetSentToPeerWithRetry`.
+- S4 đặt `fragmentationThreshold = 2346B`: với ngưỡng mặc định 1500 B của INET, gói UDP 1500 B (khung 1564 B) bị phân mảnh MAC.
 - Mã INET: LGPL v3, không sửa. Khai báo AI: xem phụ lục báo cáo.

@@ -10,7 +10,8 @@
   \item Trong OMNeT++ shell, tại thư mục dự án: \texttt{tools/run\_all.sh} chạy 5 kịch bản (song song, \texttt{opp\_runall -j14}) và xuất CSV vào \texttt{results/}.
   \item \texttt{python scripts/bianchi.py results} sinh đường lý thuyết; \texttt{python scripts/analyze.py results} tính trung bình và khoảng tin cậy 95\%.
   \item \texttt{latexmk -xelatex main.tex} trong \texttt{report/} dựng lại toàn bộ báo cáo và đồ thị từ dữ liệu.
-  \item Trình diễn: \texttt{tools/run.sh Qtenv Demo} hoặc \texttt{tools/run.sh Qtenv DemoHidden}.
+  \item Trình diễn: \texttt{tools/run.sh Qtenv Demo}, \texttt{DemoHidden} hoặc \texttt{DemoHiddenRts}. Ảnh Qtenv trong báo cáo được xuất bằng chức năng \emph{Export to PDF} của Qtenv (vùng \emph{Module rectangle}).
+  \item Giản đồ thời gian ở Hình~\ref{fig:trace-hidden}: chạy \texttt{DemoHidden} và \texttt{DemoHiddenRts} trong 0{,}1~s với \texttt{--**.vector-recording=true}, xuất vector \texttt{transmissionState} ra CSV bằng \texttt{opp\_scavetool}, rồi chạy \texttt{scripts/trace.py} để sinh tệp TikZ.
 \end{enumerate}
 Mô phỏng tất định theo hạt giống: chạy lại cùng cấu hình cho kết quả giống hệt (xem Mục~\ref{sec:taiplap}).
 
@@ -21,4 +22,4 @@ Mô phỏng tất định theo hạt giống: chạy lại cùng cấu hình cho
   \item Cách cấu hình radio unit-disk và nút ẩn tham khảo showcase \texttt{showcases/wireless/hiddennode} của INET (LGPL v3); topology, tham số và kịch bản do nhóm tự xây dựng.
 \end{itemize}
 \section{Khai báo AI}
-Nhóm sử dụng trợ lý AI (Claude -- Anthropic, Antigravity/Gemini -- Google, Codex -- OpenAI) để hỗ trợ: dựng môi trường, soạn tệp cấu hình và script phân tích, tìm tài liệu tham khảo và soạn nháp một số đoạn văn. Mọi số liệu trong báo cáo được sinh từ các lần chạy mô phỏng thực tế của nhóm; các hình minh họa được vẽ mới bằng TikZ/PGFPlots hoặc xuất từ Qtenv, không lấy từ tài liệu khác. Nhóm đã đọc, chạy kiểm tra và chịu trách nhiệm về toàn bộ nội dung.
+Nhóm sử dụng trợ lý AI (Claude -- Anthropic, Antigravity/Gemini -- Google, Codex -- OpenAI) để hỗ trợ: dựng môi trường, soạn tệp cấu hình và script phân tích, tìm tài liệu tham khảo và soạn nháp một số đoạn văn. Cụ thể, Codex rà soát script và cấu hình; một phát hiện của Codex (gói 1500~B bị phân mảnh MAC ở S4) đã được nhóm kiểm chứng rồi sửa trước khi chạy S4. Antigravity biên tập và rút gọn chương lý thuyết. Mọi số liệu trong báo cáo được sinh từ các lần chạy mô phỏng thực tế của nhóm; các hình minh họa được vẽ mới bằng TikZ/PGFPlots hoặc xuất từ Qtenv, không lấy từ tài liệu khác. Nhóm đã đọc, chạy kiểm tra và chịu trách nhiệm về toàn bộ nội dung.
