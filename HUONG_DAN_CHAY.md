@@ -107,6 +107,12 @@ Chỉ tiêu (xem Mục 3.5 của báo cáo): thông lượng = tổng byte UDP n
 
 ## 5. Trình diễn trong Qtenv
 
+Xem nhanh một điểm tiêu biểu của từng kịch bản (bật hiển thị tín hiệu, kết quả ghi vào `results/qtenv/`):
+
+```sh
+tools/opp.sh <dự án> 'sh tools/show.sh S1'   # S1..S5
+```
+
 ```sh
 tools/opp.sh <dự án> 'tools/run.sh Qtenv Demo'           # 5 trạm, RTS/CTS bật
 tools/opp.sh <dự án> 'tools/run.sh Qtenv DemoHidden'     # nút ẩn, RTS/CTS tắt: thấy va chạm ở sink
