@@ -140,41 +140,23 @@ Gọi $H = \mathrm{PHY}_{\mathrm{hdr}} + \mathrm{MAC}_{\mathrm{hdr}}$ là thời
 So sánh~\eqref{eq:bianchi-tc-bas} và~\eqref{eq:bianchi-tc-rts} trong mẫu số của~\eqref{eq:bianchi-S} thể hiện sự đánh đổi của RTS/CTS: khi $N$ lớn và $E[P]$ dài, $T_c^{\mathrm{rts}}$ nhỏ hơn nhiều so với $T_c^{\mathrm{bas}}$; ngược lại khi $N$ nhỏ, phụ phí RTS/CTS trong $T_s^{\mathrm{rts}}$ làm giảm thông lượng. So với chuẩn 802.11 đầy đủ và mô phỏng INET, mô hình Bianchi gốc có một số điểm khác biệt gồm: (i) không giới hạn số lần thử lại (khác với giới hạn 7 lần và đặt lại $CW$ khi hủy khung); (ii) dùng DIFS sau va chạm thay vì EIFS ở các trạm nghe thấy khung hỏng (và \texttt{ACKTimeout}/\texttt{CTSTimeout} ở trạm phát); và (iii) các giả thiết lý tưởng về bão hòa, kênh không lỗi và xác suất va chạm không đổi. Do đó, mức độ khớp giữa mô hình và mô phỏng phụ thuộc vào kịch bản cụ thể; khi điều kiện bám sát giả thiết, mô hình Bianchi là mốc đối chiếu giải tích phù hợp~\cite{bianchi2000}.
 
 \section{Các chỉ tiêu đánh giá hiệu năng}\label{sec:chi-tieu}
-
-Báo cáo đánh giá hiệu năng CSMA/CA qua năm chỉ tiêu đo trong khoảng ổn định $T_{\mathrm{sim}}$ (giây):
-
-\paragraph{Thông lượng (Throughput).} Tốc độ dữ liệu hữu ích tầng ứng dụng (\emph{goodput}, loại trừ tiêu đề tầng dưới và khung truyền lại lỗi), tính từ $N_{\mathrm{rx}}$ gói nhận thành công có tải trọng $L_k$ (bit); thông lượng từng luồng $x_i$ tính tương tự:
-\begin{equation}
-    \mathrm{Throughput} = \frac{\sum_{k=1}^{N_{\mathrm{rx}}} L_k}{T_{\mathrm{sim}} \times 10^6} \quad (\text{Mbit/s})
-\end{equation}
-
-\paragraph{Tỷ lệ phân phát gói tin (PDR) và tỷ lệ thử lại (Retry Ratio).} PDR phản ánh độ tin cậy truyền dẫn qua tỷ số gói nhận thành công $N_{\mathrm{rx}}$ trên số gói ứng dụng đã gửi $N_{\mathrm{tx,app}}$ (giảm khi tràn hàng đợi MAC hoặc vượt giới hạn thử lại); còn tỷ lệ thử lại $R_{\mathrm{retry}}$ đo cường độ tranh chấp MAC qua tỷ lệ số lần phát lại $N_{\mathrm{retx}}$ trên tổng lượt phát khung MAC $N_{\mathrm{tx,MAC}} = N_{\mathrm{init}} + N_{\mathrm{retx}}$:
-\begin{equation}
-    \mathrm{PDR} = \frac{N_{\mathrm{rx}}}{N_{\mathrm{tx,app}}} \in [0, 1], \qquad
-    R_{\mathrm{retry}} = \frac{N_{\mathrm{retx}}}{N_{\mathrm{tx,MAC}}} = \frac{N_{\mathrm{retx}}}{N_{\mathrm{init}} + N_{\mathrm{retx}}} \in [0, 1)
-\end{equation}
-
-\paragraph{Độ trễ đầu-cuối (End-to-End Delay).} Khoảng thời gian trung bình từ lúc tạo gói tại tầng ứng dụng nguồn ($t_k^{\mathrm{tx}}$) đến khi nhận trọn vẹn tại đích ($t_k^{\mathrm{rx}}$) trên $N_{\mathrm{rx}}$ gói thành công, gồm trễ xếp hàng, trễ truy nhập/backoff/truyền lại, trễ truyền khung và trễ lan truyền $\delta$:
-\begin{equation}
-    \bar{D} = \frac{1}{N_{\mathrm{rx}}} \sum_{k=1}^{N_{\mathrm{rx}}} \left(t_k^{\mathrm{rx}} - t_k^{\mathrm{tx}}\right)
-\end{equation}
-
-\paragraph{Chỉ số công bằng Jain (Jain's Fairness Index).} Đánh giá độ đều của thông lượng giữa $n$ luồng $x_1, \dots, x_n \ge 0$ (không đồng thời bằng $0$)~\cite{jain1984}:
-\begin{equation}
-    J(x_1, x_2, \dots, x_n) = \frac{\left(\sum_{i=1}^{n} x_i\right)^2}{n \sum_{i=1}^{n} x_i^2} \in \left[\frac{1}{n},\, 1\right]
-\end{equation}
-Chỉ số này không phụ thuộc đơn vị đo; $J = 1$ khi mọi luồng đạt thông lượng bằng nhau, và $J = k/n$ nếu chỉ $k$ trong $n$ luồng chia đều băng thông còn $n - k$ luồng bị ``đói kênh''~\cite{jain1984}.
+Năm chỉ tiêu được đo trong khoảng ổn định $T_{\mathrm{sim}}$ (giây); cách lấy số liệu từ INET nêu ở Mục~\ref{sec:thuthap}.
+\begin{itemize}
+  \item \textbf{Thông lượng} (goodput tầng ứng dụng, không tính tiêu đề tầng dưới và khung phát lại), từ $N_{\mathrm{rx}}$ gói nhận đúng có tải trọng $L_k$ bit: $\mathrm{Thr} = \sum_{k=1}^{N_{\mathrm{rx}}} L_k / (T_{\mathrm{sim}}\cdot10^6)$ Mbit/s; thông lượng từng luồng $x_i$ tính tương tự.
+  \item \textbf{PDR} $= N_{\mathrm{rx}}/N_{\mathrm{tx,app}}$: độ tin cậy, giảm khi tràn hàng đợi MAC hoặc vượt giới hạn thử lại.
+  \item \textbf{Tỷ lệ thử lại} $R_{\mathrm{retry}} = N_{\mathrm{retx}}/(N_{\mathrm{init}}+N_{\mathrm{retx}})$: cường độ tranh chấp MAC, tương ứng xác suất va chạm $p$ của mô hình Bianchi.
+  \item \textbf{Trễ đầu-cuối} $\bar D = \frac{1}{N_{\mathrm{rx}}}\sum_k (t_k^{\mathrm{rx}} - t_k^{\mathrm{tx}})$: gồm trễ hàng đợi, trễ truy nhập (backoff, phát lại), thời gian phát khung và trễ lan truyền.
+  \item \textbf{Chỉ số công bằng Jain}~\cite{jain1984} trên $n$ luồng: $J = \left(\sum_i x_i\right)^2 / \left(n\sum_i x_i^2\right) \in [1/n, 1]$; $J=1$ khi mọi luồng bằng nhau, $J=k/n$ khi chỉ $k$ luồng chia đều kênh còn $n-k$ luồng bị ``đói''.
+\end{itemize}
 
 \section{Các điểm giản lược của mô phỏng so với mạng Wi-Fi thực tế}
 
-Mô hình mô phỏng xây dựng trên OMNeT++ 6.5 và INET Framework 4.7~\cite{omnetpp-manual,inet-docs} với mô-đun \texttt{Ieee80211Mac} (802.11g DCF). Nhằm cô lập hành vi tranh chấp CSMA/CA và đối chiếu với mô hình Bianchi, cấu hình mô phỏng áp dụng sáu giản lược so với Wi-Fi thực tế~\cite{ieee80211-2020,inet-docs}:
+Mô hình mô phỏng xây dựng trên OMNeT++ 6.5 và INET Framework 4.7~\cite{omnetpp-manual,inet-docs} với mô-đun \texttt{Ieee80211Mac} (802.11g DCF). Nhằm cô lập hành vi tranh chấp CSMA/CA và đối chiếu với mô hình Bianchi, cấu hình mô phỏng áp dụng năm giản lược so với Wi-Fi thực tế~\cite{ieee80211-2020,inet-docs}:
 \begin{enumerate}
     \item \textbf{Kênh đĩa đơn vị (Unit-disk) 300~m}: Bỏ qua suy hao log-distance, bóng che, pha-đinh đa đường, nhiễu nhiệt và vùng chuyển tiếp; trong 300~m không có lỗi bit nếu không va chạm, ngoài ranh giới không thu được tín hiệu.
     \item \textbf{Tốc độ cố định, không thích nghi tốc độ}: Giữ cố định 54~Mbit/s (DATA) và 24~Mbit/s (điều khiển/ACK), tránh các thuật toán như ARF/Minstrel nhầm va chạm với suy giảm SNR.
     \item \textbf{Chế độ ad hoc (IBSS)}: Liên lạc trực tiếp không qua AP, bỏ khung Beacon định kỳ, dò kênh, xác thực, kết nối và tiết kiệm năng lượng.
-    \item \textbf{Không có QoS / EDCA}: Dùng một hàng đợi DCF thuần túy, không phân hạng truy nhập AIFS/$CW$/TXOP theo 802.11e.
-    \item \textbf{Không có kỹ thuật tăng tốc 802.11n/ac/ax}: Không gộp khung (A-MPDU, A-MSDU), Block ACK, MIMO hay OFDMA.
-    \item \textbf{Không có hiệu ứng bắt giữ tín hiệu (No Capture Effect)}: Mọi khung chồng lấn trong vùng giao thoa đều bị coi là hỏng thay vì cho phép giải mã khung có SINR đủ cao.
+    \item \textbf{Không có QoS/EDCA và các kỹ thuật của 802.11n/ac/ax}: một hàng đợi DCF thuần túy, không phân hạng AIFS/$CW$/TXOP theo 802.11e, không gộp khung (A-MPDU, A-MSDU), Block ACK, MIMO hay OFDMA.
+    \item \textbf{Không có hiệu ứng bắt giữ (capture)}: mọi khung chồng lấn đều hỏng, kể cả khung có SINR đủ cao.
 \end{enumerate}
 
-Các giản lược này giới hạn phạm vi kết luận vào hành vi lõi của cơ chế tranh chấp IEEE 802.11 DCF trên kênh lý tưởng hóa, đồng thời làm rõ các yếu tố cần mở rộng khi tiến gần mạng Wi-Fi thực tế.

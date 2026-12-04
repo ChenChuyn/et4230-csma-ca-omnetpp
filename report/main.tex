@@ -15,7 +15,10 @@
 \usepgfplotslibrary{groupplots}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
-\setstretch{1.2}
+\setstretch{1.15}
+% Danh sách gọn (không dùng enumitem)
+\let\olditemize\itemize\renewcommand{\itemize}{\olditemize\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+\let\oldenumerate\enumerate\renewcommand{\enumerate}{\oldenumerate\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
 % Tiêu đề chương gọn (không có titlesec): "Chương n. Tên" trên một dòng, ít khoảng trắng
 \makeatletter
 \renewcommand{\@makechapterhead}[1]{\vspace*{-1.5em}{\parindent\z@\raggedright\normalfont\LARGE\bfseries
@@ -27,7 +30,7 @@
 \graphicspath{{figs/}{../plots/}}
 
 % Kiểu đồ thị dùng chung
-\pgfplotsset{every axis/.append style={width=0.9\linewidth,height=6.2cm,grid=major,grid style={gray!25},
+\pgfplotsset{every axis/.append style={width=0.9\linewidth,height=5.4cm,grid=major,grid style={gray!25},
   legend style={font=\footnotesize,cells={anchor=west}},tick label style={font=\footnotesize},label style={font=\small}},
   errb/.style={error bars/.cd,y dir=both,y explicit}}
 

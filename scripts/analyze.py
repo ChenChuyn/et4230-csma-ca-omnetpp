@@ -1,7 +1,7 @@
 """Tổng hợp kết quả OMNeT++ (CSV xuất bởi opp_scavetool, định dạng CSV-R) thành CSV cho PGFPlots.
 Chỉ dùng thư viện chuẩn. Chạy: python analyze.py <thư_mục_results>
 Mỗi điểm cấu hình: trung bình 5 lần lặp và nửa khoảng tin cậy 95% (phân phối t)."""
-import csv, sys, os, statistics as st
+import csv, gzip, sys, os, statistics as st
 from collections import defaultdict
 
 T_MEAS = 10.0  # s: sim-time-limit 11 s trừ warm-up 1 s
@@ -11,7 +11,8 @@ T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8:
 def load(path):
     """Trả về {run: {'iter': {...}, 's': [(module, name, value)]}}."""
     runs = defaultdict(lambda: {"iter": {}, "s": []})
-    with open(path, newline="", encoding="utf8") as f:
+    opener = gzip.open if path.endswith(".gz") else open  # repo lưu CSV dạng .csv.gz cho gọn
+    with opener(path, "rt", newline="", encoding="utf8") as f:
         for r in csv.DictReader(f):
             if r["type"] == "itervar":
                 runs[r["run"]]["iter"][r["attrname"]] = r["attrvalue"]
@@ -100,6 +101,8 @@ if __name__ == "__main__":
             "S4_RtsSize": ["rts", "size"], "S5_Hidden": ["rts", "R"]}
     for cfg, keys in spec.items():
         src = os.path.join(res, cfg + ".csv")
+        if not os.path.exists(src):
+            src += ".gz"
         if os.path.exists(src):
             rows = aggregate(load(src), keys)
             write(rows, os.path.join(res, cfg + "_agg.dat"))

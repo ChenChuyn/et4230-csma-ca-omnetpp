@@ -16,7 +16,7 @@ Khi bật RTS/CTS, bước 4 được thay bằng chuỗi RTS, SIFS, CTS, SIFS, 
 
 \section{S1 -- Ảnh hưởng của số trạm}\label{sec:s1}
 Hình~\ref{fig:qtenv-s1} chụp mạng S1 với $N=20$ trong Qtenv. Tất cả 20 trạm đều nằm trong tầm nghe của nhau, nên mỗi khung DATA một trạm phát ra đều tới được mọi nút khác; mũi tên đỏ trên hình là các liên kết vật lý đó. Vì vậy, khi một trạm đang phát, toàn bộ các trạm còn lại đều thấy kênh bận và đóng băng bộ đếm backoff.
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.42\linewidth,trim=100 136 141 185,clip]{qtenv_s1_n20.pdf}
 \caption{Qtenv, kịch bản S1 ($N=20$, truy nhập cơ bản, lần lặp 0) tại $t\approx1{,}25$~ms: một khung DATA lan tới cả 20 nút.}\label{fig:qtenv-s1}
@@ -34,7 +34,7 @@ Bảng~\ref{tab:steps-s1} lấy từ lần chạy $N=5$ (lần lặp 0). Mọi t
 Diễn biến này cho thấy vì sao thông lượng giảm khi $N$ tăng: càng nhiều trạm thì càng dễ có hai bộ đếm về 0 cùng một khe (tỷ lệ thử lại tăng từ $0{,}11$ khi $N=2$ lên $0{,}60$ khi $N=50$), và mỗi va chạm làm mất trọn một khoảng DATA cộng thời gian chờ ACK.
 
 \subsection{Kết quả thống kê}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSthr}\caption{Thông lượng bão hòa}\label{fig:s1-thr}\end{subfigure}
 \hfill
@@ -60,7 +60,7 @@ Diễn biến này cho thấy vì sao thông lượng giảm khi $N$ tăng: càn
   \item \textbf{Trễ tăng tuyến tính.} Đây là hệ quả của tải bão hòa: hàng đợi 50 gói luôn đầy, nên trễ xấp xỉ bằng $50$ lần thời gian phục vụ trung bình của một trạm. Thời gian phục vụ này tỷ lệ với $N$ vì kênh được chia đều cho $N$ trạm.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{S1: thông lượng (Mbit/s) và tỷ lệ thử lại, truy nhập cơ bản, so với mô hình Bianchi.}\label{tab:s1}
 \begin{tabular}{rrrrrr}
@@ -90,7 +90,7 @@ Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$,
 Ở tải nhẹ, kênh rỗi phần lớn thời gian (trong 1~ms chỉ có 3 khung DATA) và hiếm khi hai trạm có gói cùng lúc, nên va chạm hiếm và trễ chỉ cỡ một lần gửi DATA--ACK. Điều này khớp với trễ $0{,}20$~ms đo được ở $L=2$~Mbit/s (Hình~\ref{fig:s2}). Khi $L$ vượt điểm bão hòa, hàng đợi của mọi trạm luôn có gói và các trạm luôn tranh chấp, nên diễn biến chuyển sang dạng như Bảng~\ref{tab:steps-s1}.
 
 \subsection{Kết quả thống kê}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{thr}{Thông lượng (Mbit/s)}{ymin=0}}\caption{Thông lượng}\end{subfigure}
 \hfill
@@ -135,7 +135,7 @@ Chỉ trong 0,45~ms đã có một va chạm làm mất khoảng 230~$\mu$s.
 Trong 2,4~ms chỉ có 3 khung DATA, không va chạm nào nhưng kênh rỗi phần lớn thời gian. Hai bảng minh họa đúng hai loại lãng phí đã nêu ở phần giải thích dưới đây: $CW$ nhỏ thì lãng phí vì va chạm, $CW$ lớn thì lãng phí vì kênh rỗi.
 
 \subsection{Kết quả thống kê}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotCW{thr}{Thông lượng (Mbit/s)}{S}}\caption{Thông lượng}\label{fig:s3-thr}\end{subfigure}
 \hfill
@@ -180,7 +180,7 @@ Cả lần gửi chiếm kênh 318,6~$\mu$s, so với 230~$\mu$s ở truy nhập
 Lần va chạm này chỉ chiếm kênh $34+44=78$~$\mu$s, thay vì khoảng 230~$\mu$s nếu hai khung DATA va chạm như ở Bảng~\ref{tab:steps-s1}. Đó là lợi ích của RTS/CTS; nhưng với gói nhỏ, khoản tiết kiệm này không bù được 88~$\mu$s phụ phí của mỗi lần gửi thành công.
 
 \subsection{Kết quả thống kê}
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \resizebox{0.6\linewidth}{!}{\plotSize}
 \caption{S4: thông lượng bão hòa theo kích thước tải trọng, $N=20$, RTS/CTS tắt và bật (ngưỡng phân mảnh MAC đặt 2346~B để gói 1500~B không bị phân mảnh).}\label{fig:s4}
@@ -204,7 +204,7 @@ Lần va chạm này chỉ chiếm kênh $34+44=78$~$\mu$s, thay vì khoảng 23
 \subsection{Diễn biến trao đổi bản tin}
 Mạng \texttt{HiddenNet} (Hình~\ref{fig:qtenv-hidden}) có hai trạm ẩn là staA và staC: chúng không nghe được nhau nhưng cùng gửi tới sink. Trạm thứ ba, staD, nghe được cả hai. Hình~\ref{fig:qtenv-collision} ghi lại đúng một va chạm do nút ẩn trong Qtenv; Hình~\ref{fig:trace-hidden} là giản đồ thời gian của cùng thời điểm đó, vẽ trực tiếp từ vector trạng thái radio mà mô phỏng ghi lại.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden_collision.pdf}\caption{RTS/CTS tắt, $t=15{,}11$~ms: staC bắt đầu phát DATA khi staA đang phát; sink ghi ``not attempting'' (va chạm).}\label{fig:qtenv-collision}\end{subfigure}
 \hfill
@@ -212,7 +212,7 @@ Mạng \texttt{HiddenNet} (Hình~\ref{fig:qtenv-hidden}) có hai trạm ẩn là
 \caption{Ảnh Qtenv của mạng nút ẩn (cấu hình \texttt{DemoHidden} và \texttt{DemoHiddenRts}, mỗi trạm 4~Mbit/s).}\label{fig:qtenv-s5}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_hidden_basic}}\caption{RTS/CTS tắt: DATA của staA và staC chồng nhau 130~$\mu$s, sink không trả ACK, staA phải phát lại.}\end{subfigure}
 
@@ -246,7 +246,7 @@ Khi bật RTS/CTS, hai RTS (34~$\mu$s) vẫn có thể va chạm nhưng không c
 
 \subsection{Kết quả thống kê}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{thr}{Thông lượng tổng (Mbit/s)}{ymin=0,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Thông lượng tổng}\end{subfigure}
 \hfill
@@ -276,7 +276,7 @@ Khi bật RTS/CTS, hai RTS (34~$\mu$s) vẫn có thể va chạm nhưng không c
 \end{itemize}
 
 \section{Tổng hợp}
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Tóm tắt kết luận theo kịch bản.}\label{tab:tomtat}
 \small

@@ -7,8 +7,8 @@ Mô phỏng tranh chấp kênh vô tuyến CSMA/CA: 5 kịch bản (số trạm,
 |---|---|
 | `src/csmaca/` | `Networks.ned` (CsmaCaNet, HiddenNet), `omnetpp.ini` (S1–S5, Demo, DemoHidden, DemoHiddenRts) |
 | `scripts/` | `bianchi.py` (mô hình giải tích), `analyze.py` (tổng hợp CSV → .dat, CI 95%), `trace.py` (giản đồ thời gian TikZ từ vector trạng thái radio), `steps.py` (bảng diễn biến trao đổi bản tin từ log Cmdenv: `python scripts/steps.py all`) |
-| `tools/` | `opp.sh` (chạy lệnh trong môi trường OMNeT++), `run.sh` (1 cấu hình), `run_all.sh` (toàn bộ), `export.sh` (xuất scalar + histogram trễ ra CSV) |
-| `results/` | `*.csv` (scalar thô), `*_agg.dat` (đã tổng hợp), `bianchi_*.dat` |
+| `tools/` | `opp.sh` (chạy lệnh trong môi trường OMNeT++), `run.sh` (1 cấu hình), `run_all.sh` (toàn bộ), `export.sh` (xuất scalar + histogram trễ ra CSV), `step_logs.sh` (log sự kiện cho bảng diễn biến) |
+| `results/` | `*.csv.gz` (scalar thô của 290 lần chạy, nén), `*_agg.dat` (đã tổng hợp), `bianchi_*.dat` |
 | `report/` | Báo cáo LaTeX (`main.tex`, biên dịch bằng XeLaTeX) |
 | `deps/` | INET 4.7.0 (không nộp kèm, tải từ https://github.com/inet-framework/inet/releases/tag/v4.7.0) |
 
@@ -18,6 +18,7 @@ Mô phỏng tranh chấp kênh vô tuyến CSMA/CA: 5 kịch bản (số trạm,
 - Python 3 (chỉ thư viện chuẩn), TinyTeX (XeLaTeX, pgfplots)
 
 ## Chạy lại
+Hướng dẫn đầy đủ cho từng kịch bản S1–S5: **[HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md)**. Tóm tắt (Windows, Git Bash; `/d/MMT` là thư mục dự án):
 ```sh
 tools/opp.sh /d/MMT 'tools/run_all.sh'        # 290 lần chạy, ~1 giờ với 14 luồng
 python scripts/bianchi.py results              # đường lý thuyết

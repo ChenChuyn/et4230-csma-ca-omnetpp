@@ -16,6 +16,7 @@ Các bảng dưới đây được giải thích từng bước ở Chương~\re
 \input{figs/steps_s5b}
 
 \chapter{Hướng dẫn chạy lại}\label{app:run}
+Hướng dẫn chi tiết cho từng kịch bản (lệnh chạy toàn bộ, chạy một điểm, xem trong Qtenv, lỗi thường gặp) nằm trong tệp \texttt{HUONG\_DAN\_CHAY.md} của mã nguồn. Tóm tắt:
 \begin{enumerate}
   \item Cài OMNeT++ 6.5.0 và build (\texttt{make MODE=release}); tải INET 4.7.0 vào \texttt{deps/inet-4.7.0}, bật các tính năng cần thiết bằng \texttt{opp\_featuretool} rồi \texttt{make makefiles \&\& make MODE=release}.
   \item Trong OMNeT++ shell, tại thư mục dự án: \texttt{tools/run\_all.sh} chạy 5 kịch bản (song song, \texttt{opp\_runall -j14}) và xuất CSV vào \texttt{results/}.
@@ -23,7 +24,7 @@ Các bảng dưới đây được giải thích từng bước ở Chương~\re
   \item \texttt{latexmk -xelatex main.tex} trong \texttt{report/} dựng lại toàn bộ báo cáo và đồ thị từ dữ liệu.
   \item Trình diễn: \texttt{tools/run.sh Qtenv Demo}, \texttt{DemoHidden} hoặc \texttt{DemoHiddenRts}. Ảnh Qtenv trong báo cáo được xuất bằng chức năng \emph{Export to PDF} của Qtenv (vùng \emph{Module rectangle}).
   \item Giản đồ thời gian ở Hình~\ref{fig:trace-hidden}: chạy \texttt{DemoHidden} và \texttt{DemoHiddenRts} trong 0{,}1~s với \texttt{--**.vector-recording=true}, xuất vector \texttt{transmissionState} ra CSV bằng \texttt{opp\_scavetool}, rồi chạy \texttt{scripts/trace.py} để sinh tệp TikZ.
-  \item Bảng diễn biến trao đổi bản tin (Bảng~\ref{tab:steps-s1}--\ref{tab:steps-s5b}): chạy từng lần chạy tương ứng bằng Cmdenv với \texttt{--cmdenv-express-mode=false} và \texttt{--sim-time-limit} vài chục ms, lưu log vào \texttt{results/steps/<tên>.txt} (đã bỏ mã màu ANSI), rồi chạy \texttt{python scripts/steps.py all} tại thư mục gốc để sinh các tệp \texttt{report/figs/steps\_*.tex}.
+  \item Bảng diễn biến trao đổi bản tin (Bảng~\ref{tab:steps-s1}--\ref{tab:steps-s5b}): \texttt{tools/step\_logs.sh} ghi log sự kiện chi tiết (Cmdenv, \texttt{--cmdenv-express-mode=false}, 20~ms đầu) của các lần chạy tương ứng vào \texttt{results/steps/}, rồi chạy \texttt{python scripts/steps.py all} tại thư mục gốc để sinh các tệp \texttt{report/figs/steps\_*.tex}.
 \end{enumerate}
 Mô phỏng tất định theo hạt giống: chạy lại cùng cấu hình cho kết quả giống hệt (xem Mục~\ref{sec:taiplap}).
 

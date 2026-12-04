@@ -26,3 +26,6 @@ results/rerun/
 results/trace/*.vec
 results/trace/*.vci
 results/trace/*.log
+# CSV thô không nén (repo giữ bản .csv.gz)
+results/*.csv
+results/steps/

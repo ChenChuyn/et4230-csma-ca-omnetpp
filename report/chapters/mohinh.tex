@@ -1,7 +1,7 @@
 \chapter{Mô hình mô phỏng và thiết kế thí nghiệm}\label{chap:mohinh}
 
 \section{Môi trường và công cụ}
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Môi trường mô phỏng.}\label{tab:moitruong}
 \begin{tabular}{ll}
@@ -27,21 +27,18 @@ Nhóm xây dựng hai mạng (tệp \texttt{src/csmaca/Networks.ned}):
 \end{itemize}
 Hình~\ref{fig:qtenv-net} và~\ref{fig:qtenv-hidden} là ảnh xuất từ Qtenv trong lúc chạy cấu hình trình diễn.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.7\linewidth]{qtenv_demo_tx.pdf}
-\caption{Mạng \texttt{CsmaCaNet} ($N=5$, cấu hình \texttt{Demo}) trong Qtenv tại $t\approx5{,}5$~ms: \texttt{sta[3]} đang phát khung DATA (vòng tròn là sóng lan truyền, mũi tên đỏ là liên kết vật lý tới các nút đang thu).}
-\label{fig:qtenv-net}
-\end{figure}
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\linewidth]{qtenv_hidden.pdf}
-\caption{Mạng \texttt{HiddenNet} (cấu hình \texttt{DemoHidden}) trong Qtenv: \texttt{sink} phát ACK, tín hiệu tới được cả staA, staC, staD; staA và staC cách nhau 500~m nên không có liên kết trực tiếp.}
-\label{fig:qtenv-hidden}
+\begin{subfigure}[b]{0.4\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_demo_tx.pdf}
+\caption{\texttt{CsmaCaNet} ($N=5$, cấu hình \texttt{Demo}), $t\approx5{,}5$~ms: \texttt{sta[3]} đang phát DATA (vòng tròn là sóng lan truyền, mũi tên đỏ là liên kết vật lý tới các nút đang thu).}\label{fig:qtenv-net}\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.56\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden.pdf}
+\caption{\texttt{HiddenNet} (cấu hình \texttt{DemoHidden}): \texttt{sink} phát ACK, tín hiệu tới cả staA, staC, staD; staA và staC cách nhau 500~m nên không có liên kết trực tiếp.}\label{fig:qtenv-hidden}\end{subfigure}
+\caption{Hai mạng mô phỏng trong Qtenv.}\label{fig:qtenv-mang}
 \end{figure}
 
 \section{Tham số cố định}
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Tham số cố định của mọi kịch bản (trừ khi kịch bản thay đổi).}\label{tab:thamso}
 \begin{tabular}{ll}
@@ -65,7 +62,7 @@ Số lần lặp & 5 (\texttt{seed-set = \$\{repetition\}})\\
 \end{table}
 
 \section{Các kịch bản thí nghiệm}
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Năm kịch bản và tham số thay đổi.}\label{tab:kichban}
 \small
@@ -83,11 +80,11 @@ S5 -- Nút ẩn & tải mỗi trạm $R\in\{1,2,4,8,12\}$~Mbit/s, RTS tắt/bậ
 \end{table}
 Tổng cộng $(14+8+18+8+10)\times5=290$ lần chạy.
 
-\section{Thu thập dữ liệu và cách tính chỉ tiêu}
+\section{Thu thập dữ liệu và cách tính chỉ tiêu}\label{sec:thuthap}
 Mỗi lần chạy ghi các đại lượng vô hướng (\emph{scalar}) của INET vào tệp \texttt{.sca}; \texttt{opp\_scavetool} xuất sang CSV, script \texttt{scripts/analyze.py} tính các chỉ tiêu theo định nghĩa ở Mục~\ref{sec:chi-tieu}:
 \begin{itemize}
   \item \textbf{Throughput}: tổng \texttt{packetReceived:sum(packetBytes)} của các \texttt{UdpSink} $\times 8 / 10$~s (chỉ tính tải trọng UDP).
-  \item \textbf{PDR}: tổng \texttt{packetReceived:count} tại sink / tổng \texttt{packetSent:count} của các \texttt{UdpBasicApp}. Gói bị mất do tràn hàng đợi MAC hoặc vượt retry limit đều làm giảm PDR.
+  \item \textbf{PDR}: tổng \texttt{packetReceived:count} tại sink / tổng \texttt{packetSent:count} của các \texttt{UdpBasicApp}. Gói bị mất do tràn hàng đợi MAC hoặc vượt retry limit đều làm giảm PDR. Ở tải bão hòa, PDR thấp ($0{,}61$ khi $N=1$) chỉ do tràn hàng đợi, nên S1, S3 dùng thông lượng và tỷ lệ thử lại làm chỉ tiêu chính.
   \item \textbf{Trễ}: \texttt{endToEndDelay:mean} của từng sink, lấy trung bình có trọng số theo số gói; gồm trễ hàng đợi, trễ truy nhập và trễ truyền.
   \item \textbf{Tỷ lệ thử lại}: $1 - (\text{số khung DATA nhận thành công}) / (\text{số lần phát})$. Khi RTS/CTS tắt, số lần phát là số khung DATA do \texttt{dcf} các trạm gửi xuống PHY. Khi RTS/CTS bật, INET không đặt bit Retry cho khung RTS gửi lại, nên nhóm lấy số lần phát bằng tổng số khung (RTS và DATA) trừ đi số khung DATA thành công. Theo định nghĩa này, mỗi lần tranh chấp thất bại được tính đúng một lần.
   \item \textbf{Fairness}: chỉ số Jain trên thông lượng của các luồng.
@@ -99,8 +96,6 @@ Trước khi chạy các kịch bản, nhóm kiểm tra mô hình ở hai trư�
 \begin{itemize}
   \item \textbf{$N=1$, không có tranh chấp.} Mỗi khung chỉ chờ DIFS và backoff trung bình $CW_{\min}/2=7{,}5$ khe rồi phát DATA, SIFS, ACK. Thông lượng mô phỏng là $24{,}57\pm0{,}02$~Mbit/s, còn công thức Bianchi với cùng tham số thời gian cho $24{,}58$~Mbit/s. Hai giá trị lệch nhau dưới $0{,}1\%$, nghĩa là các tham số thời gian (slot, SIFS, DIFS, phần mở rộng tín hiệu 6~$\mu$s, kích thước MPDU 1064~B) trong mô hình khớp với tính toán tay.
   \item \textbf{$N=2$, có va chạm.} Tỷ lệ thử lại mô phỏng là $0{,}110\pm0{,}002$, gần xác suất va chạm có điều kiện $p=0{,}105$ của mô hình Bianchi. Thông lượng mô phỏng $25{,}19$~Mbit/s thấp hơn mô hình gốc ($25{,}89$~Mbit/s) khoảng $2{,}7\%$ và gần hơn với biến thể có tính EIFS sau va chạm ($25{,}60$~Mbit/s), phù hợp với việc INET áp dụng EIFS khi nhận khung lỗi.
+  \item \textbf{Tái lập.}\label{sec:taiplap} Chạy lại 20 lần chạy (S1, $N=10$ và S5, $R=8$) vào thư mục riêng cho 33\,270 giá trị scalar và histogram trùng khớp từng chữ số với lần chạy chính: kết quả tất định theo \texttt{seed-set}.
 \end{itemize}
-\paragraph{Kiểm tra tái lập.}\label{sec:taiplap}
-Nhóm chạy lại 20 lần chạy trong một thư mục riêng (\texttt{results/rerun}): S1 với $N=10$ và S5 với $R=8$, mỗi tổ hợp gồm cả hai chế độ RTS/CTS và 5 lần lặp. Cả 33\,270 giá trị scalar và histogram trùng khớp từng chữ số với lần chạy chính. Với cùng phiên bản OMNeT++/INET và cùng \texttt{seed-set}, kết quả là tất định, nên người đọc có thể tái tạo mọi con số trong báo cáo bằng \texttt{tools/run\_all.sh}. Biến động giữa các lần lặp (thể hiện ở khoảng tin cậy) chỉ đến từ việc đổi seed.
 
-Ở tải bão hòa, PDR thấp ($0{,}61$ khi $N=1$) không phải do lỗi kênh mà do nguồn phát 40~Mbit/s vượt khả năng kênh nên hàng đợi MAC tràn. Vì vậy ở S1 và S3, nhóm dùng thông lượng và tỷ lệ thử lại làm chỉ tiêu chính, còn PDR chỉ có ý nghĩa ở S2 và S5.
