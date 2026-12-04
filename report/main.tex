@@ -1,0 +1,42 @@
+% Báo cáo BTL ET4230 – Đề 04: CSMA/CA. Biên dịch: latexmk -xelatex main.tex
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+% babel-vietnamese không tương thích XeLaTeX: tự đặt tên mục tiếng Việt
+\AtBeginDocument{\renewcommand{\contentsname}{Mục lục}\renewcommand{\listfigurename}{Danh mục hình vẽ}%
+\renewcommand{\listtablename}{Danh mục bảng}\renewcommand{\bibname}{Tài liệu tham khảo}%
+\renewcommand{\chaptername}{Chương}\renewcommand{\appendixname}{Phụ lục}%
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,multirow,graphicx,float,caption,subcaption}
+\usepackage{xcolor,fancyvrb,setspace}
+\usepackage{tikz}\usetikzlibrary{patterns,positioning,arrows.meta}
+\usepackage{pgfplots,pgfplotstable}\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\TODO}[1]{\textcolor{red}{[#1]}}
+\graphicspath{{figs/}{../plots/}}
+
+% Kiểu đồ thị dùng chung
+\pgfplotsset{every axis/.append style={width=0.9\linewidth,height=6.2cm,grid=major,grid style={gray!25},
+  legend style={font=\footnotesize,cells={anchor=west}},tick label style={font=\footnotesize},label style={font=\small}},
+  errb/.style={error bars/.cd,y dir=both,y explicit}}
+
+\begin{document}
+\input{chapters/bia}
+\tableofcontents
+\listoffigures
+\listoftables
+\input{chapters/gioithieu}
+\input{chapters/lythuyet}
+\input{chapters/mohinh}
+\input{chapters/ketqua}
+\input{chapters/ketluan}
+\bibliographystyle{ieeetr}
+\bibliography{refs}
+\appendix
+\input{chapters/phuluc}
+\end{document}

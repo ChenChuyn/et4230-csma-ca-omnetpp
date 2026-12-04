@@ -1,0 +1,38 @@
+\chapter{Giới thiệu}\label{chap:gioithieu}
+
+\section{Bối cảnh và mục tiêu}
+Mạng cục bộ không dây IEEE 802.11 (Wi-Fi) dùng chung một kênh vô tuyến cho mọi trạm trong cùng vùng phủ. Vì bộ thu phát vô tuyến không thể vừa phát vừa nghe để phát hiện va chạm như Ethernet chia sẻ, 802.11 dùng cơ chế \emph{đa truy nhập cảm nhận sóng mang có tránh va chạm} (CSMA/CA), được hiện thực trong hàm điều phối phân tán DCF~\cite{ieee80211-2020}. Hiệu năng của DCF phụ thuộc mạnh vào số trạm tranh chấp, mức tải, kích thước cửa sổ tranh chấp và việc có dùng bắt tay RTS/CTS hay không.
+
+Đề tài đặt ra các mục tiêu:
+\begin{enumerate}
+  \item Giải thích đúng cơ chế cảm nhận kênh, DIFS/SIFS, backoff ngẫu nhiên, ACK, RTS/CTS và bài toán nút ẩn; chỉ ra khác biệt giữa CSMA/CA và CSMA/CD.
+  \item Xây dựng mô hình mô phỏng trên OMNeT++ 6.5 với thư viện INET 4.7 và thiết kế năm kịch bản khảo sát bốn tham số: số trạm, tải, contention window và bật/tắt RTS/CTS.
+  \item Đo throughput, PDR, độ trễ, tỷ lệ thử lại và chỉ số công bằng Jain, mỗi điểm lặp 5 lần với hạt giống khác nhau; đối chiếu với mô hình giải tích Bianchi.
+  \item Phân biệt rõ kết quả quan sát, nhận định suy ra và giới hạn của mô hình.
+\end{enumerate}
+
+\section{Phạm vi và đóng góp của nhóm}
+Nhóm \emph{không} tự viết lại tầng MAC 802.11 mà dùng mô-đun \texttt{Ieee80211Mac} (DCF) của INET~\cite{inet-docs} đã được kiểm chứng. Phần tự xây dựng gồm: (i) hai topology NED (\texttt{CsmaCaNet}, \texttt{HiddenNet}); (ii) tệp \texttt{omnetpp.ini} định nghĩa năm kịch bản và hai cấu hình trình diễn; (iii) script Python tính mô hình Bianchi với đúng tham số thời gian của 802.11g trong INET; (iv) script trích xuất, tổng hợp kết quả (trung bình, khoảng tin cậy 95\%) và các đồ thị PGFPlots; (v) phân tích, so sánh với lý thuyết.
+
+\section{Công trình và mã nguồn liên quan}\label{sec:lienquan}
+Nhóm dùng ba trợ lý AI (Claude, Antigravity, Codex) tìm song song các dự án mã nguồn mở liên quan, sau đó tự kiểm tra từng nguồn (sự tồn tại, giấy phép, nội dung). Bảng~\ref{tab:lienquan} tóm tắt các nguồn được dùng hoặc đối chiếu.
+\begin{table}[H]
+\centering\small
+\caption{Mã nguồn mở liên quan (đã kiểm tra ngày 04/12/2026).}\label{tab:lienquan}
+\begin{tabular}{p{4.2cm}p{1.8cm}p{7.2cm}}
+\toprule
+Nguồn & Giấy phép & Cách nhóm sử dụng\\
+\midrule
+INET 4.7.0 -- \texttt{Ieee80211Mac}~\cite{inet-docs} & LGPL-3.0 & Lõi mô phỏng DCF (dùng nguyên, không sửa).\\
+Showcase \emph{Hidden Node}~\cite{inet-hiddennode} & LGPL-3.0 & Tham khảo cách cấu hình radio unit-disk và RTS/CTS cho S5.\\
+Showcase \emph{802.11 Throughput}~\cite{inet-throughput} & LGPL-3.0 & Tham khảo cách đo thông lượng một trạm; nhóm dùng làm phép thử $N=1$.\\
+ns-3 \texttt{Bianchi11g.m}~\cite{ns3-bianchi} & BSD-3 & Đối chiếu độc lập công thức Bianchi; nhóm áp dụng hiệu chỉnh $T_c$ có EIFS.\\
+BianchiPy~\cite{bianchipy}, gxercavins/bianchi~\cite{gxercavins-bianchi} & GPL-3.0 / MIT & Chỉ đọc đối chiếu; script của nhóm viết lại độc lập.\\
+\texttt{wifi-mlo-omnet}~\cite{tkn-mlo} & GPL-3.0 & Tham khảo cách tổ chức dự án INET 4.7 (không dùng mã).\\
+\bottomrule
+\end{tabular}
+\end{table}
+Nhóm không tìm thấy dự án mở nào vừa dùng OMNeT++ 6.5/INET 4.7 vừa khảo sát đủ số trạm, tải, CW, RTS/CTS, nút ẩn và đối chiếu Bianchi như đề bài; các repo bài tập không có giấy phép rõ ràng chỉ được đọc tham khảo, không sao chép.
+
+\section{Cấu trúc báo cáo}
+Chương~\ref{chap:lythuyet} trình bày cơ sở lý thuyết. Chương~\ref{chap:mohinh} mô tả mô hình mô phỏng, giả định và thiết kế thí nghiệm. Chương~\ref{chap:ketqua} trình bày kết quả và phân tích. Chương~\ref{chap:ketluan} nêu hạn chế và kết luận. Phụ lục chứa cấu hình, hướng dẫn chạy lại và khai báo sử dụng AI.

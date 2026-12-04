@@ -1,0 +1,98 @@
+\chapter{Mô hình mô phỏng và thiết kế thí nghiệm}\label{chap:mohinh}
+
+\section{Môi trường và công cụ}
+\begin{table}[H]
+\centering
+\caption{Môi trường mô phỏng.}\label{tab:moitruong}
+\begin{tabular}{ll}
+\toprule
+Thành phần & Phiên bản / cấu hình\\
+\midrule
+Bộ mô phỏng sự kiện rời rạc & OMNeT++ 6.5.0 (Cmdenv cho thí nghiệm, Qtenv cho trình diễn)~\cite{omnetpp-manual}\\
+Thư viện mô hình mạng & INET Framework 4.7.0~\cite{inet-docs}\\
+Trình biên dịch & clang (MinGW clang64), chế độ release\\
+Hệ điều hành & Windows 11, 16 luồng CPU\\
+Xử lý số liệu & \texttt{opp\_scavetool}, Python 3 (thư viện chuẩn), PGFPlots\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kiến trúc mô hình}
+Mỗi nút là một \texttt{WirelessHost} của INET gồm chồng giao thức UDP/IPv4/802.11. Tầng MAC là \texttt{Ieee80211Mac} với hàm điều phối \texttt{Dcf}; trong đó \texttt{Dcaf} quản lý cửa sổ tranh chấp và backoff, \texttt{RtsPolicy} quyết định có dùng RTS/CTS theo ngưỡng \texttt{rtsThreshold}, \texttt{NonQosRecoveryProcedure} tăng gấp đôi CW và đếm số lần thử lại. Tầng vật lý là \texttt{Ieee80211Radio} với biểu diễn tín hiệu \emph{unit-disk} trên môi trường \texttt{UnitDiskRadioMedium}.
+
+Nhóm xây dựng hai mạng (tệp \texttt{src/csmaca/Networks.ned}):
+\begin{itemize}
+  \item \textbf{\texttt{CsmaCaNet}}: một nút thu \texttt{sink} ở tâm và $N$ trạm \texttt{sta[i]} đặt đều trên đường tròn bán kính 50~m. Mọi nút nằm trong tầm phủ của nhau (không có nút ẩn) -- đúng giả thiết của mô hình Bianchi. Trạm $i$ gửi luồng UDP tới cổng $1000+i$ của \texttt{sink}, mỗi cổng có một \texttt{UdpSink} riêng nên đo được thông lượng từng luồng.
+  \item \textbf{\texttt{HiddenNet}}: \texttt{staA} và \texttt{staC} cách nhau 500~m ($>300$~m nên không nghe nhau), cùng cách \texttt{sink} 250~m; \texttt{staD} ở gần \texttt{sink}, nghe được cả A và C.
+\end{itemize}
+Hình~\ref{fig:qtenv-net} và~\ref{fig:qtenv-hidden} là ảnh xuất từ Qtenv trong lúc chạy cấu hình trình diễn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{qtenv_demo_tx.pdf}
+\caption{Mạng \texttt{CsmaCaNet} ($N=5$, cấu hình \texttt{Demo}) trong Qtenv tại $t\approx5{,}5$~ms: \texttt{sta[3]} đang phát khung DATA (vòng tròn là sóng lan truyền, mũi tên đỏ là liên kết vật lý tới các nút đang thu).}
+\label{fig:qtenv-net}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{qtenv_hidden.pdf}
+\caption{Mạng \texttt{HiddenNet} (cấu hình \texttt{DemoHidden}) trong Qtenv: \texttt{sink} phát ACK, tín hiệu tới được cả staA, staC, staD; staA và staC cách nhau 500~m nên không có liên kết trực tiếp.}
+\label{fig:qtenv-hidden}
+\end{figure}
+
+\section{Tham số cố định}
+\begin{table}[H]
+\centering
+\caption{Tham số cố định của mọi kịch bản (trừ khi kịch bản thay đổi).}\label{tab:thamso}
+\begin{tabular}{ll}
+\toprule
+Tham số & Giá trị\\
+\midrule
+Chuẩn PHY & 802.11g ERP-OFDM (\texttt{opMode = "g(erp)"}), slot 9~$\mu$s, SIFS 10~$\mu$s\\
+Tốc độ DATA / RTS, CTS, ACK & 54~Mbit/s / 24~Mbit/s, cố định\\
+Kênh & unit-disk: tầm truyền = tầm nhiễu = tầm cảm nhận = 300~m\\
+Chế độ MAC & ad hoc (\texttt{Ieee80211MgmtAdhoc}), không beacon/association\\
+$CW_{\min}$ / $CW_{\max}$ / retry limit & 15 / 1023 / 7\\
+RTS/CTS mặc định & tắt (\texttt{rtsThreshold} = 3000~B); bật: 0~B\\
+Hàng đợi MAC & 50 gói\\
+Tải trọng UDP & 1000~B (S4 thay đổi)\\
+Nguồn lưu lượng & \texttt{UdpBasicApp}, khoảng giữa hai gói phân bố mũ (Poisson)\\
+Tải bão hòa & khoảng giữa hai gói trung bình 0{,}2~ms (40~Mbit/s/trạm)\\
+Thời gian mô phỏng & 11~s, bỏ 1~s đầu (warm-up), đo trong 10~s\\
+Số lần lặp & 5 (\texttt{seed-set = \$\{repetition\}})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Các kịch bản thí nghiệm}
+\begin{table}[H]
+\centering
+\caption{Năm kịch bản và tham số thay đổi.}\label{tab:kichban}
+\small
+\begin{tabular}{p{2.1cm}p{5.6cm}p{5.3cm}}
+\toprule
+Kịch bản & Biến độc lập & Mục đích\\
+\midrule
+S1 -- Số trạm & $N\in\{1,2,5,10,20,30,50\}$, RTS/CTS tắt/bật, tải bão hòa & Thông lượng bão hòa, so sánh với Bianchi\\
+S2 -- Tải & $N=10$, tải tổng $L\in\{2,5,10,15,20,25,30,40\}$~Mbit/s & Chuyển từ tải nhẹ sang quá tải: PDR, trễ\\
+S3 -- CW & $CW_{\min}\in\{7,15,31,63,127,255\}$, $N\in\{5,20,50\}$, bão hòa & Đánh đổi va chạm -- thời gian rỗi\\
+S4 -- RTS/CTS & tải trọng $\in\{100,500,1000,1500\}$~B, RTS tắt/bật, $N=20$ & Chi phí RTS/CTS khi không có nút ẩn\\
+S5 -- Nút ẩn & tải mỗi trạm $R\in\{1,2,4,8,12\}$~Mbit/s, RTS tắt/bật & Hiệu quả RTS/CTS với nút ẩn, công bằng\\
+\bottomrule
+\end{tabular}
+\end{table}
+Tổng cộng $(14+8+18+8+10)\times5=290$ lần chạy.
+
+\section{Thu thập dữ liệu và cách tính chỉ tiêu}
+Mỗi lần chạy ghi các đại lượng vô hướng (\emph{scalar}) của INET vào tệp \texttt{.sca}; \texttt{opp\_scavetool} xuất sang CSV, script \texttt{scripts/analyze.py} tính các chỉ tiêu theo định nghĩa ở Mục~\ref{sec:chi-tieu}:
+\begin{itemize}
+  \item \textbf{Throughput}: tổng \texttt{packetReceived:sum(packetBytes)} của các \texttt{UdpSink} $\times 8 / 10$~s (chỉ tính tải trọng UDP).
+  \item \textbf{PDR}: tổng \texttt{packetReceived:count} tại sink / tổng \texttt{packetSent:count} của các \texttt{UdpBasicApp}. Gói bị mất do tràn hàng đợi MAC hoặc vượt retry limit đều làm giảm PDR.
+  \item \textbf{Trễ}: \texttt{endToEndDelay:mean} của từng sink, lấy trung bình có trọng số theo số gói; gồm trễ hàng đợi, trễ truy nhập và trễ truyền.
+  \item \textbf{Tỷ lệ thử lại}: \texttt{packetSentToPeerWithRetry:count} / \texttt{packetSentToPeer:count} tại mô-đun \texttt{dcf} của các trạm phát ..
+  \item \textbf{Fairness}: chỉ số Jain trên thông lượng của các luồng.
+\end{itemize}
+Mỗi điểm trên đồ thị là trung bình 5 lần lặp, thanh sai số là nửa khoảng tin cậy 95\% theo phân phối Student $t$ với 4 bậc tự do.
+
+\section{Kiểm thử mô hình}\label{sec:kiemthu}
+\TODO{điền sau}

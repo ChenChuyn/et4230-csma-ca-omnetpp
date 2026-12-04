@@ -1,0 +1,23 @@
+% Trao đổi RTS/CTS/DATA/ACK và NAV (nhóm tự vẽ)
+\begin{tikzpicture}[x=1.1cm,y=1.4cm,font=\footnotesize,
+  fr/.style={draw,minimum height=0.55cm,anchor=south west,inner sep=0},
+  dim/.style={<->,>=Stealth},
+  lab/.style={anchor=east,font=\footnotesize\bfseries}]
+  \foreach \y/\n in {3/Nguồn, 2/Đích, 1/Trạm nghe được RTS, 0/Trạm ẩn (chỉ nghe CTS)} {\node[lab] at (-0.15,\y+0.25) {\n}; \draw[gray] (0,\y) -- (11.8,\y);}
+  \draw[dim] (0,3.75) -- node[above]{DIFS + backoff} (0.6,3.75);
+  \node[fr,fill=yellow!30,minimum width=0.88cm] at (0.6,3) {RTS};
+  \node[fr,fill=yellow!60,minimum width=0.77cm] at (1.7,2) {CTS};
+  \node[fr,fill=blue!20,minimum width=4.4cm] at (2.7,3) {DATA};
+  \node[fr,fill=orange!30,minimum width=0.77cm] at (6.9,2) {ACK};
+  % SIFS đặt phía dưới mỗi hàng để không đè lên khung
+  \draw[dim] (1.4,1.85) -- node[below,font=\scriptsize]{SIFS} (1.7,1.85);
+  \draw[dim] (2.4,2.85) -- node[below,font=\scriptsize]{SIFS} (2.7,2.85);
+  \draw[dim] (6.6,1.85) -- node[below,font=\scriptsize]{SIFS} (6.9,1.85);
+  \node[fr,pattern=north east lines,pattern color=red!60,minimum width=6.27cm] (n1) at (1.4,1) {};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (n1.center) {NAV đặt theo RTS};
+  \node[fr,pattern=north east lines,pattern color=red!60,minimum width=5.17cm] (n2) at (2.4,0) {};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (n2.center) {NAV đặt theo CTS};
+  \draw[dim] (7.6,1.75) -- node[above]{DIFS} (8.2,1.75);
+  \node[right,font=\scriptsize] at (8.25,1.3) {rồi backoff, tranh chấp tiếp};
+  \draw[->] (0,-0.35) -- node[below]{thời gian} (11.8,-0.35);
+\end{tikzpicture}

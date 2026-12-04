@@ -1,0 +1,69 @@
+% Các đồ thị kết quả – dữ liệu từ ../results/*.dat (sinh bởi scripts/analyze.py và scripts/bianchi.py)
+\newcommand{\RES}{../results}
+\newcommand{\plotSthr}{%
+\begin{tikzpicture}
+\begin{axis}[xlabel={Số trạm $N$},ylabel={Thông lượng (Mbit/s)},ymin=0,legend pos=south east]
+\addplot+[mark=o,thick,errb] table[x=N,y=thr,y error=thr_ci]{\RES/S1_NumSta_rts3000.dat};
+\addlegendentry{Mô phỏng -- truy nhập cơ bản}
+\addplot+[mark=square,thick,errb] table[x=N,y=thr,y error=thr_ci]{\RES/S1_NumSta_rts0.dat};
+\addlegendentry{Mô phỏng -- RTS/CTS}
+\addplot[no marks,dashed,blue] table[x=N,y=S_bas]{\RES/bianchi_S1.dat};
+\addlegendentry{Bianchi -- cơ bản}
+\addplot[no marks,dashed,red] table[x=N,y=S_rts]{\RES/bianchi_S1.dat};
+\addlegendentry{Bianchi -- RTS/CTS}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotSp}{%
+\begin{tikzpicture}
+\begin{axis}[xlabel={Số trạm $N$},ylabel={Xác suất truy nhập thất bại $p$},ymin=0,ymax=0.7,legend pos=south east]
+\addplot+[mark=o,thick,errb] table[x=N,y=retry,y error=retry_ci]{\RES/S1_NumSta_rts3000.dat};
+\addlegendentry{Mô phỏng -- cơ bản}
+\addplot+[mark=square,thick,errb] table[x=N,y=retry,y error=retry_ci]{\RES/S1_NumSta_rts0.dat};
+\addlegendentry{Mô phỏng -- RTS/CTS}
+\addplot[no marks,dashed,black] table[x=N,y=p_bas]{\RES/bianchi_S1.dat};
+\addlegendentry{Bianchi}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotSjain}{%
+\begin{tikzpicture}
+\begin{axis}[xlabel={Số trạm $N$},ylabel={Chỉ số Jain},ymin=0.9,ymax=1.005,legend pos=south west]
+\addplot+[mark=o,thick,errb] table[x=N,y=jain,y error=jain_ci]{\RES/S1_NumSta_rts3000.dat};
+\addlegendentry{Cơ bản}
+\addplot+[mark=square,thick,errb] table[x=N,y=jain,y error=jain_ci]{\RES/S1_NumSta_rts0.dat};
+\addlegendentry{RTS/CTS}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotLoad}[3]{% #1 cột, #2 nhãn trục y, #3 tùy chọn trục
+\begin{tikzpicture}
+\begin{axis}[xlabel={Tải tổng $L$ (Mbit/s)},ylabel={#2},#3]
+\addplot+[mark=*,thick,errb] table[x=L,y=#1,y error=#1_ci]{\RES/S2_Load_agg.dat};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotCW}[3]{% #1 cột mô phỏng, #2 nhãn y, #3 tiền tố cột Bianchi (S hoặc p)
+\begin{tikzpicture}
+\begin{axis}[xmode=log,log basis x=2,xtick={7,15,31,63,127,255},xticklabels={7,15,31,63,127,255},
+  xlabel={$CW_{\min}$},ylabel={#2},legend pos=outer north east,legend style={font=\scriptsize}]
+\addplot+[mark=o,thick,errb] table[x=cw,y=#1,y error=#1_ci]{\RES/S3_CW_N5.dat};\addlegendentry{$N=5$}
+\addplot+[mark=square,thick,errb] table[x=cw,y=#1,y error=#1_ci]{\RES/S3_CW_N20.dat};\addlegendentry{$N=20$}
+\addplot+[mark=triangle,thick,errb] table[x=cw,y=#1,y error=#1_ci]{\RES/S3_CW_N50.dat};\addlegendentry{$N=50$}
+\addplot[dashed,blue,no marks] table[x=cw,y=#35]{\RES/bianchi_S3.dat};\addlegendentry{Bianchi $N=5$}
+\addplot[dashed,red,no marks] table[x=cw,y=#320]{\RES/bianchi_S3.dat};\addlegendentry{Bianchi $N=20$}
+\addplot[dashed,brown!70!black,no marks] table[x=cw,y=#350]{\RES/bianchi_S3.dat};\addlegendentry{Bianchi $N=50$}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotSize}{%
+\begin{tikzpicture}
+\begin{axis}[xlabel={Tải trọng UDP (byte)},ylabel={Thông lượng (Mbit/s)},ymin=0,legend pos=south east]
+\addplot+[mark=o,thick,errb] table[x=size,y=thr,y error=thr_ci]{\RES/S4_RtsSize_rts3000.dat};\addlegendentry{Mô phỏng -- cơ bản}
+\addplot+[mark=square,thick,errb] table[x=size,y=thr,y error=thr_ci]{\RES/S4_RtsSize_rts0.dat};\addlegendentry{Mô phỏng -- RTS/CTS}
+\addplot[dashed,blue,no marks] table[x=size,y=S_bas]{\RES/bianchi_S4.dat};\addlegendentry{Bianchi -- cơ bản}
+\addplot[dashed,red,no marks] table[x=size,y=S_rts]{\RES/bianchi_S4.dat};\addlegendentry{Bianchi -- RTS/CTS}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\plotHidden}[3]{% #1 cột, #2 nhãn y, #3 tùy chọn trục
+\begin{tikzpicture}
+\begin{axis}[xlabel={Tải mỗi trạm $R$ (Mbit/s)},ylabel={#2},#3]
+\addplot+[mark=o,thick,errb] table[x=R,y=#1,y error=#1_ci]{\RES/S5_Hidden_rts3000.dat};\addlegendentry{RTS/CTS tắt}
+\addplot+[mark=square,thick,errb] table[x=R,y=#1,y error=#1_ci]{\RES/S5_Hidden_rts0.dat};\addlegendentry{RTS/CTS bật}
+\end{axis}
+\end{tikzpicture}}

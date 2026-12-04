@@ -1,0 +1,14 @@
+% Bài toán nút ẩn: A và C cùng thấy B nhưng không nghe nhau (nhóm tự vẽ)
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[blue!60,fill=blue!5,opacity=0.6] (0,0) circle (3);
+  \draw[red!60,fill=red!5,opacity=0.6] (5,0) circle (3);
+  \node[circle,draw,fill=white,minimum size=0.7cm] (A) at (0,0) {A};
+  \node[circle,draw,fill=white,minimum size=0.7cm] (B) at (2.5,0) {B};
+  \node[circle,draw,fill=white,minimum size=0.7cm] (C) at (5,0) {C};
+  \draw[->,thick,blue] (A) -- (B);
+  \draw[->,thick,red] (C) -- (B);
+  \draw[dashed,<->] (0,-1) -- node[below]{500 m $>$ tầm phủ 300 m: không nghe nhau} (5,-1);
+  \node[blue] at (-1.5,2.2) {vùng phủ của A};
+  \node[red] at (6.5,2.2) {vùng phủ của C};
+  \node[above=2mm of B,align=center] {va chạm tại B};
+\end{tikzpicture}

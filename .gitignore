@@ -1,0 +1,23 @@
+# thư viện ngoài (tải lại theo README)
+deps/
+# kết quả thô của OMNeT++ (sinh lại bằng tools/run_all.sh)
+results/*/
+results/*.log
+*.vec
+*.vci
+*.sca
+# sản phẩm build
+src/csmaca/out/
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.lof
+report/*.lot
+report/*.log
+report/*.out
+report/*.toc
+report/*.xdv
+report/build.log
+__pycache__/
