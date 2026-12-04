@@ -21,3 +21,4 @@ report/*.toc
 report/*.xdv
 report/build.log
 __pycache__/
+src/csmaca/Makefile.*
