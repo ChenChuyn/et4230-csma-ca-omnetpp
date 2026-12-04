@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\caption{S4 ($N=20$, RTS/CTS bật): hai khung RTS va chạm, từ $t_0=5{,}80$~ms}\label{tab:steps-s4b}
+\footnotesize
+\begin{tabular}{rrlp{10.2cm}}
+\toprule
+Bước & $t$ ($\mu$s) & Nút & Sự kiện\\
+\midrule
+1 & 178,7 & \texttt{sink} & Nhận đúng DATA\\
+2 & 188,7 & \texttt{sink} & \textbf{Phát ACK} (34~$\mu$s)\\
+3 & 222,9 & \texttt{sta[3]} & Kênh rỗi trở lại: chờ DIFS (28~$\mu$s) rồi đếm tiếp 4 khe còn lại ($= 64$~$\mu$s)\\
+4 & 222,9 & \texttt{sta[9]} & Kênh rỗi trở lại: chờ DIFS (28~$\mu$s) rồi đếm tiếp 1 khe còn lại ($= 37$~$\mu$s)\\
+5 & 227,6 & \texttt{sta[1]} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 1 khe backoff\\
+6 & 227,6 & \texttt{sta[1]} & Kênh rỗi: chờ nốt 23~$\mu$s còn lại của DIFS + 1 khe $\times$ 9~$\mu$s $= 32$~$\mu$s\\
+7 & 259,9 & \texttt{sta[9]} & \textbf{Phát RTS} (34~$\mu$s)\\
+8 & 259,9 & \texttt{sta[1]} & \textbf{Phát RTS} (34~$\mu$s)\\
+9 & 294,1 & \texttt{sink} & \textcolor{red}{Thu lỗi RTS do chồng tín hiệu (va chạm)}\\
+10 & 294,2 & \texttt{sta[3]} & Kênh rỗi trở lại: chờ EIFS (88~$\mu$s, vì vừa thu khung lỗi) rồi đếm tiếp 3 khe còn lại ($= 115$~$\mu$s)\\
+11 & 337,9 & \texttt{sta[9]} & \textcolor{red}{Hết thời gian chờ CTS: lần phát thất bại}\\
+12 & 337,9 & \texttt{sta[9]} & Bắt đầu tranh chấp: CW $= 31$, rút ngẫu nhiên 4 khe backoff\\
+13 & 337,9 & \texttt{sta[1]} & \textcolor{red}{Hết thời gian chờ CTS: lần phát thất bại}\\
+14 & 337,9 & \texttt{sta[1]} & Bắt đầu tranh chấp: CW $= 31$, rút ngẫu nhiên 0 khe backoff\\
+\bottomrule
+\end{tabular}
+\end{table}

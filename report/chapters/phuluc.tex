@@ -12,6 +12,7 @@
   \item \texttt{latexmk -xelatex main.tex} trong \texttt{report/} dựng lại toàn bộ báo cáo và đồ thị từ dữ liệu.
   \item Trình diễn: \texttt{tools/run.sh Qtenv Demo}, \texttt{DemoHidden} hoặc \texttt{DemoHiddenRts}. Ảnh Qtenv trong báo cáo được xuất bằng chức năng \emph{Export to PDF} của Qtenv (vùng \emph{Module rectangle}).
   \item Giản đồ thời gian ở Hình~\ref{fig:trace-hidden}: chạy \texttt{DemoHidden} và \texttt{DemoHiddenRts} trong 0{,}1~s với \texttt{--**.vector-recording=true}, xuất vector \texttt{transmissionState} ra CSV bằng \texttt{opp\_scavetool}, rồi chạy \texttt{scripts/trace.py} để sinh tệp TikZ.
+  \item Bảng diễn biến trao đổi bản tin (Bảng~\ref{tab:steps-s1}--\ref{tab:steps-s5b}): chạy từng lần chạy tương ứng bằng Cmdenv với \texttt{--cmdenv-express-mode=false} và \texttt{--sim-time-limit} vài chục ms, lưu log vào \texttt{results/steps/<tên>.txt} (đã bỏ mã màu ANSI), rồi chạy \texttt{python scripts/steps.py all} tại thư mục gốc để sinh các tệp \texttt{report/figs/steps\_*.tex}.
 \end{enumerate}
 Mô phỏng tất định theo hạt giống: chạy lại cùng cấu hình cho kết quả giống hệt (xem Mục~\ref{sec:taiplap}).
 

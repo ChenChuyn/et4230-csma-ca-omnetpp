@@ -1,0 +1,37 @@
+\begin{table}[H]
+\centering
+\caption{S5 (nút ẩn, RTS/CTS bật): CTS của sink chặn trạm ẩn, từ $t_0=1{,}55$~ms}\label{tab:steps-s5b}
+\footnotesize
+\begin{tabular}{rrlp{10.2cm}}
+\toprule
+Bước & $t$ ($\mu$s) & Nút & Sự kiện\\
+\midrule
+1 & 24,4 & \texttt{staA} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 12 khe backoff\\
+2 & 24,4 & \texttt{staA} & Kênh đã rỗi lâu hơn DIFS: được phát ngay, không backoff\\
+3 & 24,4 & \texttt{staA} & \textbf{Phát RTS} (34~$\mu$s)\\
+4 & 59,2 & \texttt{sink} & Nhận đúng RTS\\
+5 & 59,3 & \texttt{staD} & Đặt NAV 284~$\mu$s: coi kênh bận, không tranh chấp\\
+6 & 69,2 & \texttt{sink} & \textbf{Phát CTS} (34~$\mu$s)\\
+7 & 103,6 & \texttt{staD} & Đặt NAV 240~$\mu$s: coi kênh bận, không tranh chấp\\
+8 & 104,1 & \texttt{staA} & Nhận đúng CTS\\
+9 & 104,1 & \texttt{staC} & Đặt NAV 240~$\mu$s: coi kênh bận, không tranh chấp\\
+10 & 114,1 & \texttt{staA} & \textbf{Phát DATA} (186~$\mu$s), gói 0\\
+11 & 300,9 & \texttt{sink} & Nhận đúng DATA\\
+12 & 310,9 & \texttt{sink} & \textbf{Phát ACK} (34~$\mu$s)\\
+13 & 345,7 & \texttt{staA} & Nhận đúng ACK\\
+14 & 526,3 & \texttt{staC} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 6 khe backoff\\
+15 & 526,3 & \texttt{staC} & Kênh đã rỗi lâu hơn DIFS: được phát ngay, không backoff\\
+16 & 526,3 & \texttt{staC} & \textbf{Phát RTS} (34~$\mu$s)\\
+17 & 561,2 & \texttt{sink} & Nhận đúng RTS\\
+18 & 561,2 & \texttt{staD} & Đặt NAV 284~$\mu$s: coi kênh bận, không tranh chấp\\
+19 & 571,2 & \texttt{sink} & \textbf{Phát CTS} (34~$\mu$s)\\
+20 & 605,5 & \texttt{staD} & Đặt NAV 240~$\mu$s: coi kênh bận, không tranh chấp\\
+21 & 606,0 & \texttt{staC} & Nhận đúng CTS\\
+22 & 606,0 & \texttt{staA} & Đặt NAV 240~$\mu$s: coi kênh bận, không tranh chấp\\
+23 & 616,0 & \texttt{staC} & \textbf{Phát DATA} (186~$\mu$s), gói 0\\
+24 & 802,8 & \texttt{sink} & Nhận đúng DATA\\
+25 & 812,8 & \texttt{sink} & \textbf{Phát ACK} (34~$\mu$s)\\
+26 & 847,7 & \texttt{staC} & Nhận đúng ACK\\
+\bottomrule
+\end{tabular}
+\end{table}

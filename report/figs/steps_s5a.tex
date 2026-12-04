@@ -1,0 +1,34 @@
+\begin{table}[H]
+\centering
+\caption{S5 (nút ẩn, RTS/CTS tắt): va chạm do staA và staC không nghe nhau, từ $t_0=15{,}00$~ms}\label{tab:steps-s5a}
+\footnotesize
+\begin{tabular}{rrlp{10.2cm}}
+\toprule
+Bước & $t$ ($\mu$s) & Nút & Sự kiện\\
+\midrule
+1 & 53,8 & \texttt{staA} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 11 khe backoff\\
+2 & 53,8 & \texttt{staA} & Kênh đã rỗi lâu hơn DIFS: được phát ngay, không backoff\\
+3 & 53,8 & \texttt{staA} & \textbf{Phát DATA} (186~$\mu$s), gói 4\\
+4 & 110,1 & \texttt{staC} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 12 khe backoff\\
+5 & 110,1 & \texttt{staC} & Kênh đã rỗi lâu hơn DIFS: được phát ngay, không backoff\\
+6 & 110,1 & \texttt{staC} & \textbf{Phát DATA} (186~$\mu$s), gói 6\\
+7 & 205,0 & \texttt{staD} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 0 khe backoff\\
+8 & 240,7 & \texttt{sink} & \textcolor{red}{Thu lỗi DATA do chồng tín hiệu (va chạm)}\\
+9 & 283,8 & \texttt{staA} & \textcolor{red}{Hết thời gian chờ ACK: lần phát thất bại}\\
+10 & 283,8 & \texttt{staA} & Bắt đầu tranh chấp: CW $= 31$, rút ngẫu nhiên 4 khe backoff\\
+11 & 283,8 & \texttt{staA} & Kênh rỗi: chờ DIFS (28~$\mu$s) + 4 khe $\times$ 9~$\mu$s $= 64$~$\mu$s\\
+12 & 340,1 & \texttt{staC} & \textcolor{red}{Hết thời gian chờ ACK: lần phát thất bại}\\
+13 & 340,1 & \texttt{staC} & Bắt đầu tranh chấp: CW $= 31$, rút ngẫu nhiên 21 khe backoff\\
+14 & 340,1 & \texttt{staC} & Kênh rỗi: chờ DIFS (28~$\mu$s) + 21 khe $\times$ 9~$\mu$s $= 217$~$\mu$s\\
+15 & 347,8 & \texttt{staA} & \textbf{Phát DATA} (186~$\mu$s), gói 4\\
+16 & 534,7 & \texttt{sink} & Nhận đúng DATA\\
+17 & 544,7 & \texttt{sink} & \textbf{Phát ACK} (34~$\mu$s)\\
+18 & 579,0 & \texttt{staD} & Kênh rỗi: chờ DIFS (28~$\mu$s) + 0 khe $\times$ 9~$\mu$s $= 28$~$\mu$s\\
+19 & 579,5 & \texttt{staA} & Nhận đúng ACK\\
+20 & 579,5 & \texttt{staC} & Kênh rỗi trở lại: chờ DIFS (28~$\mu$s) rồi đếm tiếp 2 khe còn lại ($= 46$~$\mu$s)\\
+21 & 579,5 & \texttt{staA} & Bắt đầu tranh chấp: CW $= 15$, rút ngẫu nhiên 1 khe backoff\\
+22 & 579,5 & \texttt{staA} & Kênh rỗi: chờ DIFS (28~$\mu$s) + 1 khe $\times$ 9~$\mu$s $= 37$~$\mu$s\\
+23 & 607,0 & \texttt{staD} & \textbf{Phát DATA} (186~$\mu$s), gói 5\\
+\bottomrule
+\end{tabular}
+\end{table}
