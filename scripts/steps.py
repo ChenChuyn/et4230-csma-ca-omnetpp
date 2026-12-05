@@ -74,11 +74,12 @@ def parse(path, t0, t1, nodes=None, arrivals=False):
             add(f"\\textbf{{Phát {k}}} ({dur}~$\\mu$s)" + (f", gói {f.split('-')[1]}" if k == "DATA" else ""))
         elif "Reception ended: successfully" in line:
             k = kind(FRAME.search(line).group(1))
-            if (k in ("DATA", "RTS") and node == "sink") or (k in ("ACK", "CTS") and node == last_sender):
+            if (k in ("DATA", "RTS") and node.startswith("sink")) or (k in ("ACK", "CTS") and node == last_sender):
                 add(f"Nhận đúng {k}")
-        elif "Reception ended: unsuccessfully" in line and node == "sink":
+        elif "Reception ended: unsuccessfully" in line and node.startswith("sink"):
             add(f"\\textcolor{{red}}{{Thu lỗi {kind(FRAME.search(line).group(1))} do chồng tín hiệu (va chạm)}}")
-        elif "Setting NAV to" in line and node not in (last_sender, "sink")                 and t - last_tx.get(node, -1) > 60e-6:  # trạm vừa tự phát (va chạm) không coi NAV là của mình
+        elif "Setting NAV to" in line and node != last_sender and not node.startswith("sink") \
+                and t - last_tx.get(node, -1) > 60e-6:  # trạm vừa tự phát (va chạm) không coi NAV là của mình
             v = float(line.split("Setting NAV to")[1]) * 1e6
             if v >= 100:
                 if node in sched and rows[sched[node]] and rows[sched[node]][0] == (t - t0) * 1e6:
@@ -111,6 +112,7 @@ JOBS = {
             "S4 ($N=20$, RTS/CTS bật): hai khung RTS va chạm, từ $t_0=5{,}80$~ms"),
     "s5a": ("S5_basic", 15.00, 15.62, None, False, "S5 (nút ẩn, RTS/CTS tắt): va chạm do staA và staC không nghe nhau, từ $t_0=15{,}00$~ms"),
     "s5b": ("S5_rts", 1.55, 2.40, None, False, "S5 (nút ẩn, RTS/CTS bật): CTS của sink chặn trạm ẩn, từ $t_0=1{,}55$~ms"),
+    "s6": ("S6_d200", 6.10, 7.10, None, False, "S6 (nút lộ, $d=200$~m, RTS/CTS tắt): staB và staC nghe nhau nên phát lần lượt, từ $t_0=6{,}10$~ms"),
 }
 
 if __name__ == "__main__" and sys.argv[1:] == ["all"]:

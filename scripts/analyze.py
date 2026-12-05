@@ -34,7 +34,7 @@ def metrics(run):
     def tot(mod_pred, name):
         return sum(v for m, n, v in s if n == name and mod_pred(m))
     is_sta = lambda m: ".sta" in m
-    is_sink_app = lambda m: ".sink.app[" in m
+    is_sink_app = lambda m: ".sink" in m and ".app[" in m  # sink, hoặc sinkB/sinkC của S6
     flows = defaultdict(float)
     for m, n, v in s:
         if is_sink_app(m) and n == "packetReceived:sum(packetBytes)":
@@ -61,8 +61,8 @@ def metrics(run):
         "drop_rl": drop_rl,
         "jain": jain(list(flows.values())),
     }
-    for m, v in flows.items():  # thông lượng từng luồng (S5): sink.app[k]
-        out["flow" + m.split("app[")[1].split("]")[0]] = v * 8 / T_MEAS / 1e6
+    for m, v in flows.items():  # thông lượng từng luồng: sink.app[k] -> flowk (S5), sinkB.app[0] -> flowB0 (S6)
+        out["flow" + m.split(".sink")[1].split(".")[0] + m.split("app[")[1].split("]")[0]] = v * 8 / T_MEAS / 1e6
     return out
 
 
@@ -98,7 +98,7 @@ if __name__ == "__main__":
     assert abs(jain([1, 1, 1]) - 1) < 1e-12 and abs(jain([1, 0]) - 0.5) < 1e-12
     res = sys.argv[1] if len(sys.argv) > 1 else "results"
     spec = {"S1_NumSta": ["rts", "N"], "S2_Load": ["L"], "S3_CW": ["N", "cw"],
-            "S4_RtsSize": ["rts", "size"], "S5_Hidden": ["rts", "R"]}
+            "S4_RtsSize": ["rts", "size"], "S5_Hidden": ["rts", "R"], "S6_Exposed": ["rts", "d"]}
     for cfg, keys in spec.items():
         src = os.path.join(res, cfg + ".csv")
         if not os.path.exists(src):

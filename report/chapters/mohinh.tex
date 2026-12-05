@@ -20,10 +20,11 @@ Xử lý số liệu & \texttt{opp\_scavetool}, Python 3 (thư viện chuẩn), 
 \section{Kiến trúc mô hình}
 Mỗi nút là một \texttt{WirelessHost} của INET gồm chồng giao thức UDP/IPv4/802.11. Tầng MAC là \texttt{Ieee80211Mac} với hàm điều phối \texttt{Dcf}; trong đó \texttt{Dcaf} quản lý cửa sổ tranh chấp và backoff, \texttt{RtsPolicy} quyết định có dùng RTS/CTS theo ngưỡng \texttt{rtsThreshold}, \texttt{NonQosRecoveryProcedure} tăng gấp đôi CW và đếm số lần thử lại. Tầng vật lý là \texttt{Ieee80211Radio} với biểu diễn tín hiệu \emph{unit-disk} trên môi trường \texttt{UnitDiskRadioMedium}.
 
-Nhóm xây dựng hai mạng (tệp \texttt{src/csmaca/Networks.ned}):
+Nhóm xây dựng ba mạng (tệp \texttt{src/csmaca/Networks.ned}):
 \begin{itemize}
   \item \textbf{\texttt{CsmaCaNet}}: một nút thu \texttt{sink} ở tâm và $N$ trạm \texttt{sta[i]} đặt đều trên đường tròn bán kính 50~m. Mọi nút nằm trong tầm phủ của nhau (không có nút ẩn) -- đúng giả thiết của mô hình Bianchi. Trạm $i$ gửi luồng UDP tới cổng $1000+i$ của \texttt{sink}, mỗi cổng có một \texttt{UdpSink} riêng nên đo được thông lượng từng luồng.
   \item \textbf{\texttt{HiddenNet}}: \texttt{staA} và \texttt{staC} cách nhau 500~m ($>300$~m nên không nghe nhau), cùng cách \texttt{sink} 250~m; \texttt{staD} ở gần \texttt{sink}, nghe được cả A và C.
+  \item \textbf{\texttt{ExposedNet}}: hai cặp \texttt{staB}$\to$\texttt{sinkB} và \texttt{staC}$\to$\texttt{sinkC} trên một đường thẳng; mỗi trạm cách nút thu của mình 250~m, hai trạm phát cách nhau $d$ (tham số). Nút thu của cặp này cách trạm phát cặp kia $250+d>300$~m nên hai cặp không nhiễu nhau; khi $d<300$~m hai trạm phát nghe nhau (nút lộ). Ảnh Qtenv ở Hình~\ref{fig:qtenv-exposed}.
 \end{itemize}
 Hình~\ref{fig:qtenv-net} và~\ref{fig:qtenv-hidden} là ảnh xuất từ Qtenv trong lúc chạy cấu hình trình diễn.
 
@@ -49,7 +50,7 @@ Chuẩn PHY & 802.11g ERP-OFDM (\texttt{opMode = "g(erp)"}), slot 9~$\mu$s, SIFS
 Tốc độ DATA / RTS, CTS, ACK & 54~Mbit/s / 24~Mbit/s, cố định\\
 Kênh & unit-disk: tầm truyền = tầm nhiễu = tầm cảm nhận = 300~m\\
 Chế độ MAC & ad hoc (\texttt{Ieee80211MgmtAdhoc}), không beacon/association\\
-$CW_{\min}$ / $CW_{\max}$ / retry limit & 15 / 1023 / 7\\
+$CW_{\min}$ / $CW_{\max}$ / retry limit & 15 / 1023 / 7 (khung ngắn), 4 (khung dài hơn \texttt{rtsThreshold})\\
 RTS/CTS mặc định & tắt (\texttt{rtsThreshold} = 3000~B); bật: 0~B\\
 Hàng đợi MAC & 50 gói\\
 Tải trọng UDP & 1000~B (S4 thay đổi)\\
@@ -64,7 +65,7 @@ Số lần lặp & 5 (\texttt{seed-set = \$\{repetition\}})\\
 \section{Các kịch bản thí nghiệm}
 \begin{table}[!htb]
 \centering
-\caption{Năm kịch bản và tham số thay đổi.}\label{tab:kichban}
+\caption{Sáu kịch bản và tham số thay đổi.}\label{tab:kichban}
 \small
 \begin{tabular}{p{2.1cm}p{5.6cm}p{5.3cm}}
 \toprule
@@ -75,10 +76,11 @@ S2 -- Tải & $N=10$, tải tổng $L\in\{2,5,10,15,20,25,30,40\}$~Mbit/s & Chuy
 S3 -- CW & $CW_{\min}\in\{7,15,31,63,127,255\}$, $N\in\{5,20,50\}$, bão hòa & Đánh đổi va chạm -- thời gian rỗi\\
 S4 -- RTS/CTS & tải trọng $\in\{100,500,1000,1500\}$~B, RTS tắt/bật, $N=20$ & Chi phí RTS/CTS khi không có nút ẩn\\
 S5 -- Nút ẩn & tải mỗi trạm $R\in\{1,2,4,8,12\}$~Mbit/s, RTS tắt/bật & Hiệu quả RTS/CTS với nút ẩn, công bằng\\
+S6 -- Nút lộ & khoảng cách hai trạm phát $d\in\{200,350\}$~m, RTS tắt/bật, bão hòa & Mất tái sử dụng không gian\\
 \bottomrule
 \end{tabular}
 \end{table}
-Tổng cộng $(14+8+18+8+10)\times5=290$ lần chạy.
+Tổng cộng $(14+8+18+8+10+4)\times5=310$ lần chạy.
 
 \section{Thu thập dữ liệu và cách tính chỉ tiêu}\label{sec:thuthap}
 Mỗi lần chạy ghi các đại lượng vô hướng (\emph{scalar}) của INET vào tệp \texttt{.sca}; \texttt{opp\_scavetool} xuất sang CSV, script \texttt{scripts/analyze.py} tính các chỉ tiêu theo định nghĩa ở Mục~\ref{sec:chi-tieu}:

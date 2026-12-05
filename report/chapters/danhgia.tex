@@ -1,0 +1,47 @@
+\chapter{Đánh giá điểm mạnh và điểm yếu của CSMA/CA}\label{chap:danhgia}
+Chương này gom các kết quả ở Chương~\ref{chap:ketqua} lại theo từng đặc tính của CSMA/CA. Mỗi nhận định đều dẫn về một kịch bản, một bảng diễn biến hoặc một giản đồ thời gian cụ thể, để người đọc có thể kiểm tra lại trên chính mô phỏng.
+
+\section{Điểm mạnh}
+\begin{enumerate}
+  \item \textbf{Phân tán, không cần điều phối trung tâm.} Mọi trạm tự quyết định khi nào phát chỉ dựa vào cảm nhận kênh và bộ đếm backoff của mình. Ở S1, từ 1 đến 50 trạm cùng chia một kênh mà không có nút nào cấp phát khe thời gian, và chỉ số Jain luôn lớn hơn $0{,}98$ (Mục~\ref{sec:s1}).
+  \item \textbf{Hiệu quả cao khi ít trạm hoặc tải nhẹ.} Với một trạm, thông lượng đạt $24{,}57$~Mbit/s, chỉ thấp hơn giới hạn tính tay dưới $0{,}1\%$. Ở S2, khi tải còn dưới điểm bão hòa, gói được phát ngay sau DIFS mà không cần backoff (Bảng~\ref{tab:steps-s2}, Hình~\ref{fig:trace-s2}), trễ chỉ $0{,}2$--$1$~ms và PDR $\approx 1$.
+  \item \textbf{Tránh va chạm bằng backoff ngẫu nhiên và BEB.} Khi hai trạm va chạm, $CW$ tăng gấp đôi nên lần thử sau gần như chắc chắn tách ra (Bảng~\ref{tab:steps-s1}, bước 11--24; Hình~\ref{fig:trace-s1}). Tỷ lệ thử lại đo được khớp mô hình Bianchi với sai lệch không quá $0{,}035$ ở mọi $N$ và $CW_{\min}$, tức hành vi này dự đoán được bằng giải tích.
+  \item \textbf{Công bằng dài hạn khi mọi trạm nghe nhau.} Bộ đếm bị \emph{đóng băng} chứ không rút lại khi kênh bận, nên trạm chờ lâu được ưu tiên ở lượt sau. Ở S1, S3 và S6, chỉ số Jain từ $0{,}976$ (S3, $N=50$, $CW_{\min}=7$, theo \texttt{results/S3\_CW\_agg.dat}) đến $1{,}00$.
+  \item \textbf{Cảm nhận sóng mang ảo (NAV) bổ sung cho cảm nhận vật lý.} Ở S6, staB không nghe được ACK của sinkC nhưng vẫn chờ đúng tới khi ACK kết thúc nhờ NAV 44~$\mu$s đặt từ khung DATA (Bảng~\ref{tab:steps-s6}, bước 4).
+  \item \textbf{RTS/CTS giải quyết phần lớn bài toán nút ẩn.} Ở S5, CTS của sink chặn trạm ẩn (Hình~\ref{fig:qtenv-cts}, Hình~\ref{fig:trace-hidden}): số lần hai trạm ẩn phát chồng nhau giảm từ 35 xuống 7 trong 100~ms, tỷ lệ thử lại giảm từ $0{,}30$ xuống $0{,}13$ và trễ giảm một nửa ở $R=4$~Mbit/s.
+  \item \textbf{Va chạm RTS rẻ.} Khi bật RTS/CTS, va chạm chỉ xảy ra trên khung RTS 34~$\mu$s và mất $78$~$\mu$s kênh, thay vì khoảng 230~$\mu$s khi hai khung DATA va chạm (Bảng~\ref{tab:steps-s4b}, Hình~\ref{fig:trace-s4}).
+\end{enumerate}
+
+\section{Điểm yếu}
+\begin{enumerate}
+  \item \textbf{Hiệu suất giảm khi số trạm tăng.} Xác suất hai bộ đếm về 0 cùng khe tăng theo $N$: tỷ lệ thử lại lên $0{,}60$ và thông lượng bão hòa giảm 30\% khi $N=50$ (Hình~\ref{fig:s1}). Mỗi va chạm làm mất trọn một khung DATA cộng thời gian chờ ACK vì trạm không thể vừa phát vừa nghe để dừng sớm như CSMA/CD.
+  \item \textbf{Phụ phí cố định lớn ở tốc độ cao.} Ngay cả khi không có tranh chấp, DIFS, backoff, mào đầu PHY/MAC, SIFS và ACK chiếm khoảng 55\% thời gian kênh: một trạm chỉ đạt $24{,}57$~Mbit/s trên kênh 54~Mbit/s.
+  \item \textbf{Tham số $CW$ cố định không tối ưu cho mọi mạng.} $CW_{\min}=15$ hợp với mạng nhỏ nhưng ở $N=50$ cho thông lượng thấp hơn 24\% so với $CW_{\min}=255$; $CW_{\min}=255$ thì ngược lại, để kênh rỗi gần 1,5~ms giữa hai khung khi $N=5$ (Hình~\ref{fig:trace-s3}).
+  \item \textbf{Trễ không bị chặn khi quá tải.} Vượt điểm bão hòa, trễ tăng khoảng 100 lần và PDR giảm còn $0{,}56$ ở S2; CSMA/CA không có cơ chế đảm bảo trễ hay băng thông cho từng luồng.
+  \item \textbf{Nút ẩn: cảm nhận ở bên phát không phản ánh kênh ở bên thu.} Ở S5 khi tắt RTS/CTS, hai trạm ẩn cùng thấy kênh rỗi và va chạm tại sink (Hình~\ref{fig:qtenv-collision}); khi quá tải, trạm không bị ẩn chiếm phần lớn kênh và chỉ số Jain giảm xuống $0{,}86$ (RTS/CTS tắt) và $0{,}84$ (bật).
+  \item \textbf{Nút lộ: mất tái sử dụng không gian.} Ở S6, hai cặp không nhiễu nhau nhưng hai trạm phát nghe nhau nên phải phát lần lượt (Hình~\ref{fig:qtenv-exposed}, Hình~\ref{fig:trace-s6}): thông lượng tổng chỉ bằng 55\% so với khi tách xa.
+  \item \textbf{RTS/CTS không phải giải pháp chung.} Không có nút ẩn, RTS/CTS giảm thông lượng tới 29\% với gói nhỏ (S4); có nút ẩn, nó giảm va chạm nhưng không tăng thông lượng tổng ở 54~Mbit/s (S5); với nút lộ, nó còn làm giảm thêm 23\% (S6).
+\end{enumerate}
+
+\section{Tổng hợp theo kịch bản}
+\begin{table}[!htb]
+\centering
+\caption{Điểm mạnh và điểm yếu của CSMA/CA mà mỗi kịch bản làm lộ ra.}\label{tab:danhgia}
+\small
+\begin{tabular}{p{2.3cm}p{5.7cm}p{5.7cm}}
+\toprule
+Kịch bản & Điểm mạnh thể hiện & Điểm yếu thể hiện\\
+\midrule
+S1 -- Số trạm & Phân tán, công bằng (Jain $>0{,}98$), khớp mô hình Bianchi & Thông lượng giảm 30\%, thử lại $0{,}60$ ở $N=50$\\
+S2 -- Tải & Tải nhẹ: phát ngay, trễ $\approx0{,}2$--$1$~ms, PDR $\approx1$ & Quá tải: trễ tăng $\approx100$ lần, PDR $0{,}56$\\
+S3 -- CW & BEB tách được va chạm; chọn đúng $CW$ tăng thông lượng 32\% & Không có $CW$ cố định nào tối ưu cho mọi $N$\\
+S4 -- RTS/CTS & Va chạm RTS chỉ tốn 78~$\mu$s & Phụ phí 88~$\mu$s mỗi khung, mất tới 29\% với gói nhỏ\\
+S5 -- Nút ẩn & CTS chặn trạm ẩn, va chạm giảm 5 lần & Không RTS/CTS: va chạm DATA dài; quá tải: bất công bằng\\
+S6 -- Nút lộ & NAV giúp trạm chờ đúng ACK mà nó không nghe được & Mất 45\% thông lượng; RTS/CTS không giúp\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tóm lại, CSMA/CA là một giao thức đơn giản, phân tán và công bằng, hoạt động rất tốt khi mạng nhỏ, tải vừa phải và mọi trạm nghe được nhau. Các điểm yếu của nó đều bắt nguồn từ hai giới hạn: trạm chỉ cảm nhận được kênh \emph{tại vị trí của mình}, và không thể phát hiện va chạm trong lúc đang phát. RTS/CTS chỉ khắc phục được một phần của giới hạn thứ nhất (nút ẩn) và phải trả giá bằng phụ phí cố định. Các chuẩn sau này giải quyết những điểm yếu trên bằng cách khác: EDCA (802.11e) cho $CW$ theo lớp lưu lượng, gộp khung A-MPDU (802.11n/ac) để chia phụ phí cho nhiều gói, và OFDMA cùng BSS coloring (802.11ax) để lập lịch tập trung và tăng tái sử dụng không gian.
+
+\input{chapters/doichieu}

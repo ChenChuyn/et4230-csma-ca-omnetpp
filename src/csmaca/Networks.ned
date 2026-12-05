@@ -41,3 +41,21 @@ network HiddenNet
         staC: WirelessHost { @display("p=600,150;i=device/laptop"); }
         staD: WirelessHost { @display("p=350,260;i=device/laptop"); }
 }
+
+// Cấu hình nút lộ (exposed node): staB -> sinkB và staC -> sinkC trên một đường thẳng.
+// Hai nút thu cách nút phát của cặp kia 250 m + d > 300 m nên hai cặp có thể phát cùng lúc mà không
+// gây nhiễu nhau; nhưng khi d < 300 m staB và staC nghe nhau nên CSMA/CA bắt chúng phát lần lượt.
+network ExposedNet
+{
+    parameters:
+        double d @unit(m) = default(200m);  // khoảng cách staB - staC
+        @display("bgb=1000,300");
+    submodules:
+        visualizer: IntegratedCanvasVisualizer { @display("p=40,260"); }
+        configurator: Ipv4NetworkConfigurator { @display("p=120,260"); }
+        radioMedium: UnitDiskRadioMedium { @display("p=200,260"); }
+        sinkB: WirelessHost { @display("i=device/accesspoint"); mobility.initFromDisplayString = false; mobility.initialX = 50m; mobility.initialY = 125m; mobility.initialZ = 0m; }
+        staB: WirelessHost { @display("i=device/laptop"); mobility.initFromDisplayString = false; mobility.initialX = 300m; mobility.initialY = 125m; mobility.initialZ = 0m; }
+        staC: WirelessHost { @display("i=device/laptop"); mobility.initFromDisplayString = false; mobility.initialX = 300m + parent.d; mobility.initialY = 125m; mobility.initialZ = 0m; }
+        sinkC: WirelessHost { @display("i=device/accesspoint"); mobility.initFromDisplayString = false; mobility.initialX = 550m + parent.d; mobility.initialY = 125m; mobility.initialZ = 0m; }
+}

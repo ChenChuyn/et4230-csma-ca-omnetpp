@@ -1,0 +1,23 @@
+\section{Đối chiếu với các kịch bản kinh điển}\label{sec:doichieu}
+Để kiểm tra độ phủ của sáu kịch bản, nhóm đối chiếu với các thí nghiệm CSMA/CA thường gặp trong giáo trình~\cite{kurose2021,tanenbaum2021} và các bài báo nền tảng (Bảng~\ref{tab:doichieu}). Sáu kịch bản của đồ án bao phủ các thí nghiệm cốt lõi; ba kịch bản còn thiếu có mức quan trọng cao đều làm được bằng cấu hình INET mà không cần sửa mã C++, và được đưa vào hướng phát triển.
+\begin{table}[!htb]
+\centering
+\caption{Đối chiếu kịch bản của đồ án với các thí nghiệm CSMA/CA kinh điển.}\label{tab:doichieu}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}p{2.0cm}>{\raggedright\arraybackslash}p{5.5cm}}
+\toprule
+Thí nghiệm kinh điển & Trong đồ án & Ghi chú\\
+\midrule
+Thông lượng bão hòa theo $N$, so với mô hình~\cite{bianchi2000} & S1 & \\
+Chuyển từ tải nhẹ sang bão hòa & S2 & \\
+Ảnh hưởng của $CW_{\min}$~\cite{bianchi2000} & S3 & \\
+Phụ phí RTS/CTS theo kích thước khung & S4 & \\
+Nút ẩn và RTS/CTS~\cite{macaw1994} & S5 & \\
+Nút lộ, tái sử dụng không gian~\cite{macaw1994} & S6 & \\
+Kênh có suy hao, lỗi bit và hiệu ứng bắt giữ & chưa có & Đổi sang \texttt{Ieee80211ScalarRadioMedium}; quan trọng: cao\\
+Bất thường hiệu năng khi các trạm có tốc độ khác nhau~\cite{heusse2003} & chưa có & Đặt \texttt{bitrate} riêng cho một trạm; quan trọng: cao\\
+Tầm nhiễu lớn hơn tầm truyền làm RTS/CTS kém hiệu quả~\cite{xu2003} & chưa có & Tách \texttt{interferenceRange} khỏi \texttt{communicationRange}; quan trọng: cao\\
+EDCA (802.11e) với $CW$, AIFS theo lớp lưu lượng & chưa có & \texttt{qosStation = true}; quan trọng: trung bình\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{tikzpicture}[font=\scriptsize]
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,2.05) {sta[9]};
+\draw[gray] (0,1.8) -- (14.00,1.8);
+\draw[fill=blue!25] (10.395,1.8) rectangle (11.755,2.3) node[midway] {RTS};
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,1.15) {sta[1]};
+\draw[gray] (0,0.9) -- (14.00,0.9);
+\draw[fill=red!25] (10.395,0.9) rectangle (11.755,1.4) node[midway] {RTS};
+\node[anchor=east,font=\footnotesize\bfseries] at (-0.1,0.25) {sink};
+\draw[gray] (0,0.0) -- (14.00,0.0);
+\draw[fill=orange!35] (7.549,0.0) rectangle (8.909,0.5) node[midway] {ACK};
+\fill[pattern=north east lines,pattern color=red] (10.395,0.0) rectangle (11.755,0.5);
+\node[red,font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (11.075,0.25) {va chạm};
+\draw[->] (0,-0.35) -- (14.00,-0.35) node[above left] {$t-5.8$~ms ($\mu$s)};
+\draw (0.00,-0.3) -- (0.00,-0.4) node[below] {0};
+\draw (4.00,-0.3) -- (4.00,-0.4) node[below] {100};
+\draw (8.00,-0.3) -- (8.00,-0.4) node[below] {200};
+\draw (12.00,-0.3) -- (12.00,-0.4) node[below] {300};
+\end{tikzpicture}

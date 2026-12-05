@@ -1,0 +1,15 @@
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+Đồ án nghiên cứu cơ chế đa truy nhập cảm nhận sóng mang tránh va chạm (CSMA/CA) trong hàm điều phối phân tán (DCF) của IEEE 802.11 bằng mô phỏng trên OMNeT++ 6.5 và INET 4.7. Nhóm xây dựng ba mạng ad hoc 802.11g (54~Mbit/s, tầm phủ 300~m) và sáu kịch bản với tổng 310 lần chạy, mỗi điểm lặp 5 lần với hạt giống khác nhau: số trạm, tải, cửa sổ tranh chấp, RTS/CTS theo kích thước gói, nút ẩn và nút lộ. Kết quả được đối chiếu với mô hình giải tích Bianchi do nhóm tự lập trình; mỗi kịch bản kèm ảnh Qtenv, giản đồ thời gian và bảng diễn biến trao đổi bản tin trích từ log sự kiện của chính mô phỏng.
+
+Mô phỏng khớp mô hình: với một trạm, thông lượng lệch tính toán tay dưới $0{,}1\%$; tỷ lệ thử lại lệch xác suất va chạm của Bianchi không quá $0{,}035$. CSMA/CA tỏ ra phân tán, công bằng và hiệu quả khi mạng nhỏ, tải vừa phải. Điểm yếu của nó là thông lượng giảm 30\% khi số trạm tăng từ 2 lên 50, $CW_{\min}$ cố định không tối ưu cho mọi kích thước mạng, trễ tăng khoảng 100 lần khi quá tải, va chạm do nút ẩn, và mất 45\% thông lượng do nút lộ. RTS/CTS chặn được trạm ẩn và làm va chạm rẻ hơn, nhưng thêm phụ phí cố định làm giảm thông lượng tới 29\% với gói nhỏ và không giúp gì khi có nút lộ.
+
+\textbf{Từ khóa:} CSMA/CA, IEEE 802.11 DCF, RTS/CTS, nút ẩn, nút lộ, mô hình Bianchi, OMNeT++, INET.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This project studies carrier sense multiple access with collision avoidance (CSMA/CA) in the IEEE 802.11 distributed coordination function (DCF) through simulation in OMNeT++ 6.5 and INET 4.7. Three 802.11g ad hoc networks (54~Mbit/s, 300~m range) and six scenarios totalling 310 runs, five seeds per point, examine the number of stations, offered load, contention window, RTS/CTS versus packet size, hidden nodes and exposed nodes. Results are compared with the Bianchi analytical model implemented by the group, and each scenario is illustrated with a Qtenv snapshot, a timing diagram and a step-by-step frame exchange table extracted from the simulator's own event log.
+
+The simulation agrees with the model: single-station throughput is within $0.1\%$ of the hand calculation and the retry rate is within $0.035$ of Bianchi's collision probability. CSMA/CA is distributed, fair and efficient in small, moderately loaded networks. Its weaknesses are a 30\% throughput loss from 2 to 50 stations, a fixed $CW_{\min}$ that cannot suit every network size, a roughly hundredfold delay increase under overload, collisions caused by hidden nodes, and a 45\% throughput loss caused by exposed nodes. RTS/CTS blocks hidden stations and makes collisions cheaper, but its fixed overhead costs up to 29\% of throughput for small packets and it does not help with exposed nodes.
+
+\textbf{Keywords:} CSMA/CA, IEEE 802.11 DCF, RTS/CTS, hidden node, exposed node, Bianchi model, OMNeT++, INET.

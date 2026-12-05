@@ -76,3 +76,12 @@
 \addplot+[errb] table[x=R,y=flow2,y error=flow2_ci]{\RES/S5_Hidden_rts#1.dat};\addlegendentry{staD}
 \end{axis}
 \end{tikzpicture}}
+\newcommand{\plotExposed}{% S6: thông lượng tổng theo khoảng cách staB--staC
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=14pt,xlabel={Khoảng cách staB--staC $d$ (m)},ylabel={Thông lượng tổng (Mbit/s)},
+  xtick={200,350},symbolic x coords={200,350},enlarge x limits=0.5,ymin=0,ymax=58,legend style={at={(0.5,1.03)},anchor=south,legend columns=2},
+  nodes near coords,nodes near coords style={font=\scriptsize},every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=1}]
+\addplot+[errb] table[x=d,y=thr,y error=thr_ci]{\RES/S6_Exposed_rts3000.dat};\addlegendentry{RTS/CTS tắt}
+\addplot+[errb] table[x=d,y=thr,y error=thr_ci]{\RES/S6_Exposed_rts0.dat};\addlegendentry{RTS/CTS bật}
+\end{axis}
+\end{tikzpicture}}

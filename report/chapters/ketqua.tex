@@ -23,7 +23,12 @@ Hình~\ref{fig:qtenv-s1} chụp mạng S1 với $N=20$ trong Qtenv. Tất cả 2
 \end{figure}
 
 \subsection{Diễn biến trao đổi bản tin}
-Bảng~\ref{tab:steps-s1} lấy từ lần chạy $N=5$ (lần lặp 0). Mọi trạm đều có gói chờ sẵn (tải bão hòa), nên trạm nào cũng luôn ở trạng thái tranh chấp.
+Bảng~\ref{tab:steps-s1} lấy từ lần chạy $N=5$ (lần lặp 0); Hình~\ref{fig:trace-s1} vẽ đúng khoảng thời gian đó. Mọi trạm đều có gói chờ sẵn (tải bão hòa), nên trạm nào cũng luôn ở trạng thái tranh chấp.
+\begin{figure}[!htb]
+\centering
+\resizebox{0.92\linewidth}{!}{\input{figs/trace_s1}}
+\caption{Giản đồ thời gian S1 ($N=5$, RTS/CTS tắt), từ $t_0=6{,}60$~ms: một lần gửi thành công của sta[1], rồi sta[1] và sta[3] cùng về 0 trong một khe và va chạm; sau khi tăng $CW$, hai trạm tách ra và phát lại thành công.}\label{fig:trace-s1}
+\end{figure}
 \begin{itemize}
   \item \textbf{Bước 1--4: một lần gửi thành công.} sta[1] phát DATA đến 257,3~$\mu$s. Sink chờ SIFS rồi phát ACK tại 267,3~$\mu$s; ACK tới sta[1] tại 301,5~$\mu$s. Cả lần gửi chiếm kênh 230~$\mu$s.
   \item \textbf{Bước 5--7: kênh rỗi trở lại.} Trong lúc sta[1] phát, sta[3] đã đóng băng bộ đếm, nên giờ chỉ đếm tiếp 8 khe còn lại. sta[1] vừa phát thành công nên rút backoff mới, tình cờ cũng được 8 khe. Cả hai cùng chờ DIFS $+\,8\times9 = 100$~$\mu$s.
@@ -80,7 +85,12 @@ $N$ & Mô phỏng & Bianchi gốc & Bianchi + EIFS & Thử lại (mô phỏng) &
 
 \section{S2 -- Ảnh hưởng của tải}\label{sec:s2}
 \subsection{Diễn biến trao đổi bản tin}
-Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$, mỗi trạm 0,2~Mbit/s, tức trung bình 25 gói/s). Bảng có thêm các hàng ``gói vào hàng đợi MAC'' để thấy gói đến lúc nào.
+Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$, mỗi trạm 0,2~Mbit/s, tức trung bình 25 gói/s). Bảng có thêm các hàng ``gói vào hàng đợi MAC'' để thấy gói đến lúc nào; Hình~\ref{fig:trace-s2} vẽ cùng khoảng thời gian.
+\begin{figure}[!htb]
+\centering
+\resizebox{0.92\linewidth}{!}{\input{figs/trace_s2}}
+\caption{Giản đồ thời gian S2 (tải tổng 2~Mbit/s), từ $t_0=3{,}80$~ms: kênh rỗi phần lớn thời gian, ba lần gửi DATA--ACK không chồng lên nhau.}\label{fig:trace-s2}
+\end{figure}
 \begin{itemize}
   \item \textbf{Bước 1--7: gói đến khi kênh rỗi.} Gói của sta[8] tới lúc kênh đã rỗi lâu hơn DIFS. INET vẫn rút số khe (8) nhưng không dùng: trạm được phát ngay. Từ lúc gói vào hàng đợi tới khi nhận ACK chỉ mất 230~$\mu$s.
   \item \textbf{Bước 8--11:} sta[5] cũng gặp kênh rỗi và phát ngay.
@@ -115,7 +125,15 @@ Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$,
 
 \section{S3 -- Ảnh hưởng của cửa sổ tranh chấp}\label{sec:s3}
 \subsection{Diễn biến trao đổi bản tin}
-Hai bảng ở Phụ lục~\ref{app:steps} lấy từ cùng mạng $N=5$, ở hai đầu của khoảng $CW_{\min}$ đã thử.
+Hai bảng ở Phụ lục~\ref{app:steps} lấy từ cùng mạng $N=5$, ở hai đầu của khoảng $CW_{\min}$ đã thử; Hình~\ref{fig:trace-s3} đặt hai giản đồ thời gian cạnh nhau để thấy hai kiểu lãng phí kênh.
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s3a}}\caption{$CW_{\min}=7$, từ $t_0=7{,}20$~ms: các trạm phát dày, có va chạm.}\end{subfigure}
+
+\vspace{2mm}
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s3b}}\caption{$CW_{\min}=255$, từ $t_0=6{,}60$~ms: không va chạm nhưng kênh rỗi gần 1,5~ms giữa hai khung.}\end{subfigure}
+\caption{Giản đồ thời gian S3 ($N=5$): $CW$ nhỏ lãng phí vì va chạm, $CW$ lớn lãng phí vì kênh rỗi.}\label{fig:trace-s3}
+\end{figure}
 
 \textbf{$CW_{\min}=7$} (Bảng~\ref{tab:steps-s3a}). Mỗi trạm chỉ rút trong 8 giá trị $0..7$, nên hai trạm rất dễ trùng khe.
 \begin{itemize}
@@ -159,7 +177,14 @@ Khi $N$ tăng, phần va chạm tăng nhanh hơn phần rỗi, nên điểm cân
 
 \section{S4 -- RTS/CTS theo kích thước gói khi không có nút ẩn}\label{sec:s4}
 \subsection{Diễn biến trao đổi bản tin}
-Hai bảng ở Phụ lục~\ref{app:steps} lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS bật. Để bảng gọn, nhóm chỉ giữ các nút liên quan và một vài trạm đứng ngoài; các trạm còn lại hành xử giống các trạm đứng ngoài này.
+Hai bảng ở Phụ lục~\ref{app:steps} lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS bật. Để bảng gọn, nhóm chỉ giữ các nút liên quan và một vài trạm đứng ngoài; các trạm còn lại hành xử giống các trạm đứng ngoài này. Hình~\ref{fig:trace-s4} là giản đồ thời gian của hai đoạn tương ứng.
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\input{figs/trace_s4a}}\caption{Một lần gửi thành công RTS--CTS--DATA--ACK.}\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\input{figs/trace_s4b}}\caption{Hai RTS va chạm: chỉ mất 34~$\mu$s khung RTS.}\end{subfigure}
+\caption{Giản đồ thời gian S4 ($N=20$, 1000~B, RTS/CTS bật).}\label{fig:trace-s4}
+\end{figure}
 
 \textbf{Một lần gửi thành công} (Bảng~\ref{tab:steps-s4a}):
 \begin{itemize}
@@ -275,8 +300,76 @@ Khi bật RTS/CTS, hai RTS (34~$\mu$s) vẫn có thể va chạm nhưng không c
   \item \textbf{staD được lợi.} staD không phải nút ẩn với ai, nên nó tham gia tranh chấp CSMA bình thường và được lợi khi hai trạm ẩn liên tục va chạm hoặc bị chặn bởi NAV.
 \end{itemize}
 
-\section{Tổng hợp}
+\section{S6 -- Nút lộ}\label{sec:s6}
+Mạng \texttt{ExposedNet} (Hình~\ref{fig:qtenv-exposed}) có hai cặp phát--thu trên một đường thẳng: staB gửi cho sinkB ở bên trái, staC gửi cho sinkC ở bên phải. Mỗi nút thu cách trạm phát của cặp kia $250+d$~m, lớn hơn tầm phủ 300~m, nên về nguyên tắc hai cặp có thể phát cùng lúc mà không gây nhiễu nhau. Khoảng cách $d$ giữa hai trạm phát nhận hai giá trị:
+\begin{itemize}
+  \item $d=200$~m: staB và staC nghe được nhau, đây là cấu hình \emph{nút lộ};
+  \item $d=350$~m: hai cặp hoàn toàn độc lập, dùng làm mốc so sánh.
+\end{itemize}
+Mỗi trạm phát bão hòa (gói 1000~B, trung bình 0,2~ms một gói), RTS/CTS tắt hoặc bật, 5 lần lặp mỗi điểm, tức 20 lần chạy.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{qtenv_exposed.jpg}
+\caption{Qtenv, cấu hình \texttt{DemoExposed} ($d=200$~m, RTS/CTS tắt) tại $t=6{,}55$~ms: staB đang phát DATA cho sinkB; sóng của staB tới staC nên staC thấy kênh bận và hoãn lại, dù sinkC nằm ngoài tầm của staB.}\label{fig:qtenv-exposed}
+\end{figure}
+
+\subsection{Diễn biến trao đổi bản tin}
+Bảng~\ref{tab:steps-s6} (Phụ lục~\ref{app:steps}) và Hình~\ref{fig:trace-s6} lấy từ lần chạy $d=200$~m, RTS/CTS tắt, lần lặp 0, từ $t_0=6{,}10$~ms.
+\begin{itemize}
+  \item \textbf{Bước 1--3:} staC phát DATA cho sinkC, sinkC trả ACK. staB nghe DATA của staC nên đóng băng bộ đếm.
+  \item \textbf{Bước 4: cảm nhận sóng mang ảo.} staB không nghe được ACK của sinkC (cách 450~m), nhưng trường Duration của khung DATA đã đặt NAV 44~$\mu$s (SIFS $+$ ACK). Vì vậy staB chỉ coi kênh rỗi lại tại 294,4~$\mu$s, gần như đúng lúc ACK kết thúc (sớm hơn 0,2~$\mu$s; khoảng DIFS sau đó đủ để ACK đi hết), rồi đếm tiếp 3 khe còn lại. Bảng chỉ ghi các lần đặt NAV dài hơn 100~$\mu$s nên lần đặt NAV 44~$\mu$s này chỉ thấy trong log.
+  \item \textbf{Bước 8--22:} staB phát hai khung liên tiếp, staC phát khung tiếp theo. Trong đoạn này hai trạm phát \emph{luân phiên}, không chồng nhau.
+\end{itemize}
+Với $d=350$~m (Hình~\ref{fig:trace-s6}b), staB và staC không nghe nhau nên mỗi trạm phát theo nhịp riêng và các khung của hai cặp chồng lên nhau mà vẫn thành công. Trong 20~ms đầu, số lần staB và staC phát chồng nhau là 0 khi $d=200$~m và 52 khi $d=350$~m.
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s6a}}\caption{$d=200$~m (nút lộ): staB và staC phát lần lượt.}\end{subfigure}
+
+\vspace{2mm}
+\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s6b}}\caption{$d=350$~m (độc lập): hai cặp phát song song.}\end{subfigure}
+\caption{Giản đồ thời gian S6 (RTS/CTS tắt), từ $t_0=6{,}10$~ms, sinh từ vector \texttt{transmissionState}.}\label{fig:trace-s6}
+\end{figure}
+
+\subsection{Kết quả thống kê}
+\begin{figure}[!htb]
+\centering
+\resizebox{0.6\linewidth}{!}{\plotExposed}
+\caption{S6: thông lượng tổng của hai cặp theo khoảng cách $d$ giữa hai trạm phát.}\label{fig:s6}
+\end{figure}
+
 \begin{table}[!htb]
+\centering
+\caption{S6: kết quả theo khoảng cách $d$ và cơ chế truy nhập (trung bình 5 lần lặp).}\label{tab:s6}
+\begin{tabular}{llrrrr}
+\toprule
+$d$ & Cơ chế & Tổng (Mbit/s) & staB (Mbit/s) & staC (Mbit/s) & Tỷ lệ thử lại\\
+\midrule
+200~m & cơ bản & $27{,}06$ & $13{,}54$ & $13{,}52$ & $0$\\
+200~m & RTS/CTS & $20{,}75$ & $10{,}39$ & $10{,}36$ & $0$\\
+350~m & cơ bản & $48{,}91$ & $24{,}46$ & $24{,}45$ & $0$\\
+350~m & RTS/CTS & $38{,}37$ & $19{,}19$ & $19{,}18$ & $<10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Quan sát.}
+\begin{itemize}
+  \item \textbf{Mất tái sử dụng không gian.} Khi hai trạm phát nghe nhau ($d=200$~m), thông lượng tổng chỉ đạt $27{,}06$~Mbit/s, bằng 55\% so với khi hai cặp độc lập ($48{,}91$~Mbit/s, xấp xỉ gấp đôi thông lượng một cặp ở S1, $2\times24{,}57=49{,}14$~Mbit/s)..
+  \item \textbf{Gần như không có va chạm.} Tỷ lệ thử lại bằng 0, hoặc dưới $10^{-5}$ ($d=350$~m, RTS/CTS bật), ở cả hai khoảng cách, và chỉ số Jain xấp xỉ 1: hai luồng chia đều kênh.
+  \item \textbf{RTS/CTS làm tệ hơn.} Bật RTS/CTS giảm thông lượng tổng 23\% ở $d=200$~m và 22\% ở $d=350$~m.
+\end{itemize}
+
+\paragraph{Giải thích.}
+\begin{itemize}
+  \item \textbf{Vì sao mất 45\%.} CSMA/CA chỉ cảm nhận kênh \emph{tại bên phát}. staC thấy staB đang phát nên hoãn, dù sinkC không hề bị ảnh hưởng. Hai cặp phải chia nhau một kênh như thể là hai trạm trong cùng một ô, nên thông lượng tổng chỉ nhỉnh hơn một cặp đơn lẻ.
+  \item \textbf{Vì sao vẫn cao hơn S1 với $N=2$.} Khi hai bộ đếm về 0 cùng một khe, staB và staC cùng phát nhưng mỗi nút thu chỉ nghe được trạm phát của mình, nên cả hai khung đều thành công. Không có va chạm thực sự nào, nên thông lượng ($27{,}06$~Mbit/s) cao hơn S1 với $N=2$ ($25{,}19$~Mbit/s).
+  \item \textbf{Vì sao RTS/CTS không giúp được.} staC nghe RTS của staB và đặt NAV cho cả lần trao đổi, nên vẫn bị chặn như khi không có RTS/CTS, mà mỗi khung còn phải trả thêm phụ phí RTS/CTS. Về lý thuyết, nút nghe được RTS nhưng không nghe được CTS có thể phát song song, nhưng 802.11 không cho phép, vì nếu hai lần trao đổi lệch nhau thì ACK của sinkC trả về staC có thể bị chính DATA của staB làm hỏng (staB cách staC 200~m): nút lộ trở thành nút ẩn đối với ACK. Chỉ khi hai lần trao đổi bắt đầu cùng một khe, như đã nói ở trên, cả hai mới cùng thành công.
+\end{itemize}
+
+\section{Tổng hợp}
+\begin{table}[H]
 \centering
 \caption{Tóm tắt kết luận theo kịch bản.}\label{tab:tomtat}
 \small
@@ -289,6 +382,7 @@ S2 & Điểm bão hòa của $N=10$ nằm ở 22{,}5~Mbit/s. Vượt điểm nà
 S3 & $CW_{\min}$ tối ưu tăng theo $N$ (31, 127, $\ge$255 cho $N=5,20,50$), đúng như mô hình dự đoán. Chọn đúng $CW$ tăng thông lượng tới 32\%.\\
 S4 & Khi không có nút ẩn, RTS/CTS chỉ tốn phụ phí với gói $\le$1000~B và hòa ở 1500~B.\\
 S5 & Với nút ẩn, RTS/CTS giảm va chạm, trễ và số gói bị bỏ, nhưng ở 54~Mbit/s không tăng được thông lượng tổng khi quá tải. Trạm không bị ẩn chiếm phần lớn kênh.\\
+S6 & Với nút lộ, CSMA/CA bắt hai cặp độc lập phát lần lượt: thông lượng tổng chỉ $27{,}06$ thay vì $48{,}91$~Mbit/s (mất 45\%). Bật RTS/CTS không khắc phục mà còn giảm thêm, xuống $20{,}75$~Mbit/s.\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -12,7 +12,7 @@ Ngoài các giản lược mô hình kênh và MAC đã nêu ở Chương~\ref{c
 \end{itemize}
 
 \section{Kết luận}
-Nhóm đã xây dựng mô hình CSMA/CA (IEEE 802.11g DCF) trên OMNeT++ 6.5 và INET 4.7, chạy 5 kịch bản với tổng 290 lần chạy (5 seed mỗi điểm), và đối chiếu kết quả với mô hình Bianchi do nhóm tự lập trình. Các kết luận chính:
+Nhóm đã xây dựng mô hình CSMA/CA (IEEE 802.11g DCF) trên OMNeT++ 6.5 và INET 4.7, chạy 6 kịch bản với tổng 310 lần chạy (5 seed mỗi điểm), và đối chiếu kết quả với mô hình Bianchi do nhóm tự lập trình. Các kết luận chính:
 \begin{enumerate}
   \item \textbf{Mô hình mô phỏng đáng tin cậy trong phạm vi giả thiết.}
   \begin{itemize}
@@ -22,7 +22,7 @@ Nhóm đã xây dựng mô hình CSMA/CA (IEEE 802.11g DCF) trên OMNeT++ 6.5 v�
     \item Kết quả tái lập chính xác khi chạy lại với cùng seed.
   \end{itemize}
   \item \textbf{Tranh chấp làm giảm hiệu suất kênh khi số trạm tăng.} Thông lượng bão hòa giảm 30\% khi $N$ tăng từ 2 lên 50, và tỷ lệ thử lại lên tới $0{,}60$. Khi tải vượt điểm bão hòa, trễ tăng khoảng 100 lần và PDR giảm mạnh do tràn hàng đợi.
-  \item \textbf{Cửa sổ tranh chấp là tham số quyết định.} $CW_{\min}$ tối ưu tăng theo $N$, đúng như mô hình dự đoán. Giá trị mặc định $CW_{\min}=15$ làm mất tới 32\% thông lượng khi $N=50$.
+  \item \textbf{Cửa sổ tranh chấp là tham số quyết định.} $CW_{\min}$ tối ưu tăng theo $N$, đúng như mô hình dự đoán. Khi $N=50$, giá trị mặc định $CW_{\min}=15$ cho thông lượng thấp hơn 24\% so với $CW_{\min}=255$.
   \item \textbf{RTS/CTS không miễn phí.}
   \begin{itemize}
     \item \textbf{Không có nút ẩn:} RTS/CTS chỉ thêm phụ phí, làm giảm thông lượng tới 29\% với gói nhỏ.
@@ -30,12 +30,15 @@ Nhóm đã xây dựng mô hình CSMA/CA (IEEE 802.11g DCF) trên OMNeT++ 6.5 v�
     \item \textbf{Hạn chế ở 54~Mbit/s:} RTS/CTS không cải thiện thông lượng tổng và độ công bằng khi mạng quá tải.
   \end{itemize}
   Như vậy, quyết định bật RTS/CTS (qua \texttt{rtsThreshold}) cần dựa trên kích thước khung, tốc độ truyền và mức độ nút ẩn trong mạng.
+  \item \textbf{CSMA/CA lãng phí không gian khi có nút lộ.} Hai cặp phát--thu không nhiễu nhau nhưng có hai trạm phát nghe nhau chỉ đạt 55\% thông lượng so với khi tách xa; RTS/CTS không khắc phục được mà còn giảm thêm 23\% (S6).
 \end{enumerate}
+Đánh giá tổng hợp điểm mạnh và điểm yếu của CSMA/CA rút ra từ sáu kịch bản được trình bày ở Chương~\ref{chap:danhgia}.
 
 \paragraph{Hướng phát triển.}
 \begin{itemize}
   \item Thay kênh unit-disk bằng mô hình suy hao và pha-đinh để xét lỗi bit và hiệu ứng bắt giữ.
   \item Dùng timing ERP khe dài cho IBSS để bám chuẩn.
+  \item Bổ sung ba kịch bản kinh điển còn thiếu (Mục~\ref{sec:doichieu}): trạm có tốc độ khác nhau, tầm nhiễu lớn hơn tầm truyền, và kênh có lỗi bit.
   \item Bổ sung mô hình Bianchi có giới hạn số lần thử lại.
   \item Khảo sát EDCA (802.11e) với $CW$ khác nhau theo lớp lưu lượng, và cơ chế gộp khung A-MPDU của 802.11n/ac.
 \end{itemize}
