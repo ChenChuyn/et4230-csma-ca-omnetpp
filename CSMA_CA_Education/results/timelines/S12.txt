@@ -1,0 +1,71 @@
+      0.00 us  A state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+      0.00 us  C state IDLE (cw=31)
+      0.00 us  D state IDLE (cw=31)
+   1000.00 us  A state DIFS+BACKOFF (cw=31)
+   1470.00 us  A state IDLE (cw=31)
+   1470.00 us  A radio Transmission started SourceA-0
+   1470.00 us  A state TRANSMITTING (cw=31)
+   1471.00 us  B state RECEIVING (cw=31)
+   1471.74 us  C state RECEIVING (cw=31)
+   2000.00 us  B state CHANNEL BUSY/DEFER (cw=31)
+   3000.00 us  D state DIFS+BACKOFF (cw=31)
+   3150.00 us  D state IDLE (cw=31)
+   3150.00 us  D radio Transmission started SourceD-0
+   3150.00 us  D state TRANSMITTING (cw=31)
+   3918.00 us  A state WAIT ACK (cw=31)
+   3919.00 us  B radio Reception ended: successfully SourceA-0
+   3919.00 us  B state RECEIVING (cw=31)
+   3919.00 us  B state DIFS+BACKOFF (cw=31)
+   3919.00 us  B state NAV WAIT (cw=31)
+   3919.00 us  B state BACKOFF FREEZE (cw=31)
+   3919.74 us  C radio Reception ended: unsuccessfully SourceA-0
+   3919.74 us  C state CHANNEL BUSY/DEFER (cw=31)
+   3919.74 us  C state COLLISION/RX ERROR (cw=31)
+   4140.00 us  A state RETRANSMISSION (cw=63)
+   4233.00 us  B state CHANNEL BUSY/DEFER (cw=31)
+   4233.00 us  B state DIFS+BACKOFF (cw=31)
+   4663.00 us  B state IDLE (cw=31)
+   4663.00 us  B radio Transmission started SourceB-0
+   4663.00 us  B state TRANSMITTING (cw=31)
+   4664.00 us  A state BACKOFF FREEZE (cw=63)
+   4664.74 us  C state RECEIVING (cw=31)
+   5598.00 us  D state WAIT ACK (cw=31)
+   5820.00 us  D state RETRANSMISSION (cw=63)
+   5962.00 us  D radio Transmission started SourceD-0
+   5962.00 us  D state TRANSMITTING (cw=63)
+   7111.00 us  B state WAIT ACK (cw=31)
+   7112.00 us  A radio Reception ended: successfully SourceB-0
+   7112.00 us  A state CHANNEL BUSY/DEFER (cw=63)
+   7112.00 us  A state RECEIVING (cw=63)
+   7112.00 us  A state RETRANSMISSION (cw=63)
+   7112.00 us  A state BACKOFF FREEZE (cw=63)
+   7112.74 us  C radio Reception ended: unsuccessfully SourceB-0
+   7112.74 us  C state CHANNEL BUSY/DEFER (cw=31)
+   7112.74 us  C state COLLISION/RX ERROR (cw=31)
+   7333.00 us  B state RETRANSMISSION (cw=63)
+   7426.00 us  A state RETRANSMISSION (cw=63)
+   7576.00 us  A radio Transmission started SourceA-0
+   7576.00 us  A state TRANSMITTING (cw=63)
+   7577.00 us  B state BACKOFF FREEZE (cw=63)
+   7577.74 us  C state RECEIVING (cw=31)
+   8410.00 us  D state WAIT ACK (cw=63)
+   8632.00 us  D state RETRANSMISSION (cw=127)
+  10024.00 us  A state WAIT ACK (cw=63)
+  10025.00 us  B radio Reception ended: successfully SourceA-0
+  10025.00 us  B state CHANNEL BUSY/DEFER (cw=63)
+  10025.00 us  B state RECEIVING (cw=63)
+  10025.00 us  B state RETRANSMISSION (cw=63)
+  10025.00 us  B state BACKOFF FREEZE (cw=63)
+  10025.74 us  C radio Reception ended: unsuccessfully SourceA-0
+  10025.74 us  C state IDLE (cw=31)
+  10025.74 us  C state COLLISION/RX ERROR (cw=31)
+  10134.00 us  D radio Transmission started SourceD-0
+  10134.00 us  D state TRANSMITTING (cw=127)
+  10136.33 us  C state IDLE (cw=31)
+  10136.33 us  C state RECEIVING (cw=31)
+  10246.00 us  A state RETRANSMISSION (cw=127)
+  10339.00 us  B state RETRANSMISSION (cw=63)
+  11049.00 us  B radio Transmission started SourceB-0
+  11049.00 us  B state TRANSMITTING (cw=63)
+  11050.00 us  A state BACKOFF FREEZE (cw=127)

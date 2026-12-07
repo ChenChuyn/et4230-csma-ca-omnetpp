@@ -1,0 +1,26 @@
+      0.00 us  A state IDLE (cw=31)
+      0.00 us  C state IDLE (cw=31)
+      0.00 us  D state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+   1000.00 us  A state DIFS+BACKOFF (cw=31)
+   1350.00 us  A state IDLE (cw=31)
+   1350.00 us  A radio Transmission started UdpBasicAppData-0
+   1350.00 us  A state TRANSMITTING (cw=31)
+   1351.00 us  B state RECEIVING (cw=31)
+   1351.74 us  C state RECEIVING (cw=31)
+   3798.00 us  A state WAIT ACK (cw=31)
+   3799.00 us  B radio Reception ended: successfully UdpBasicAppData-0
+   3799.00 us  B state IDLE (cw=31)
+   3799.74 us  C radio Reception ended: successfully UdpBasicAppData-0
+   3799.74 us  C state IDLE (cw=31)
+   3799.74 us  C state NAV WAIT (cw=31)
+   3809.00 us  B radio Transmission started WlanAck
+   3809.00 us  B state TRANSMITTING (cw=31)
+   3810.00 us  A state RECEIVING (cw=31)
+   3810.74 us  C state RECEIVING (cw=31)
+   4113.00 us  B state IDLE (cw=31)
+   4114.00 us  A radio Reception ended: successfully WlanAck
+   4114.00 us  A state WAIT ACK (cw=31)
+   4114.00 us  A state IDLE (cw=31)
+   4114.74 us  C radio Reception ended: successfully WlanAck
+   4114.74 us  C state IDLE (cw=31)

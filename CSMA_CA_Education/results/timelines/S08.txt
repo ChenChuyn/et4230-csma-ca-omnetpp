@@ -1,0 +1,111 @@
+      0.00 us  C state IDLE (cw=31)
+      0.00 us  D state IDLE (cw=31)
+      0.00 us  A state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+   1000.00 us  A state DIFS+BACKOFF (cw=31)
+   1000.00 us  C state DIFS+BACKOFF (cw=31)
+   1000.00 us  A state IDLE (cw=31)
+   1000.00 us  C state IDLE (cw=31)
+   1000.00 us  A radio Transmission started RTS
+   1000.00 us  A state TRANSMITTING (cw=31)
+   1000.00 us  C radio Transmission started RTS
+   1000.00 us  C state TRANSMITTING (cw=31)
+   1001.00 us  B state RECEIVING (cw=31)
+   1002.33 us  D state RECEIVING (cw=31)
+   1207.00 us  A state WAIT CTS (cw=31)
+   1207.00 us  C state WAIT CTS (cw=31)
+   1208.00 us  B radio Reception ended: unsuccessfully RTS
+   1208.00 us  B state CHANNEL BUSY/DEFER (cw=31)
+   1208.00 us  B state COLLISION/RX ERROR (cw=31)
+   1209.33 us  D radio Reception ended: unsuccessfully RTS
+   1209.33 us  D state IDLE (cw=31)
+   1209.33 us  D state COLLISION/RX ERROR (cw=31)
+   1429.00 us  A state RETRANSMISSION (cw=63)
+   1429.00 us  C state RETRANSMISSION (cw=63)
+   4403.00 us  A radio Transmission started RTS
+   4403.00 us  A state TRANSMITTING (cw=63)
+   4404.00 us  B state IDLE (cw=31)
+   4404.00 us  B state RECEIVING (cw=31)
+   4404.74 us  C state BACKOFF FREEZE (cw=63)
+   4610.00 us  A state WAIT CTS (cw=63)
+   4611.00 us  B radio Reception ended: successfully RTS
+   4611.00 us  B state IDLE (cw=31)
+   4611.74 us  C radio Reception ended: successfully RTS
+   4611.74 us  C state CHANNEL BUSY/DEFER (cw=63)
+   4611.74 us  C state RECEIVING (cw=63)
+   4611.74 us  C state RETRANSMISSION (cw=63)
+   4611.74 us  C state BACKOFF FREEZE (cw=63)
+   4621.00 us  B radio Transmission started CTS
+   4621.00 us  B state TRANSMITTING (cw=31)
+   4622.00 us  A state RECEIVING (cw=63)
+   4925.00 us  B state NAV WAIT (cw=31)
+   4926.00 us  A radio Reception ended: successfully CTS
+   4926.00 us  A state WAIT CTS (cw=63)
+   4926.00 us  A state NAV WAIT (cw=63)
+   4926.74 us  C radio Reception ended: successfully CTS
+   4936.00 us  A radio Transmission started UdpBasicAppData-0
+   4936.00 us  A state TRANSMITTING (cw=63)
+   4937.00 us  B state RECEIVING (cw=31)
+   7384.00 us  A state WAIT ACK (cw=63)
+   7385.00 us  B radio Reception ended: successfully UdpBasicAppData-0
+   7385.00 us  B state NAV WAIT (cw=31)
+   7385.74 us  C radio Reception ended: successfully UdpBasicAppData-0
+   7395.00 us  B radio Transmission started WlanAck
+   7395.00 us  B state TRANSMITTING (cw=31)
+   7396.00 us  A state RECEIVING (cw=63)
+   7699.00 us  B state IDLE (cw=31)
+   7700.00 us  A radio Reception ended: successfully WlanAck
+   7700.00 us  A state WAIT ACK (cw=63)
+   7700.00 us  A state IDLE (cw=63)
+   7700.74 us  C radio Reception ended: successfully WlanAck
+   7700.74 us  C state CHANNEL BUSY/DEFER (cw=63)
+   7700.74 us  C state RECEIVING (cw=63)
+   7700.74 us  C state RETRANSMISSION (cw=63)
+   8470.74 us  C radio Transmission started RTS
+   8470.74 us  C state TRANSMITTING (cw=63)
+   8472.48 us  A state RECEIVING (cw=31)
+   8472.48 us  B state RECEIVING (cw=31)
+   8473.08 us  D state IDLE (cw=31)
+   8473.08 us  D state RECEIVING (cw=31)
+   8677.74 us  C state WAIT CTS (cw=63)
+   8679.48 us  A radio Reception ended: successfully RTS
+   8679.48 us  A state IDLE (cw=31)
+   8679.48 us  B radio Reception ended: successfully RTS
+   8679.48 us  B state IDLE (cw=31)
+   8679.48 us  A state NAV WAIT (cw=31)
+   8680.08 us  D radio Reception ended: successfully RTS
+   8680.08 us  D state IDLE (cw=31)
+   8680.08 us  D state NAV WAIT (cw=31)
+   8689.48 us  B radio Transmission started CTS
+   8689.48 us  B state TRANSMITTING (cw=31)
+   8690.49 us  A state RECEIVING (cw=31)
+   8691.23 us  C state RECEIVING (cw=63)
+   8993.48 us  B state NAV WAIT (cw=31)
+   8994.49 us  A radio Reception ended: successfully CTS
+   8994.49 us  A state NAV WAIT (cw=31)
+   8995.23 us  C radio Reception ended: successfully CTS
+   8995.23 us  C state WAIT CTS (cw=63)
+   8995.23 us  C state NAV WAIT (cw=63)
+   9005.23 us  C radio Transmission started UdpBasicAppData-0
+   9005.23 us  C state TRANSMITTING (cw=63)
+   9006.97 us  A state RECEIVING (cw=31)
+   9006.97 us  B state RECEIVING (cw=31)
+   9007.56 us  D state RECEIVING (cw=31)
+  11453.23 us  C state WAIT ACK (cw=63)
+  11454.97 us  A radio Reception ended: successfully UdpBasicAppData-0
+  11454.97 us  A state NAV WAIT (cw=31)
+  11454.97 us  B radio Reception ended: successfully UdpBasicAppData-0
+  11454.97 us  B state NAV WAIT (cw=31)
+  11455.56 us  D radio Reception ended: successfully UdpBasicAppData-0
+  11455.56 us  D state NAV WAIT (cw=31)
+  11464.97 us  B radio Transmission started WlanAck
+  11464.97 us  B state TRANSMITTING (cw=31)
+  11465.97 us  A state RECEIVING (cw=31)
+  11466.71 us  C state RECEIVING (cw=63)
+  11768.97 us  B state IDLE (cw=31)
+  11769.56 us  D state IDLE (cw=31)
+  11769.97 us  A radio Reception ended: successfully WlanAck
+  11769.97 us  A state IDLE (cw=31)
+  11770.71 us  C radio Reception ended: successfully WlanAck
+  11770.71 us  C state WAIT ACK (cw=63)
+  11770.71 us  C state IDLE (cw=63)

@@ -1,37 +1,39 @@
 """Giản đồ lý thuyết CSMA/CA cho 12 kịch bản, vẽ mới bằng TikZ (không lấy hình từ tài liệu nào).
-Trình tự trong từng giản đồ lấy theo log mô phỏng đã chạy (docs/ScenarioXX.md mục 6), trục thời gian
-là sơ đồ, không theo tỉ lệ. Chạy tại thư mục project:  python analysis/theory_figs.py
--> docs/img/SXX_theory.png (cần xelatex + PyMuPDF)."""
+Topo cố định (omnetpp.ini): A, B, C nghe nhau; C, D nghe nhau; D không nghe A, B.
+Trình tự trong từng giản đồ lấy theo log mô phỏng đã chạy (results/timelines/*.txt, tạo bằng
+analysis/timelines.sh); trục thời gian là sơ đồ, không theo tỉ lệ.
+Chạy tại thư mục project:  python analysis/theory_figs.py  -> docs/img/SXX_theory.png (cần xelatex + PyMuPDF)."""
 import os, subprocess, pymupdf as fitz
 
 W, X0 = 16.0, 1.3  # bề rộng hình (cm), lề trái cho tên nút
 STY = {  # kiểu khối -> (style TikZ, chú thích)
     "difs": ("fill=gray!25", "DIFS"), "bo": ("fill=yellow!55", "backoff"), "frz": ("fill=yellow!15,dashed", "đóng băng backoff"),
-    "data": ("fill=blue!30", "phát DATA"), "rts": ("fill=cyan!35", "phát RTS"), "cts": ("fill=teal!35", "phát CTS"),
+    "data": ("fill=blue!30", "phát DATA"), "rts": ("fill=orange!45", "phát RTS"), "cts": ("fill=violet!30", "phát CTS"),
     "ack": ("fill=green!50", "phát ACK"), "rx": ("fill=green!12", "đang thu"), "bad": ("fill=red!35", "thu hỏng (va chạm)"),
     "nav": ("fill=orange!12,draw=orange!80!black,dashed", "NAV"), "busy": ("fill=orange!35", "kênh bận, hoãn"),
-    "wait": ("fill=white,dotted", "chờ ACK/CTS"),
+    "wait": ("fill=white,dotted", "chờ ACK/CTS"), "out": ("fill=white,draw=gray!50", "ngoài tầm, không nghe"),
 }
+POS = {"A": (200, 150), "B": (200, 450), "C": (700, 300), "D": (1400, 300)}  # như omnetpp.ini (m)
+HEAR = [("A", "B"), ("A", "C"), ("B", "C"), ("C", "D")]  # cặp trong tầm giải mã (< 790 m)
 
 
-def topo(L, y, nodes, ranges=(), links=()):
-    """Trục vị trí 0..1400 m, các nút, mũi tên luồng gửi và thanh vùng cảm nhận sóng mang."""
-    px = lambda m: X0 + m / 1400 * (W - X0 - 0.3)
-    L.append(rf"\draw[gray] ({px(0)},{y}) -- ({px(1400)},{y});")
-    for m in range(0, 1401, 200):
-        L.append(rf"\draw[gray] ({px(m)},{y}) -- ++(0,-0.08) node[below,font=\tiny,gray] {{{m} m}};")
-    pos = dict(nodes)
-    for n, m in nodes:
-        L.append(rf"\fill ({px(m)},{y}) circle (0.09) node[above=2pt,font=\bfseries\small] {{{n}}};")
+def topo(L, y, links=(), note=""):
+    """Topo 2D: đường xám = hai nút nghe nhau, nét đứt đỏ = không nghe, mũi tên xanh = luồng gửi của kịch bản."""
+    px = lambda x: X0 + 0.5 + (x - 200) / 1200 * 8.5
+    py = lambda v: y - (v - 150) / 300 * 1.6
+    P = {n: (px(x), py(v)) for n, (x, v) in POS.items()}
+    for a, b in HEAR:
+        L.append(rf"\draw[gray!60,thick] {P[a]} -- {P[b]};")
+    L.append(rf"\draw[red!60,dashed] {P['A']} -- {P['D']} node[pos=0.6,above,sloped,font=\tiny,red!70!black] {{không nghe nhau}};")
+    L.append(rf"\draw[red!60,dashed] {P['B']} -- {P['D']};")
+    for n, (x, v) in P.items():
+        side = "left" if n in "AB" else ("above" if n == "C" else "right")
+        L.append(rf"\fill {(x, v)} circle (0.1) node[{side}=3pt,font=\bfseries] {{{n}}};")
     for a, b in links:
-        bend = "left" if pos[a] < pos[b] else "right"
-        L.append(rf"\draw[-stealth,thick,blue!70!black] ({px(pos[a])},{y+0.5}) to[bend {bend}=25] ({px(pos[b])},{y+0.5});")
-    yy = y - 0.6
-    for n, r, txt in ranges:
-        a, b = max(0, pos[n] - r), min(1400, pos[n] + r)
-        L.append(rf"\draw[|-|,orange!80!black,thick] ({px(a)},{yy}) -- ({px(b)},{yy}) node[midway,below,font=\scriptsize] {{{txt}}};")
-        yy -= 0.65
-    return yy - 0.75
+        L.append(rf"\draw[-stealth,very thick,blue!70!black,shorten >=5pt,shorten <=5pt] {P[a]} to[bend left=18] {P[b]};")
+    if note:
+        L.append(rf"\node[anchor=north west,font=\scriptsize,text width=4.6cm] at ({W-4.8},{y+0.1}) {{{note}}};")
+    return y - 2.5
 
 
 def panel(L, y, rows, tmax, marks=(), sub=None):
@@ -66,10 +68,10 @@ def panel(L, y, rows, tmax, marks=(), sub=None):
     return y - 0.35, used
 
 
-def figure(title, nodes, ranges, links, panels):
+def figure(title, links, panels, note=""):
     L = [r"\begin{tikzpicture}"]
-    L.append(rf"\node[anchor=west,font=\bfseries\large] at (0,1.75) {{{title}}};")
-    y = topo(L, 0, nodes, ranges, links)
+    L.append(rf"\node[anchor=west,font=\bfseries\large] at (0,0.9) {{{title}}};")
+    y = topo(L, 0, links, note)
     used = set()
     for p in panels:
         y, u = panel(L, y, **p); used |= u; y -= 0.3
@@ -85,105 +87,99 @@ def figure(title, nodes, ranges, links, panels):
     return s
 
 
-CS = "vùng cảm nhận sóng mang của {} (≈1115 m)"
-P4 = [("A", 100), ("B", 400), ("C", 700), ("D", 1000)]
+OUT = ("out", "ngoài tầm A, B: không nghe thấy gì")
 FIGS = {
-"S01": figure("S01 — Kênh rỗi: DIFS + backoff → DATA → SIFS → ACK", P4, [], [("A", "B")], [dict(tmax=11, rows=[
-    ("A", [(0, 1, "difs", "DIFS"), (1, 3.5, "bo", "backoff 15 khe"), (3.5, 8.5, "data", "DATA → B"), (8.5, 10.3, "rx", "thu ACK")]),
+"S01": figure("S01 — Kênh rỗi: DIFS + backoff → DATA → SIFS → ACK", [("A", "B")], [dict(tmax=11, rows=[
+    ("A", [(0, 1, "difs", "DIFS"), (1, 3.5, "bo", "backoff 15 khe"), (3.5, 8.5, "data", "DATA → B"), (8.9, 10.3, "rx", "thu ACK")]),
     ("B", [(3.5, 8.5, "rx", "thu DATA"), (8.9, 10.3, "ack", "ACK")]),
     ("C", [(3.5, 8.5, "rx", "nghe DATA của A"), (8.5, 10.3, "nav", "NAV")]),
-    ("D", [(3.5, 8.5, "busy", "cảm nhận kênh bận"), (8.9, 10.3, "rx", "thu ACK")])],
-    marks=[("A", 0, "v", "gói đến"), ("B", 8.7, "v", "SIFS")])]),
-"S02": figure("S02 — Kênh bận: C hoãn đến khi kênh rỗi, rồi DIFS + backoff", P4, [], [("A", "B"), ("C", "B")], [dict(tmax=19, rows=[
+    ("D", [(3.5, 10.3, *OUT)])],
+    marks=[("A", 0, "v", "gói đến"), ("B", 8.7, "v", "SIFS")])],
+    note="C nghe được A và B nên đặt NAV theo trường Duration; D ở xa, không biết gì."),
+"S02": figure("S02 — Kênh bận: C hoãn đến khi kênh rỗi, rồi DIFS + backoff", [("A", "B"), ("C", "B")], [dict(tmax=19, rows=[
     ("A", [(0, 1, "difs", "DIFS"), (1, 2.5, "bo", "BO 9"), (2.5, 7.5, "data", "DATA → B"), (7.9, 8.9, "rx", "ACK")]),
     ("B", [(2.5, 7.5, "rx", "thu DATA của A"), (7.9, 8.9, "ack", "ACK"), (12.4, 17.4, "rx", "thu DATA của C"), (17.8, 18.8, "ack", "ACK")]),
-    ("C", [(4, 7.5, "busy", "kênh bận → hoãn"), (7.5, 8.9, "nav", "NAV"), (8.9, 9.9, "difs", "DIFS"), (9.9, 12.4, "bo", "BO 20"), (12.4, 17.4, "data", "DATA → B")])],
+    ("C", [(4, 7.5, "busy", "kênh bận → hoãn"), (7.5, 8.9, "nav", "NAV"), (8.9, 9.9, "difs", "DIFS"), (9.9, 12.4, "bo", "BO 20"), (12.4, 17.4, "data", "DATA → B")]),
+    ("D", [(2.5, 8.9, *OUT), (12.4, 17.4, "rx", "nghe DATA của C"), (17.4, 18.8, "nav", "NAV")])],
     marks=[("C", 4, "v", "gói của C đến")])]),
-"S03": figure("S03 — Backoff ngẫu nhiên: số khe nhỏ thắng, bên kia đóng băng phần còn lại", P4, [], [("A", "B"), ("C", "B")], [dict(tmax=19, rows=[
+"S03": figure("S03 — Backoff ngẫu nhiên: số khe nhỏ thắng, bên kia đóng băng phần còn lại", [("A", "B"), ("C", "B")], [dict(tmax=19, rows=[
     ("A", [(0, 1, "difs", "DIFS"), (1, 2.2, "bo", "BO 3"), (2.2, 7.2, "data", "DATA → B"), (7.6, 8.6, "rx", "ACK")]),
     ("B", [(2.2, 7.2, "rx", "thu DATA của A"), (7.6, 8.6, "ack", "ACK"), (12.1, 17.1, "rx", "thu DATA của C"), (17.5, 18.5, "ack", "ACK")]),
     ("C", [(0, 1, "difs", "DIFS"), (1, 2.2, "bo", "20→17"), (2.2, 7.2, "frz", "đóng băng, còn 17 khe"), (7.2, 8.6, "nav", "NAV"),
            (8.6, 9.6, "difs", "DIFS"), (9.6, 12.1, "bo", "17 khe còn lại"), (12.1, 17.1, "data", "DATA → B")])],
     marks=[("A", 0, "v", "A, C cùng có gói"), ("C", 8.6, "v", "không rút số mới")])]),
-"S04": figure("S04 — Trùng khe backoff: va chạm, hết giờ ACK, CW 31 → 63, phát lại", P4, [], [("A", "B"), ("C", "B")], [dict(tmax=28, rows=[
+"S04": figure("S04 — Trùng khe backoff: va chạm, hết giờ ACK, CW 31 → 63, phát lại", [("A", "B"), ("C", "B")], [dict(tmax=28, rows=[
     ("A", [(0, 1, "difs", "DIFS"), (1, 2.6, "bo", "BO 13"), (2.6, 7.6, "data", "DATA"), (7.6, 9, "wait", "chờ ACK"),
-           (9, 10, "difs", ""), (10, 11.5, "bo", "12/52"), (11.5, 17.9, "frz", "đóng băng, còn 40"), (17.9, 18.9, "difs", "DIFS"),
-           (18.9, 21, "bo", "40"), (21, 26, "data", "DATA phát lại")]),
+           (9, 11.5, "bo", "BO mới"), (11.5, 17.9, "frz", "đóng băng"), (17.9, 18.9, "difs", "DIFS"),
+           (18.9, 21, "bo", "phần còn lại"), (21, 26, "data", "DATA phát lại")]),
     ("B", [(2.6, 7.6, "bad", "va chạm → hỏng"), (11.5, 16.5, "rx", "thu DATA của C"), (16.9, 17.9, "ack", "ACK"),
            (21, 26, "rx", "thu DATA của A"), (26.4, 27.4, "ack", "ACK")]),
     ("C", [(0, 1, "difs", "DIFS"), (1, 2.6, "bo", "BO 13"), (2.6, 7.6, "data", "DATA"), (7.6, 9, "wait", "chờ ACK"),
-           (9, 10, "difs", ""), (10, 11.5, "bo", "12/12"), (11.5, 16.5, "data", "DATA phát lại"), (16.9, 17.9, "rx", "ACK")])],
+           (9, 11.5, "bo", "BO mới (nhỏ hơn)"), (11.5, 16.5, "data", "DATA phát lại"), (16.9, 17.9, "rx", "ACK")])],
     marks=[("A", 9, "x", "hết giờ ACK, CW=63"), ("C", 9, "x", "hết giờ ACK, CW=63")])]),
-"S05": figure("S05 — Nút ẩn: A và C không nghe nhau, va chạm tại B", [("A", 100), ("B", 700), ("C", 1300)],
-    [("A", 1115, CS.format("A") + " — không tới C"), ("C", 1115, CS.format("C") + " — không tới A")], [("A", "B"), ("C", "B")], [dict(tmax=12, rows=[
-    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → B"), (7, 8.5, "wait", "chờ ACK")]),
-    ("B", [(2, 3.4, "rx", "thu A"), (3.4, 9.4, "bad", "DATA A + DATA C chồng lấn → hỏng, không ACK")]),
-    ("C", [(2.4, 3.4, "difs", "DIFS"), (3.4, 8.4, "data", "DATA → B"), (8.4, 9.9, "wait", "chờ ACK")])],
-    marks=[("C", 2.4, "v", "C thấy kênh RỖI (không nghe A)"), ("A", 8.5, "x", "hết giờ ACK"), ("C", 9.9, "x", "hết giờ ACK")])]),
-"S06": figure("S06 — Nút lộ: C nghe B nên hoãn, dù phát cho D không gây hại", [("A", 100), ("B", 300), ("C", 1100), ("D", 1300)],
-    [("B", 1115, CS.format("B") + " — phủ tới C")], [("B", "A"), ("C", "D")], [
-    dict(sub="(a) cs=on — DCF chuẩn: C hoãn, hai luồng phát luân phiên", tmax=17, rows=[
-        ("A", [(2, 7, "rx", "thu DATA của B"), (7.4, 8.4, "ack", "ACK")]),
-        ("B", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → A"), (7.4, 8.4, "rx", "ACK")]),
-        ("C", [(3, 8.4, "busy", "nghe B → hoãn (bị lộ)"), (8.4, 9.4, "difs", "DIFS"), (9.4, 10.2, "bo", "BO"), (10.2, 15.2, "data", "DATA → D")]),
-        ("D", [(10.2, 15.2, "rx", "thu DATA của C"), (15.6, 16.6, "ack", "ACK")])],
-        marks=[("C", 3, "v", "gói của C đến")]),
-    dict(sub="(b) cs=off — đối chứng: C bỏ qua B, hai luồng phát song song, A và D vẫn thu tốt", tmax=17, rows=[
-        ("A", [(2, 7, "rx", "thu DATA của B"), (7.4, 8.4, "ack", "ACK")]),
-        ("B", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → A")]),
-        ("C", [(3, 3.6, "difs", ""), (3.6, 8.6, "data", "DATA → D")]),
-        ("D", [(3.6, 8.6, "rx", "thu DATA của C"), (9, 10, "ack", "ACK")])])]),
-"S07": figure("S07 — RTS/CTS chống nút ẩn: C nghe CTS của B nên đặt NAV", [("A", 100), ("B", 700), ("C", 1300)],
-    [("A", 1115, CS.format("A") + " — không tới C")], [("A", "B")], [dict(tmax=17, rows=[
-    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 3, "rts", "RTS"), (3.4, 4.4, "rx", "CTS"), (4.8, 9.8, "data", "DATA → B"), (10.2, 11.2, "rx", "ACK")]),
-    ("B", [(2, 3, "rx", "RTS"), (3.4, 4.4, "cts", "CTS"), (4.8, 9.8, "rx", "thu DATA"), (10.2, 11.2, "ack", "ACK")]),
-    ("C", [(3.4, 4.4, "rx", "nghe CTS"), (4.4, 11.2, "nav", "NAV từ Duration của CTS → im lặng"), (11.2, 12.2, "difs", "DIFS"),
+"S05": figure("S05 — Nút ẩn: A và D không nghe nhau, cùng gửi cho C → va chạm tại C", [("A", "C"), ("D", "C")], [dict(tmax=13, rows=[
+    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → C"), (7, 8.5, "wait", "chờ ACK"), (8.5, 9.5, "bo", "BO"), (9.5, 13, "data", "DATA phát lại")]),
+    ("C", [(2, 3, "rx", "thu A"), (3, 8, "bad", "DATA A + DATA D chồng lấn → hỏng, không ACK"), (9.5, 13, "bad", "lại chồng lấn")]),
+    ("D", [(2.2, 2.6, "difs", ""), (2.6, 3, "bo", ""), (3, 8, "data", "DATA → C"), (8, 9.5, "wait", "chờ ACK"), (9.5, 11, "bo", "BO"), (11, 13, "data", "phát lại")])],
+    marks=[("D", 2.2, "v", "D thấy kênh RỖI (không nghe A)"), ("A", 8.5, "x", "hết giờ ACK, CW=63"), ("D", 9.5, "x", "CW=63")])],
+    note="A và D đều nghe C nhưng không nghe nhau: cảm nhận sóng mang không giúp được."),
+"S06": figure("S06 — Nút lộ: C nghe B đang phát nên phải hoãn, dù đích của C là D", [("B", "A"), ("C", "D")], [dict(tmax=17, rows=[
+    ("A", [(2, 7, "rx", "thu DATA của B"), (7.4, 8.4, "ack", "ACK")]),
+    ("B", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → A"), (7.4, 8.4, "rx", "ACK")]),
+    ("C", [(3, 7, "busy", "nghe B → hoãn (bị lộ)"), (7, 8.4, "nav", "NAV"), (8.4, 9.4, "difs", "DIFS"), (9.4, 10.2, "bo", "BO"), (10.2, 15.2, "data", "DATA → D")]),
+    ("D", [(2, 8.4, *OUT), (10.2, 15.2, "rx", "thu DATA của C"), (15.6, 16.6, "ack", "ACK")])],
+    marks=[("C", 3, "v", "gói của C đến")])],
+    note="D nằm ngoài vùng của B, nhưng C vẫn phải chờ B xong. Trong topo này A cũng nghe C nên việc hoãn không hoàn toàn thừa."),
+"S07": figure("S07 — RTS/CTS chống nút ẩn: D nghe CTS của C nên đặt NAV, không phát đè", [("A", "C"), ("D", "C")], [dict(tmax=17, rows=[
+    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 3, "rts", "RTS"), (3.4, 4.4, "rx", "CTS"), (4.8, 9.8, "data", "DATA → C"), (10.2, 11.2, "rx", "ACK")]),
+    ("C", [(2, 3, "rx", "RTS"), (3.4, 4.4, "cts", "CTS"), (4.8, 9.8, "rx", "thu DATA"), (10.2, 11.2, "ack", "ACK"), (13, 14, "rx", "RTS"), (14.4, 15.4, "cts", "CTS")]),
+    ("D", [(2, 3, *OUT[:1], ""), (3.4, 4.4, "rx", "nghe CTS"), (4.4, 11.2, "nav", "NAV từ Duration của CTS → im lặng"), (11.2, 12.2, "difs", "DIFS"),
            (12.2, 13, "bo", "BO"), (13, 14, "rts", "RTS"), (14.4, 15.4, "rx", "CTS"), (15.8, 17, "data", "DATA…")])],
-    marks=[("C", 3.8, "v", "gói của C đến")])]),
-"S08": figure("S08 — Va chạm RTS: mất ít thời gian hơn va chạm DATA", P4, [], [("A", "B"), ("C", "B")], [dict(tmax=16, rows=[
-    ("A", [(0, 1, "rts", "RTS"), (1, 2.2, "wait", "chờ CTS"), (2.2, 4, "nav", "NAV tự đặt"), (4, 5, "difs", "DIFS"), (5, 5.5, "bo", "3"),
+    marks=[("D", 3.9, "v", "gói của D đến (đang nghe CTS)")])],
+    note="D không nghe RTS của A nhưng nghe CTS của C."),
+"S08": figure("S08 — Va chạm RTS: mất ít thời gian hơn va chạm DATA", [("A", "B"), ("C", "B")], [dict(tmax=16, rows=[
+    ("A", [(0, 1, "rts", "RTS"), (1, 2.2, "wait", "chờ CTS"), (2.2, 5, "bo", "BO mới (CW=63)"),
            (5.5, 6.5, "rts", "RTS"), (6.9, 7.9, "rx", "CTS"), (8.3, 13.3, "data", "DATA → B"), (13.7, 14.7, "rx", "ACK")]),
     ("B", [(0, 1, "bad", "va chạm"), (5.5, 6.5, "rx", "RTS"), (6.9, 7.9, "cts", "CTS"), (8.3, 13.3, "rx", "thu DATA của A"), (13.7, 14.7, "ack", "ACK")]),
-    ("C", [(0, 1, "rts", "RTS"), (1, 2.2, "wait", "chờ CTS"), (2.2, 4, "nav", "NAV tự đặt"), (4, 5, "difs", "DIFS"), (5, 5.5, "bo", "59…"),
+    ("C", [(0, 1, "rts", "RTS"), (1, 2.2, "wait", "chờ CTS"), (2.2, 5.5, "bo", "BO mới (CW=63)"),
            (5.5, 6.9, "frz", "đóng băng"), (6.9, 14.7, "nav", "NAV (nghe RTS/CTS) → sau đó C mới phát RTS")])],
-    marks=[("A", 2.2, "x", "hết giờ CTS, CW=63"), ("C", 2.2, "x", "hết giờ CTS, CW=63")])]),
-"S09": figure("S09 — Mất ACK: A phát lại, B nhận bản trùng và loại bỏ", P4[:2], [], [("A", "B")], [dict(tmax=18, rows=[
+    marks=[("A", 2.2, "x", "hết giờ CTS"), ("C", 2.2, "x", "hết giờ CTS")])],
+    note="Va chạm chỉ phá khung RTS ngắn (~200 µs) thay vì DATA dài (~2,4 ms)."),
+"S09": figure("S09 — Mất ACK: A phát lại, B nhận bản trùng và loại bỏ", [("A", "B")], [dict(tmax=18, rows=[
     ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA (Retry=0)"), (7.4, 8.4, "bad", "hỏng"), (8.4, 9, "wait", ""),
            (9, 10, "difs", "DIFS"), (10, 11, "bo", "BO"), (11, 16, "data", "DATA (Retry=1, cùng SeqNo)"), (16.4, 17.4, "rx", "ACK")]),
     ("B", [(2, 7, "rx", "thu DATA → giao lên app"), (7.4, 8.4, "ack", "ACK"), (11, 16, "rx", "thu bản trùng → loại bỏ"), (16.4, 17.4, "ack", "ACK")])],
     marks=[("A", 9, "x", "hết giờ ACK, CW=63"), ("B", 7.0, "v", "gói lên app")])]),
-"S10": figure("S10 — Gần–xa: B khóa vào tín hiệu tới trước, không bắt lại tín hiệu mạnh tới sau",
-    [("A", 100), ("B", 800), ("C", 850)], [], [("A", "B"), ("C", "B")], [
-    dict(sub="(a) offset 0,1 µs — tín hiệu mạnh của C tới B trước", tmax=11, rows=[
-        ("A", [(0, 5, "data", "DATA (yếu tại B)"), (5, 6.5, "wait", "chờ ACK")]),
-        ("B", [(0.15, 5.15, "rx", "khóa vào C, A chỉ là nhiễu → C thành công"), (5.55, 6.55, "ack", "ACK → C")]),
-        ("C", [(0.15, 5.15, "data", "DATA (mạnh tại B)"), (5.55, 6.55, "rx", "ACK")])],
-        marks=[("A", 6.5, "x", "hết giờ ACK → phát lại sau")]),
-    dict(sub="(b) offset 2,4 µs — tín hiệu yếu của A tới B trước", tmax=11, rows=[
-        ("A", [(0, 5, "data", "DATA (yếu tại B)"), (5, 6.5, "wait", "chờ ACK")]),
-        ("B", [(0, 5, "bad", "khóa vào A, C là nhiễu mạnh → A hỏng, C bị bỏ qua")]),
-        ("C", [(0.4, 5.4, "data", "DATA (mạnh tại B)"), (5.4, 6.9, "wait", "chờ ACK")])],
-        marks=[("A", 6.5, "x", "hết giờ ACK"), ("C", 6.9, "x", "hết giờ ACK")])]),
-"S11": figure("S11 — Trễ lan truyền τ: C chỉ cảm nhận A sau τ ≈ 3,34 µs", [("A", 100), ("B", 600), ("C", 1100)],
-    [], [("A", "B"), ("C", "B")], [
+"S10": figure("S10 — Gần–xa: B khóa vào tín hiệu tới trước, không bắt lại tín hiệu mạnh tới sau", [("A", "B"), ("C", "B")], [
+    dict(sub="(a) A trễ 0,1 µs — tín hiệu mạnh của A tới B trước", tmax=11, rows=[
+        ("A", [(0.1, 5.1, "data", "DATA (mạnh tại B)"), (5.5, 6.5, "rx", "ACK")]),
+        ("B", [(0.15, 5.15, "rx", "khóa vào A, C chỉ là nhiễu → A thành công"), (5.55, 6.55, "ack", "ACK → A")]),
+        ("C", [(0, 5, "data", "DATA (yếu tại B)"), (5, 6.5, "wait", "chờ ACK")])],
+        marks=[("C", 6.5, "x", "hết giờ ACK → phát lại sau")]),
+    dict(sub="(b) A trễ 1,2 µs — tín hiệu yếu của C tới B trước", tmax=11, rows=[
+        ("A", [(0.4, 5.4, "data", "DATA (mạnh tại B)"), (5.4, 6.9, "wait", "chờ ACK")]),
+        ("B", [(0, 5, "bad", "khóa vào C, A là nhiễu mạnh → C hỏng, A bị bỏ qua")]),
+        ("C", [(0, 5, "data", "DATA (yếu tại B)"), (5, 6.5, "wait", "chờ ACK")])],
+        marks=[("A", 6.9, "x", "hết giờ ACK"), ("C", 6.5, "x", "hết giờ ACK")])],
+    note="Riêng S10: A 40 mW, C 10 mW → tại B, A mạnh hơn C 10,8 dB."),
+"S11": figure("S11 — Trễ lan truyền τ: C chỉ cảm nhận A sau τ ≈ 1,74 µs", [("A", "B"), ("C", "B")], [
     dict(sub="(a) δ = 1 µs < τ — sóng của A chưa tới C, C thấy kênh rỗi → va chạm tại B", tmax=11, rows=[
         ("A", [(0, 5, "data", "DATA → B"), (5, 6.5, "wait", "chờ ACK")]),
-        ("B", [(0.5, 5.8, "bad", "hai DATA chồng lấn → hỏng")]),
+        ("B", [(0.3, 5.5, "bad", "hai DATA chồng lấn → hỏng")]),
         ("C", [(0.3, 5.3, "data", "DATA → B"), (5.3, 6.8, "wait", "chờ ACK")])],
-        marks=[("C", 1.0, "v", "sóng A tới C (τ)"), ("A", 6.5, "x", "hết giờ ACK")]),
+        marks=[("C", 0.8, "v", "sóng A tới C (τ)"), ("A", 6.5, "x", "hết giờ ACK")]),
     dict(sub="(b) δ = 10 µs > τ — C đã cảm nhận A, hoãn phát", tmax=11, rows=[
         ("A", [(0, 5, "data", "DATA → B"), (5.4, 6.4, "rx", "ACK")]),
-        ("B", [(0.5, 5.5, "rx", "thu DATA của A"), (5.9, 6.9, "ack", "ACK"), (7.9, 11, "rx", "thu DATA của C")]),
-        ("C", [(1.0, 6.9, "busy", "kênh bận → hoãn"), (6.9, 7.9, "difs", "DIFS"), (7.9, 11, "data", "DATA → B")])],
-        marks=[("C", 1.0, "v", "sóng A tới"), ("C", 2.5, "v", "gói của C đến")])]),
-"S12": figure("S12 — Bão hòa: nhiều trạm tranh chấp, đóng băng, va chạm khi trùng khe, CW tăng gấp đôi",
-    [("A", 100), ("B", 400), ("C", 700), ("D", 1000)], [], [("A", "B"), ("C", "B"), ("D", "B")], [dict(tmax=17, rows=[
-    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO 5"), (2, 7, "data", "DATA"), (7, 8, "wait", ""), (8, 9, "difs", "DIFS"), (9, 9.6, "bo", ""), (9.6, 15.9, "frz", "đóng băng (CW=63)")]),
-    ("B", [(2, 7, "bad", "A và D trùng khe → hỏng"), (9.6, 14.6, "rx", "thu DATA của C"), (15, 16, "ack", "ACK")]),
-    ("C", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "8→3"), (2, 7, "frz", "đóng băng, còn 3"), (7, 8, "busy", ""), (8, 9, "difs", "DIFS"), (9, 9.6, "bo", "3"),
-           (9.6, 14.6, "data", "DATA"), (15, 16, "rx", "ACK")]),
-    ("D", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO 5"), (2, 7, "data", "DATA"), (7, 8, "wait", ""), (8, 9, "difs", "DIFS"), (9, 9.6, "bo", ""), (9.6, 15.9, "frz", "đóng băng (CW=63)")])],
-    marks=[("A", 8, "x", "hết giờ ACK, CW 31→63"), ("D", 8, "x", "hết giờ ACK, CW 31→63")])]),
+        ("B", [(0.3, 5.3, "rx", "thu DATA của A"), (5.7, 6.7, "ack", "ACK"), (7.9, 11, "rx", "thu DATA của C")]),
+        ("C", [(1.5, 6.7, "busy", "kênh bận → hoãn"), (6.7, 7.9, "difs", "DIFS"), (7.9, 11, "data", "DATA → B")])],
+        marks=[("C", 0.8, "v", "sóng A tới"), ("C", 1.5, "v", "gói của C đến")])]),
+"S12": figure("S12 — Tải nặng: A, B tranh chấp có trật tự, D (ẩn) phát đè gây va chạm tại C", [("A", "C"), ("B", "C"), ("D", "C")], [dict(tmax=17, rows=[
+    ("A", [(0, 1, "difs", "DIFS"), (1, 2, "bo", "BO"), (2, 7, "data", "DATA → C"), (7, 8, "wait", ""), (8, 9.6, "bo", "BO"), (9.6, 14.6, "frz", "đóng băng (nghe B)")]),
+    ("B", [(3, 7, "busy", "nghe A → hoãn"), (7, 8, "nav", ""), (8, 9.6, "bo", "BO"), (9.6, 14.6, "data", "DATA → C")]),
+    ("C", [(2, 4, "rx", "thu A"), (4, 7, "bad", "A+D → hỏng"), (9.6, 11, "rx", "thu B"), (11, 14.6, "bad", "B + D → hỏng")]),
+    ("D", [(3, 4, "bo", ""), (4, 9, "data", "DATA → C (không nghe A)"), (9, 10.5, "wait", ""), (10.5, 11, "bo", ""), (11, 16, "data", "DATA phát lại")])],
+    marks=[("A", 8, "x", "hết giờ ACK, CW 31→63"), ("D", 10.5, "x", "CW=63")])],
+    note="A và B nghe nhau nên luân phiên; D không nghe A, B nên vẫn phát đè (nút ẩn khi tải nặng)."),
 }
 
 if __name__ == "__main__":

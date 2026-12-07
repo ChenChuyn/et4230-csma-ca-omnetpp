@@ -1,0 +1,57 @@
+      0.00 us  D state IDLE (cw=31)
+      0.00 us  A state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+      0.00 us  C state IDLE (cw=31)
+   1000.00 us  A state DIFS+BACKOFF (cw=31)
+   1350.00 us  A state IDLE (cw=31)
+   1350.00 us  A radio Transmission started UdpBasicAppData-0
+   1350.00 us  A state TRANSMITTING (cw=31)
+   1351.00 us  B state RECEIVING (cw=31)
+   1351.74 us  C state RECEIVING (cw=31)
+   1800.00 us  D state DIFS+BACKOFF (cw=31)
+   1850.00 us  D state IDLE (cw=31)
+   1850.00 us  D radio Transmission started UdpBasicAppData-0
+   1850.00 us  D state TRANSMITTING (cw=31)
+   3798.00 us  A state WAIT ACK (cw=31)
+   3799.00 us  B radio Reception ended: successfully UdpBasicAppData-0
+   3799.00 us  B state IDLE (cw=31)
+   3799.00 us  B state NAV WAIT (cw=31)
+   3799.74 us  C radio Reception ended: unsuccessfully UdpBasicAppData-0
+   3799.74 us  C state CHANNEL BUSY/DEFER (cw=31)
+   3799.74 us  C state COLLISION/RX ERROR (cw=31)
+   4020.00 us  A state RETRANSMISSION (cw=63)
+   4113.00 us  B state IDLE (cw=31)
+   4222.00 us  A radio Transmission started UdpBasicAppData-0
+   4222.00 us  A state TRANSMITTING (cw=63)
+   4223.00 us  B state RECEIVING (cw=31)
+   4223.74 us  C state RECEIVING (cw=31)
+   4298.00 us  D state WAIT ACK (cw=31)
+   4520.00 us  D state RETRANSMISSION (cw=63)
+   5442.00 us  D radio Transmission started UdpBasicAppData-0
+   5442.00 us  D state TRANSMITTING (cw=63)
+   6670.00 us  A state WAIT ACK (cw=63)
+   6671.00 us  B radio Reception ended: successfully UdpBasicAppData-0
+   6671.00 us  B state IDLE (cw=31)
+   6671.00 us  B state NAV WAIT (cw=31)
+   6671.74 us  C radio Reception ended: unsuccessfully UdpBasicAppData-0
+   6671.74 us  C state CHANNEL BUSY/DEFER (cw=31)
+   6671.74 us  C state COLLISION/RX ERROR (cw=31)
+   6892.00 us  A state RETRANSMISSION (cw=127)
+   6985.00 us  B state IDLE (cw=31)
+   7454.00 us  A radio Transmission started UdpBasicAppData-0
+   7454.00 us  A state TRANSMITTING (cw=127)
+   7455.00 us  B state RECEIVING (cw=31)
+   7455.74 us  C state RECEIVING (cw=31)
+   7890.00 us  D state WAIT ACK (cw=63)
+   8112.00 us  D state RETRANSMISSION (cw=127)
+   9902.00 us  A state WAIT ACK (cw=127)
+   9903.00 us  B radio Reception ended: successfully UdpBasicAppData-0
+   9903.00 us  B state IDLE (cw=31)
+   9903.00 us  B state NAV WAIT (cw=31)
+   9903.74 us  C radio Reception ended: unsuccessfully UdpBasicAppData-0
+   9903.74 us  C state IDLE (cw=31)
+   9903.74 us  C state COLLISION/RX ERROR (cw=31)
+   9994.00 us  D radio Transmission started UdpBasicAppData-0
+   9994.00 us  D state TRANSMITTING (cw=127)
+  10124.00 us  A state RETRANSMISSION (cw=255)
+  10217.00 us  B state IDLE (cw=31)

@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstring>
 #include <map>
 #include <string>
 #include <vector>
@@ -44,6 +46,54 @@ class MacStateVisualizer : public cSimpleModule, public cListener
     };
     std::map<cModule *, NodeState> nodes;
     std::vector<simsignal_t> subscriptions;
+    // Thanh trạng thái trên cùng canvas: cho biết mô phỏng vẫn chạy (kể cả lúc không có tia nào).
+    cRectangleFigure *bannerBox = nullptr;
+    cTextFigure *bannerText = nullptr;
+
+    void createBanner() {
+        auto canvas = getSimulation()->getSystemModule()->getCanvas();
+        bannerBox = new cRectangleFigure("statusBox");
+        bannerBox->setBounds(cFigure::Rectangle(330, 8, 1000, 30));
+        bannerBox->setFilled(true);
+        bannerBox->setFillColor(cFigure::WHITE);
+        bannerBox->setLineColor(cFigure::GREY);
+        bannerBox->setCornerRx(6);
+        bannerBox->setCornerRy(6);
+        canvas->addFigure(bannerBox);
+        bannerText = new cTextFigure("statusText");
+        bannerText->setPosition(cFigure::Point(342, 23));
+        bannerText->setAnchor(cFigure::ANCHOR_W);
+        bannerText->setFont(cFigure::Font("", 13, cFigure::FONT_BOLD));
+        canvas->addFigure(bannerText);
+    }
+
+    // "t = 3.215 ms | ĐANG PHÁT: A | B RX, C NAV" hoặc "ĐANG CHỜ ..." khi không nút nào phát.
+    void updateBanner() const {
+        if (!bannerText) return;
+        std::vector<const NodeState *> sorted;
+        for (const auto& entry : nodes) sorted.push_back(&entry.second);
+        std::sort(sorted.begin(), sorted.end(), [](const NodeState *a, const NodeState *b) {
+            return strcmp(a->node->getName(), b->node->getName()) < 0; });
+        std::string tx, others;
+        for (auto s : sorted) {
+            auto label = labelFor(*s);
+            if (label == "TRANSMITTING")
+                tx += std::string(tx.empty() ? "" : ", ") + s->node->getName();
+            else if (label != "IDLE")
+                others += std::string(others.empty() ? "" : "   ") + s->node->getName() + ": " + shortLabel(label);
+        }
+        char t[32];
+        snprintf(t, sizeof(t), "t = %.3f ms", simTime().dbl() * 1e3);
+        // Dấu chấm đổi theo từng khe 20 µs: nhìn thấy mô phỏng đang tiến dù kênh rỗi.
+        int dots = (int)(simTime().dbl() / 20e-6) % 4;
+        std::string head;
+        if (!tx.empty()) head = "ĐANG PHÁT: " + tx;
+        else if (!others.empty()) head = "ĐANG CHỜ" + std::string(dots, '.') + std::string(3 - std::min(dots, 3), ' ');
+        else head = "MẠNG RỖI, chờ gói tiếp theo" + std::string(dots, '.');
+        std::string text = std::string(t) + "    " + head + (others.empty() ? "" : "    |    " + others);
+        bannerText->setText(text.c_str());
+        bannerText->setColor(!tx.empty() ? cFigure::Color("dodgerblue") : cFigure::Color("dimgray"));
+    }
 
     NodeState *findNode(cComponent *source) {
         auto module = dynamic_cast<cModule *>(source);
@@ -141,6 +191,7 @@ class MacStateVisualizer : public cSimpleModule, public cListener
         }
         for (auto& entry : nodes)
             report(entry.second);
+        createBanner();
     }
 
     void handleMessage(cMessage *) override {
@@ -148,6 +199,7 @@ class MacStateVisualizer : public cSimpleModule, public cListener
     }
 
     void refreshDisplay() const override {
+        updateBanner();
         for (const auto& entry : nodes) {
             const auto& s = entry.second;
             auto label = labelFor(s);
