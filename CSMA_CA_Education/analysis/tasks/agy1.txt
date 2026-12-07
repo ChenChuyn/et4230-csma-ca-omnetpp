@@ -1,0 +1,1 @@
+Đọc @analysis/tasks/docs_brief.md và làm theo. Viết đúng 6 file: docs/Scenario01_IdleChannel.md, docs/Scenario02_BusyChannel.md, docs/Scenario03_RandomBackoff.md, docs/Scenario04_Collision.md, docs/Scenario05_HiddenTerminal.md, docs/Scenario06_ExposedTerminal.md. Không sửa file nào khác.

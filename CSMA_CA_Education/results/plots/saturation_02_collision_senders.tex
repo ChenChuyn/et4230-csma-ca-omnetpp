@@ -1,0 +1,15 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=13cm,height=8cm,grid=major,
+title={Saturated reception error proxy (mean +/- sample SD)},xlabel={Active senders},ylabel={Incorrect frames / PHY-delivered frames at B (\%)},
+legend pos=outer north east,
+xtick=data,
+error bars/y dir=both,error bars/y explicit]
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(1,0) +- (0,0) (2,3.093850424) +- (0,0.5573480252) (3,5.54853176) +- (0,0.6937970556)};
+\addlegendentry{Reception error proxy}
+\end{axis}
+\end{tikzpicture}
+\end{document}

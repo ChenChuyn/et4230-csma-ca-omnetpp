@@ -1,0 +1,21 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=13cm,height=8cm,grid=major,
+title={Saturated throughput (mean +/- sample SD)},xlabel={Active senders},ylabel={UDP payload throughput (Mbit/s)},
+legend pos=outer north east,
+xtick=data,
+error bars/y dir=both,error bars/y explicit]
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(1,1.279407407) +- (0,0.002236987981) (2,1.299555556) +- (0,0.009614803401) (3,1.286222222) +- (0,0.01009583706)};
+\addlegendentry{Total at B}
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(1,1.279407407) +- (0,0.002236987981) (2,0.6485925926) +- (0,0.01258125852) (3,0.4444444444) +- (0,0.02095969088)};
+\addlegendentry{A received at B}
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(2,0.650962963) +- (0,0.01417585033) (3,0.4177777778) +- (0,0.02095969088)};
+\addlegendentry{C received at B}
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(3,0.424) +- (0,0.001539600718)};
+\addlegendentry{D received at B}
+\end{axis}
+\end{tikzpicture}
+\end{document}

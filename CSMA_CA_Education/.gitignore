@@ -1,0 +1,13 @@
+# Kết quả thô sinh lại được (chạy lại mô phỏng); chỉ giữ ảnh Qtenv và biểu đồ
+results/*
+!results/qtenv_snapshots/
+!results/plots/
+results/plots/*
+!results/plots/*.pdf
+!results/plots/*.tex
+# sản phẩm build (giữ libcsmaedu.dll để chạy ngay, xem README)
+src/out/
+src/*.dll.a
+src/*.def
+docs/img/theory.pdf
+.qtenvrc

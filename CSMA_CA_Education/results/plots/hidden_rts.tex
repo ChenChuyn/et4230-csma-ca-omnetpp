@@ -1,0 +1,21 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{fontspec}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=8cm,height=6cm,grid=major,xlabel={Tải tổng A+C (Mbit/s)},ylabel={Thông lượng tại B (Mbit/s)},legend pos=south west,legend style={font=\footnotesize}]
+\addplot+[mark=*] coordinates {(1.600,0.6487) (0.800,0.5847) (0.400,0.4020) (0.200,0.1967)};
+\addlegendentry{RTS/CTS tắt (Scenario 05)}
+\addplot+[mark=*] coordinates {(1.600,0.9287) (0.800,0.7833) (0.400,0.4233) (0.200,0.1847)};
+\addlegendentry{RTS/CTS bật (Scenario 07)}
+\end{axis}
+\end{tikzpicture}\quad\begin{tikzpicture}
+\begin{axis}[width=8cm,height=6cm,grid=major,xlabel={Tải tổng A+C (Mbit/s)},ylabel={PDR},legend pos=south west,legend style={font=\footnotesize}]
+\addplot+[mark=*] coordinates {(1.600,0.4174) (0.800,0.6821) (0.400,0.9544) (0.200,0.9874)};
+\addlegendentry{RTS/CTS tắt (Scenario 05)}
+\addplot+[mark=*] coordinates {(1.600,0.5703) (0.800,0.9705) (0.400,0.9986) (0.200,1.0000)};
+\addlegendentry{RTS/CTS bật (Scenario 07)}
+\end{axis}
+\end{tikzpicture}
+\end{document}
