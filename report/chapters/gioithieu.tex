@@ -1,38 +1,34 @@
 \chapter{Giới thiệu}\label{chap:gioithieu}
 
 \section{Bối cảnh và mục tiêu}
-Mạng cục bộ không dây IEEE 802.11 (Wi-Fi) dùng chung một kênh vô tuyến cho mọi trạm trong cùng vùng phủ. Vì bộ thu phát vô tuyến không thể vừa phát vừa nghe để phát hiện va chạm như Ethernet chia sẻ, 802.11 dùng cơ chế \emph{đa truy nhập cảm nhận sóng mang có tránh va chạm} (CSMA/CA), được hiện thực trong hàm điều phối phân tán DCF~\cite{ieee80211-2020}. Hiệu năng của DCF phụ thuộc mạnh vào số trạm tranh chấp, mức tải, kích thước cửa sổ tranh chấp và việc có dùng bắt tay RTS/CTS hay không.
+Trong mạng cục bộ không dây IEEE 802.11 (Wi-Fi), nhiều trạm dùng chung một kênh truyền vô tuyến bán song công. Khác với mạng Ethernet hữu tuyến dùng cơ chế phát hiện va chạm (CSMA/CD), các thiết bị không dây phổ thông không thể vừa phát vừa giải điều chế tín hiệu đến trên cùng kênh, đồng thời vùng phủ vô tuyến có tính cục bộ nên va chạm xảy ra tại bên thu chứ không phải bên phát~\cite{kurose2021,tanenbaum2021}. Vì vậy, chuẩn IEEE 802.11 sử dụng cơ chế \emph{đa truy nhập cảm nhận sóng mang có tránh va chạm} (CSMA/CA) trong hàm điều phối phân tán DCF~\cite{ieee80211-2020}.
 
-Đề tài đặt ra các mục tiêu:
+Trong giảng dạy và học tập môn Mạng máy tính, người học thường gặp khó khăn khi hình dung diễn biến đồng thời của các cơ chế tầng MAC như DIFS, SIFS, đếm lùi và đóng băng backoff, tăng gấp đôi cửa sổ tranh chấp $CW$, vectơ cấp phát mạng NAV, nút ẩn, nút lộ hay độ nhạy với trễ lan truyền. Việc chỉ đọc giản đồ tĩnh trong giáo trình dễ bỏ sót sự tương tác thực tế giữa tầng vật lý (suy hao, nhiễu SNIR, độ trễ lan truyền) và máy trạng thái MAC.
+
+Xuất phát từ nhu cầu đó, đồ án xây dựng bộ mô phỏng giáo dục \texttt{CSMA\_CA\_Education} trên OMNeT++ 6.5.0 và INET 4.7.0 với các mục tiêu cụ thể:
 \begin{enumerate}
-  \item Giải thích đúng cơ chế cảm nhận kênh, DIFS/SIFS, backoff ngẫu nhiên, ACK, RTS/CTS và bài toán nút ẩn; chỉ ra khác biệt giữa CSMA/CA và CSMA/CD.
-  \item Xây dựng mô hình mô phỏng trên OMNeT++ 6.5 với thư viện INET 4.7 và thiết kế sáu kịch bản: số trạm, tải, contention window, bật/tắt RTS/CTS, nút ẩn và nút lộ; chỉ ra điểm mạnh và điểm yếu của CSMA/CA qua từng kịch bản.
-  \item Đo throughput, PDR, độ trễ, tỷ lệ thử lại và chỉ số công bằng Jain, mỗi điểm lặp 5 lần với hạt giống khác nhau; đối chiếu với mô hình giải tích Bianchi.
-  \item Phân biệt rõ kết quả quan sát, nhận định suy ra và giới hạn của mô hình.
+  \item Trình bày có hệ thống cơ sở lý thuyết CSMA/CA theo chuẩn IEEE 802.11b DSSS, phân biệt rõ với CSMA/CD và làm rõ các bài toán hình học vô tuyến (nút ẩn, nút lộ, gần--xa, trễ lan truyền).
+  \item Thiết kế một mạng bốn nút cố định (\texttt{CSMA4Nodes}) và 12 kịch bản mô phỏng minh họa tuần tự từng cơ chế của DCF, trong đó mọi va chạm và kết quả giải mã đều do mô hình vô tuyến SNIR của INET quyết định tự nhiên.
+  \item Phát triển hai mô-đun trực quan hóa thuần quan sát (\texttt{PacketRayVisualizer} và \texttt{MacStateVisualizer}) để quan sát trực tiếp tia khung và trạng thái MAC trong Qtenv mà không ảnh hưởng tới kết quả mô phỏng.
+  \item Xây dựng quy trình trích xuất diễn biến từ log Cmdenv, vẽ giản đồ nguồn--đích bằng TikZ và kiểm chứng tự động toàn bộ cơ chế giao thức; đồng thời đánh giá định lượng hiệu năng và sự bất công bằng do nút ẩn dưới tải nặng (kịch bản S12).
 \end{enumerate}
 
 \section{Phạm vi và đóng góp của nhóm}
-Nhóm \emph{không} tự viết lại tầng MAC 802.11 mà dùng mô-đun \texttt{Ieee80211Mac} (DCF) của INET~\cite{inet-docs} đã được kiểm chứng. Phần tự xây dựng gồm: (i) ba topology NED (\texttt{CsmaCaNet}, \texttt{HiddenNet}, \texttt{ExposedNet}); (ii) tệp \texttt{omnetpp.ini} định nghĩa sáu kịch bản và bốn cấu hình trình diễn; (iii) script Python tính mô hình Bianchi với đúng tham số thời gian của 802.11g trong INET; (iv) script trích xuất, tổng hợp kết quả (trung bình, khoảng tin cậy 95\%) và các đồ thị PGFPlots; (v) phân tích, so sánh với lý thuyết.
-
-\section{Công trình và mã nguồn liên quan}\label{sec:lienquan}
-Nhóm dùng ba trợ lý AI (Claude, Antigravity, Codex) tìm song song các dự án mã nguồn mở liên quan, sau đó tự kiểm tra từng nguồn (sự tồn tại, giấy phép, nội dung). Bảng~\ref{tab:lienquan} tóm tắt các nguồn được dùng hoặc đối chiếu.
-\begin{table}[!htb]
-\centering\small
-\caption{Mã nguồn mở liên quan (đã kiểm tra ngày 04/12/2026).}\label{tab:lienquan}
-\begin{tabular}{p{4.2cm}p{1.8cm}p{7.2cm}}
-\toprule
-Nguồn & Giấy phép & Cách nhóm sử dụng\\
-\midrule
-INET 4.7.0 -- \texttt{Ieee80211Mac}~\cite{inet-docs} & LGPL-3.0 & Lõi mô phỏng DCF (dùng nguyên, không sửa).\\
-Showcase \emph{Hidden Node}~\cite{inet-hiddennode} & LGPL-3.0 & Tham khảo cách cấu hình radio unit-disk và RTS/CTS cho S5.\\
-Showcase \emph{802.11 Throughput}~\cite{inet-throughput} & LGPL-3.0 & Tham khảo cách đo thông lượng một trạm; nhóm dùng làm phép thử $N=1$.\\
-ns-3 \texttt{Bianchi11g.m}~\cite{ns3-bianchi} & BSD-3 & Đối chiếu độc lập công thức Bianchi; nhóm áp dụng hiệu chỉnh $T_c$ có EIFS.\\
-BianchiPy~\cite{bianchipy}, gxercavins/bianchi~\cite{gxercavins-bianchi} & GPL-3.0 / MIT & Chỉ đọc đối chiếu; script của nhóm viết lại độc lập.\\
-\texttt{wifi-mlo-omnet}~\cite{tkn-mlo} & GPL-3.0 & Tham khảo cách tổ chức dự án INET 4.7 (không dùng mã).\\
-\bottomrule
-\end{tabular}
-\end{table}
-Nhóm không tìm thấy dự án mở nào vừa dùng OMNeT++ 6.5/INET 4.7 vừa khảo sát đủ số trạm, tải, CW, RTS/CTS, nút ẩn và đối chiếu Bianchi như đề bài; các repo bài tập không có giấy phép rõ ràng chỉ được đọc tham khảo, không sao chép.
+Nhóm \emph{không} tự viết lại lõi giao thức 802.11 mà sử dụng nguyên vẹn tầng MAC \texttt{Ieee80211Mac} (DCF) và mô hình vô tuyến \texttt{Ieee80211ScalarRadio} của thư viện INET 4.7.0~\cite{inet-docs}, bảo đảm tính chuẩn xác của máy trạng thái và tính toán nhiễu SNIR. Các thành phần do nhóm trực tiếp xây dựng trong thư mục \texttt{CSMA\_CA\_Education/} gồm:
+\begin{itemize}
+  \item \textbf{Mô hình mạng và 12 cấu hình kịch bản:} tệp topology \texttt{simulations/CSMA4Nodes.ned} và tệp cấu hình \texttt{simulations/omnetpp.ini} định nghĩa 12 cấu hình \texttt{Scenario01}--\texttt{Scenario12} trên cùng một hình học 4 nút A, B, C, D.
+  \item \textbf{Hai mô-đun hiển thị C++ không xâm lấn:} \texttt{PacketRayVisualizer} vẽ tia màu theo thời gian truyền và lan truyền thực của từng khung RTS/CTS/DATA/ACK; \texttt{MacStateVisualizer} hiển thị nhãn trạng thái MAC, cửa sổ $CW$ khi phát lại và thanh trạng thái trên canvas.
+  \item \textbf{Bộ công cụ kiểm chứng và sinh học liệu tự động:} \texttt{analysis/timelines.sh} và \texttt{timeline.py} rút diễn biến chuẩn theo đơn vị $\mu$s từ log thật; \texttt{analysis/\allowbreak{}verify\_\allowbreak{}scenarios.py} kiểm thử tự động các ràng buộc giao thức cho cả 14 lượt minh họa; \texttt{theory\_figs.py}, \texttt{ladder\_figs.py} và \texttt{write\_docs.py} sinh giản đồ TikZ và tài liệu đối chiếu từng kịch bản.
+  \item \textbf{Bộ khởi chạy nhanh cho người học:} các tệp \texttt{chay\_kich\_ban/*.cmd} và \texttt{run.sh} cho phép mở trực tiếp từng kịch bản trong Qtenv hoặc chạy hàng loạt bằng Cmdenv.
+\end{itemize}
 
 \section{Cấu trúc báo cáo}
-Chương~\ref{chap:lythuyet} trình bày cơ sở lý thuyết. Chương~\ref{chap:mohinh} mô tả mô hình mô phỏng, giả định và thiết kế thí nghiệm. Chương~\ref{chap:ketqua} trình bày kết quả và phân tích từng kịch bản. Chương~\ref{chap:danhgia} tổng hợp điểm mạnh, điểm yếu của CSMA/CA. Chương~\ref{chap:ketluan} nêu hạn chế và kết luận. Phụ lục chứa cấu hình, hướng dẫn chạy lại và khai báo sử dụng AI.
+Phần còn lại của báo cáo được tổ chức thành năm chương và bốn phụ lục:
+\begin{itemize}
+  \item \textbf{Chương~\ref{chap:lythuyet}} trình bày cơ sở lý thuyết đa truy nhập kênh chia sẻ, lý do không dùng CSMA/CD trên kênh vô tuyến, cơ chế IEEE 802.11b DCF, RTS/CTS, bài toán nút ẩn/nút lộ và các chỉ tiêu đánh giá hiệu năng.
+  \item \textbf{Chương~\ref{chap:mohinh}} mô tả môi trường mô phỏng, topo 4 nút \texttt{CSMA4Nodes}, bộ tham số chung, thiết kế hai mô-đun trực quan hóa, quy trình kiểm chứng tự động và các giới hạn kỹ thuật của INET 4.7.0.
+  \item \textbf{Chương~\ref{chap:ketqua}} phân tích chi tiết lần lượt 12 kịch bản S01--S12 kèm cấu hình, giản đồ nguồn--đích, diễn biến theo mốc thời gian thực từ log, số liệu kết quả và nhận xét cơ chế.
+  \item \textbf{Chương~\ref{chap:danhgia}} tổng hợp kết quả kiểm chứng 14/14 lượt, phân tích định lượng hiệu năng và hiện tượng đói kênh của nút ẩn trong kịch bản S12, đồng thời thảo luận các vấn đề trọng tâm và ý nghĩa giáo dục của bộ mô phỏng.
+  \item \textbf{Chương~\ref{chap:ketluan}} tóm lược các kết luận chính và đề xuất hướng phát triển.
+  \item \textbf{Các phụ lục A--D} cung cấp hướng dẫn chạy và tái lập kết quả, cấu trúc thư mục dự án, tóm lược cấu hình mạng/kịch bản, nguồn mã kế thừa và khai báo sử dụng AI.
+\end{itemize}

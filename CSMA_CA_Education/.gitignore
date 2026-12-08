@@ -1,0 +1,10 @@
+results/*
+!results/timelines/
+results/timelines/*
+!results/timelines/*.txt
+src/out/
+src/*.dll.a
+src/*.def
+docs/img/theory.pdf
+.qtenvrc
+docs/img/ladder.pdf

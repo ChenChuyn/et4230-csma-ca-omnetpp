@@ -16,7 +16,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \setstretch{1.15}
-% Danh sách gọn (không dùng enumitem)
+\setlength{\emergencystretch}{3em}% Danh sách gọn (không dùng enumitem)
 \let\olditemize\itemize\renewcommand{\itemize}{\olditemize\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
 \let\oldenumerate\enumerate\renewcommand{\enumerate}{\oldenumerate\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
 % Tiêu đề chương gọn (không có titlesec): "Chương n. Tên" trên một dòng, ít khoảng trắng
@@ -27,7 +27,7 @@
 \makeatother
 \captionsetup{font=small,labelfont=bf}
 \newcommand{\TODO}[1]{\textcolor{red}{[#1]}}
-\graphicspath{{figs/}{../plots/}}
+\graphicspath{{figs/}{../CSMA_CA_Education/docs/img/}}
 
 % Kiểu đồ thị dùng chung
 \pgfplotsset{every axis/.append style={width=0.9\linewidth,height=5.4cm,grid=major,grid style={gray!25},

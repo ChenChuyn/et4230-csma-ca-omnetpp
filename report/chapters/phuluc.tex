@@ -1,39 +1,123 @@
-\chapter{Tệp cấu hình mô phỏng}\label{app:ini}
-\section{Topology NED}
-\VerbatimInput[fontsize=\scriptsize,frame=single,label={src/csmaca/Networks.ned}]{../src/csmaca/Networks.ned}
-\section{Tệp \texttt{omnetpp.ini}}
-\VerbatimInput[fontsize=\scriptsize,frame=single,label={src/csmaca/omnetpp.ini}]{../src/csmaca/omnetpp.ini}
+\chapter{Hướng dẫn chạy mô phỏng và tái lập kết quả}\label{app:run}
 
-\chapter{Bảng diễn biến trao đổi bản tin}\label{app:steps}
-Các bảng dưới đây được giải thích từng bước ở Chương~\ref{chap:ketqua}, đầu mỗi mục kịch bản. Mỗi hàng là một sự kiện trong log Cmdenv của một lần chạy thật, trích bằng \texttt{scripts/steps.py}; cột $t$ tính bằng $\mu$s kể từ mốc $t_0$ ghi ở chú thích, hàng màu đỏ là va chạm hoặc lần phát thất bại.
-\input{figs/steps_s1}
-\input{figs/steps_s2}
-\input{figs/steps_s3a}
-\input{figs/steps_s3b}
-\input{figs/steps_s4a}
-\input{figs/steps_s4b}
-\input{figs/steps_s5a}
-\input{figs/steps_s5b}
-\input{figs/steps_s6}
+Bộ mô phỏng \texttt{CSMA\_CA\_Education} hỗ trợ chạy nhanh qua tệp nhấp đúp trên Windows cho người học, cũng như chạy dòng lệnh Cmdenv/Qtenv để tái lập toàn bộ log, giản đồ và số liệu.
 
-\chapter{Hướng dẫn chạy lại}\label{app:run}
-Hướng dẫn chi tiết cho từng kịch bản (lệnh chạy toàn bộ, chạy một điểm, xem trong Qtenv, lỗi thường gặp) nằm trong tệp \texttt{HUONG\_DAN\_CHAY.md} của mã nguồn. Tóm tắt:
-\begin{enumerate}
-  \item Cài OMNeT++ 6.5.0 và build (\texttt{make MODE=release}); tải INET 4.7.0 vào \texttt{deps/inet-4.7.0}, bật các tính năng cần thiết bằng \texttt{opp\_featuretool} rồi \texttt{make makefiles \&\& make MODE=release}.
-  \item Trong OMNeT++ shell, tại thư mục dự án: \texttt{tools/run\_all.sh} chạy 6 kịch bản (song song, \texttt{opp\_runall -j14}) và xuất CSV vào \texttt{results/}.
-  \item \texttt{python scripts/bianchi.py results} sinh đường lý thuyết; \texttt{python scripts/analyze.py results} tính trung bình và khoảng tin cậy 95\%.
-  \item \texttt{latexmk -xelatex main.tex} trong \texttt{report/} dựng lại toàn bộ báo cáo và đồ thị từ dữ liệu.
-  \item Trình diễn: \texttt{tools/run.sh Qtenv Demo}, \texttt{DemoHidden}, \texttt{DemoHiddenRts} hoặc \texttt{DemoExposed}; \texttt{tools/show.sh} mở Qtenv cho từng kịch bản. Ảnh Qtenv trong báo cáo được xuất bằng chức năng \emph{Export to PDF} của Qtenv (vùng \emph{Module rectangle}).
-  \item Giản đồ thời gian ở Hình~\ref{fig:trace-hidden}: chạy \texttt{DemoHidden} và \texttt{DemoHiddenRts} trong 0{,}1~s với \texttt{--**.vector-recording=true}, xuất vector \texttt{transmissionState} ra CSV bằng \texttt{opp\_scavetool}, rồi chạy \texttt{python scripts/trace.py all} để sinh mọi tệp \texttt{trace\_*.tex}.
-  \item Bảng diễn biến trao đổi bản tin (Bảng~\ref{tab:steps-s1}--\ref{tab:steps-s6}): \texttt{tools/step\_logs.sh} ghi log sự kiện chi tiết (Cmdenv, \texttt{--cmdenv-express-mode=false}, 20~ms đầu) của các lần chạy tương ứng vào \texttt{results/steps/}, rồi chạy \texttt{python scripts/steps.py all} tại thư mục gốc để sinh các tệp \texttt{report/figs/steps\_*.tex}.
-\end{enumerate}
-Mô phỏng tất định theo hạt giống: chạy lại cùng cấu hình cho kết quả giống hệt (xem Mục~\ref{sec:taiplap}).
+\section{Mở trực quan trong Qtenv bằng một nhấp đúp}
+Mở thư mục \texttt{CSMA\_CA\_Education/chay\_kich\_ban/} trong File Explorer và nhấp đúp tệp \texttt{.cmd} tương ứng:
+\begin{itemize}
+  \item \texttt{S01\_IdleChannel.cmd} đến \texttt{S09\_ACKLoss.cmd}: mở trực tiếp các kịch bản S01--S09.
+  \item \texttt{S10a\_NearFar\_0.1us.cmd} và \texttt{S10b\_NearFar\_1.2us.cmd}: hai lượt của S10 (tín hiệu mạnh / yếu tới B trước).
+  \item \texttt{S11a\_PropagationDelay\_1us.cmd} và \texttt{S11b\_PropagationDelay\_10us.cmd}: hai lượt của S11 ($\delta < \tau$ và $\delta > \tau$).
+  \item \texttt{S12\_Saturation.cmd}: mở lượt minh họa \texttt{-r 33} (3 nguồn, tải bão hòa).
+\end{itemize}
+Khi Qtenv hiện lên, bấm \textbf{Run} (\texttt{F5}) để xem hoạt hình hoặc \textbf{Step} (\texttt{F4}) để đi từng sự kiện; có thể chỉnh thanh trượt tốc độ ở góc trên phải. Các tệp mặc định gọi OMNeT++ tại \texttt{C:\textbackslash omnetpp} (nếu cài ở thư mục khác, sửa dòng \texttt{set "OPP=..."} trong \texttt{chay\_kich\_ban/\_chay.cmd}).
+
+\section{Chạy từ dòng lệnh (Qtenv và Cmdenv)}
+Trong cửa sổ OMNeT++ 6.5.0 Shell (\texttt{mingwenv}), tại thư mục \texttt{CSMA\_CA\_Education/}:
+\begin{Verbatim}[fontsize=\small,frame=single]
+./run.sh                                    # Qtenv, chon kich ban
+./run.sh Qtenv Scenario05_HiddenTerminal    # Qtenv mot kich ban
+./run.sh Cmdenv Scenario10_NearFar -r 1     # Cmdenv luot 1 (1.2 us)
+./run.sh Cmdenv Scenario12_Saturation       # Cmdenv toan bo 36 luot
+\end{Verbatim}
+Hoặc từ Git Bash tại thư mục gốc \texttt{D:/MMT} thông qua trình bọc môi trường \texttt{tools/opp.sh}:
+\begin{Verbatim}[fontsize=\small,frame=single]
+tools/opp.sh /d/MMT/CSMA_CA_Education 'sh run.sh Qtenv Scenario07_RTS_CTS'
+\end{Verbatim}
+Kết quả mô phỏng (\texttt{.sca}, \texttt{.vec}, và \texttt{.elog} cho S01--S11 để xem Sequence Chart trong OMNeT++ IDE) được ghi vào \texttt{results/<Config>/}.
+
+\section{Tạo lại diễn biến, ảnh giản đồ, tài liệu và kiểm chứng tự động}
+Để tái lập đầy đủ nhật ký diễn biến, 24 ảnh giản đồ TikZ, 12 tài liệu kịch bản và chạy bộ kiểm thử tự động:
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+# 1. Rut dien bien that (14 luot) -> results/timelines/*.txt
+tools/opp.sh /d/MMT/CSMA_CA_Education/simulations 'sh ../analysis/timelines.sh'
+
+# 2. Kiem chung tu dong co che DCF (ket qua: 14/14 PASS)
+python analysis/verify_scenarios.py
+
+# 3. Ve lai 24 anh TikZ va sinh 12 tai lieu docs/ScenarioXX.md
+python analysis/theory_figs.py
+python analysis/ladder_figs.py
+python analysis/write_docs.py
+
+# 4. Build lai thu vien src/libcsmaedu.dll (chi can khi sua C++)
+tools/opp.sh /d/MMT/CSMA_CA_Education/src 'bash build.sh'
+\end{Verbatim}
+
+\chapter{Cấu trúc thư mục dự án}\label{app:tree}
+
+Bảng~\ref{tab:cautruc-thumuc} mô tả tổ chức các tệp và thư mục chính trong \texttt{CSMA\_CA\_Education/} cùng tệp dữ liệu tổng hợp phục vụ báo cáo.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Cấu trúc thư mục và chức năng các thành phần của bộ mô phỏng.}\label{tab:cautruc-thumuc}
+\begin{tabular}{p{5.8cm}p{7.8cm}}
+\toprule
+\textbf{Đường dẫn} & \textbf{Chức năng} \\
+\midrule
+\texttt{CSMA\_CA\_Education/README.md} & Tài liệu tổng quan topo, tham số, Qtenv, 12 kịch bản và giới hạn INET 4.7.0 \\
+\texttt{CSMA\_CA\_Education/run.sh} & Script chạy Qtenv/Cmdenv cho từng cấu hình \\
+\texttt{chay\_kich\_ban/*.cmd}, \texttt{HUONG\_DAN.md} & Các tệp nhấp đúp mở nhanh Qtenv và hướng dẫn quan sát cho từng kịch bản \\
+\texttt{simulations/CSMA4Nodes.ned} & Định nghĩa mạng 4 nút A, B, C, D cùng 2 mô-đun hiển thị \\
+\texttt{simulations/omnetpp.ini} & Tham số chung và 12 cấu hình \texttt{[Config Scenario01..12]} \\
+\texttt{src/\allowbreak{}Packet\allowbreak{}Ray\allowbreak{}Visualizer.\{cc,ned\}} & Mô-đun vẽ tia màu khung RTS/CTS/DATA/ACK và tia hỏng \\
+\texttt{src/\allowbreak{}Mac\allowbreak{}State\allowbreak{}Visualizer.\{cc,ned\}} & Mô-đun hiển thị màu/nhãn trạng thái MAC, thanh trạng thái và log \texttt{[STATE]} \\
+\texttt{src/build.sh} & Script biên dịch thư viện \texttt{libcsmaedu.dll} \\
+\texttt{docs/Scenario01..12\_*.md} & Tài liệu chi tiết từng kịch bản đối chiếu thời điểm từ log thật \\
+\texttt{docs/img/SXX\_theory.png}, \texttt{SXX\_ladder.png} & 24 giản đồ ngang và giản đồ nguồn--đích vẽ mới bằng TikZ \\
+\texttt{analysis/timelines.sh}, \texttt{timeline.py} & Chạy Cmdenv và rút diễn biến thời gian chuẩn theo $\mu$s \\
+\texttt{analysis/verify\_scenarios.py} & Bộ kiểm thử tự động cơ chế giao thức (14/14 PASS) \\
+\texttt{analysis/theory\_figs.py}, \texttt{ladder\_figs.py}, \texttt{write\_docs.py} & Các script sinh ảnh giản đồ TikZ và tài liệu kịch bản \\
+\texttt{results/timelines/*.txt} & 14 tệp diễn biến thật (S01--S09, S10a/b, S11a/b, S12) \\
+\texttt{report/\allowbreak{}data/\allowbreak{}S12\_\allowbreak{}saturation.dat} & Bảng số liệu tổng hợp S12 (trung bình 3 lần lặp) dùng vẽ đồ thị PGFPlots \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Tóm lược cấu hình mạng và kịch bản}\label{app:config}
+
+\section{Thành phần mạng \texttt{CSMA4Nodes.ned}}
+Mạng \texttt{CSMA4Nodes} khai báo không gian hiển thị $1550 \times 600$~m (lưới $100$~m) gồm năm mô-đun hạ tầng/quan sát và bốn nút trạm không dây:
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+network CSMA4Nodes
+{
+    parameters:
+        @display("bgb=1550,600;bgg=100,1,grey95;bgu=m");
+    submodules:
+        visualizer:   IntegratedCanvasVisualizer;
+        configurator: Ipv4NetworkConfigurator;
+        radioMedium:  Ieee80211ScalarRadioMedium;
+        stateVis:     MacStateVisualizer;   // signal-only observer
+        rayVis:       PacketRayVisualizer;  // signal-only observer
+        A: AdhocHost;
+        B: AdhocHost;
+        C: AdhocHost;
+        D: AdhocHost;
+}
+\end{Verbatim}
+
+\section{Ánh xạ các khối cấu hình trong \texttt{omnetpp.ini}}
+Phần \texttt{[General]} thiết lập tọa độ cố định bốn nút, mô hình \texttt{Ieee80211ScalarRadio} ($20$~mW, $-85$~dBm, $-88$~dBm, SNIR $4$~dB), chuẩn 802.11b (\texttt{opMode = "b"}, DATA $11$~Mbit/s, CTS/ACK $1$~Mbit/s, $CW \in [31, 1023]$, \texttt{rtsThreshold = 3000B}, \texttt{backoffOptimization = false}) và \texttt{UdpSink} cổng 5000 trên mọi nút. Mười hai khối \texttt{[Config ...]} kế tiếp chỉ ghi đè các tham số đặc trưng cho từng thí nghiệm:
+\begin{itemize}
+  \item \texttt{Scenario01\_IdleChannel} đến \texttt{Scenario04\_Collision}: chuỗi kế thừa cho A, C gửi B với các hạt giống chọn lọc (\texttt{seed-set} $= 0, 6, 6, 30$); riêng S04 bật \texttt{sameTransmissionStartTimeCheck = "ignore"}.
+  \item \texttt{Scenario05\_HiddenTerminal} và \texttt{Scenario07\_RTS\_CTS}: A và D gửi C ($3$ gói/nút cách $3$~ms); S07 kế thừa S05 và đặt \texttt{rtsThreshold = 0B}, D bắt đầu lúc $1{,}8$~ms.
+  \item \texttt{Scenario06\_ExposedTerminal}: B$\to$A từ $1$~ms, C$\to$D từ $1{,}5$~ms ($5$ gói/nút cách $1$~ms).
+  \item \texttt{Scenario08\_RTSCollision}: A, C cùng gửi B lúc $1$~ms, bật \texttt{rtsThreshold = 0B}, \texttt{backoffOptimization = true} và \texttt{sameTransmissionStartTimeCheck = "ignore"}.
+  \item \texttt{Scenario09\_ACKLoss}: kế thừa S01 (\texttt{seed-set = 10}), gắn \texttt{Ieee80211NistErrorModel} (\texttt{snirOffset = -29.5dB}), \texttt{separateReceptionParts = true} và \texttt{PcapRecorder} trên nút A.
+  \item \texttt{Scenario10\_NearFar}: A $40$~mW, C $10$~mW, \texttt{backoffOptimization = true}, $20$ vòng cách $20$~ms với \texttt{nearFarOffset} $\in \{0{,}1\,\mu\text{s},\, 1{,}2\,\mu\text{s}\}$.
+  \item \texttt{Scenario11\_PropagationDelay}: \texttt{backoffOptimization = true}, A phát lúc $1$~ms, C phát sau $\delta \in \{1\,\mu\text{s},\, 10\,\mu\text{s}\}$.
+  \item \texttt{Scenario12\_Saturation}: $5$~s (warm-up $0{,}5$~s), \texttt{repeat = 3}, quét \texttt{senders} $\in \{1,2,3\}$ và bốn mức khoảng đến phân bố mũ ($40$, $10$, $5$, $0{,}5$~ms), ghi scalar theo từng nguồn bằng \texttt{count(demuxApp)}.
+\end{itemize}
 
 \chapter{Nguồn tham khảo mã và khai báo sử dụng AI}\label{app:ai}
+
 \section{Mã nguồn kế thừa}
 \begin{itemize}
-  \item Mô-đun \texttt{Ieee80211Mac}, \texttt{WirelessHost}, \texttt{UdpBasicApp}, \texttt{UdpSink}, \texttt{UnitDiskRadioMedium} và các visualizer thuộc INET Framework 4.7.0 (giấy phép LGPL v3)~\cite{inet-docs}; nhóm không sửa mã nguồn INET.
-  \item Cách cấu hình radio unit-disk và nút ẩn tham khảo showcase \texttt{showcases/wireless/hiddennode} của INET (LGPL v3); topology, tham số và kịch bản do nhóm tự xây dựng.
+  \item Lõi giao thức \texttt{Ieee80211Mac} (DCF), tầng vật lý \texttt{Ieee80211ScalarRadio}, nút \texttt{AdhocHost}, ứng dụng \texttt{UdpBasicApp}/\texttt{UdpSink}, \texttt{GlobalArp} và bộ trực quan hóa nền thuộc INET Framework 4.7.0 (giấy phép LGPL-3.0)~\cite{inet-docs}; nhóm sử dụng nguyên vẹn, không chỉnh sửa mã nguồn INET.
+  \item Cách cấu hình mạng ad hoc và bài toán nút ẩn tham khảo tài liệu và ví dụ chính thức của INET~\cite{inet-hiddennode,inet-throughput}; mạng \texttt{CSMA4Nodes}, 12 kịch bản, hai mô-đun hiển thị C++, bộ kiểm chứng tự động và toàn bộ giản đồ TikZ đều do nhóm tự thiết kế và xây dựng.
 \end{itemize}
-\section{Khai báo AI}
-Nhóm sử dụng trợ lý AI (Claude -- Anthropic, Antigravity/Gemini -- Google, Codex -- OpenAI) để hỗ trợ: dựng môi trường, soạn tệp cấu hình và script phân tích, tìm tài liệu tham khảo và soạn nháp một số đoạn văn. Cụ thể, Codex rà soát script và cấu hình; một phát hiện của Codex (gói 1500~B bị phân mảnh MAC ở S4) đã được nhóm kiểm chứng rồi sửa trước khi chạy S4. Antigravity biên tập và rút gọn chương lý thuyết. Ở vòng hoàn thiện cuối, Codex rà soát lại cấu hình của cả sáu kịch bản và đối chiếu mọi con số của mục S6 và Chương~5 với dữ liệu; các điểm Codex chỉ ra (giới hạn thử lại của khung dài, cách diễn đạt về NAV và về ACK ở S6) đã được nhóm kiểm tra lại trên log rồi sửa. Antigravity đối chiếu các kịch bản với tài liệu (Mục~5.4) và soạn nháp lời cam đoan, lời cảm ơn, danh mục từ viết tắt; nhóm đã lọc danh mục theo các từ thực sự xuất hiện trong báo cáo. Mọi số liệu trong báo cáo được sinh từ các lần chạy mô phỏng thực tế của nhóm; các hình minh họa được vẽ mới bằng TikZ/PGFPlots hoặc xuất từ Qtenv, không lấy từ tài liệu khác. Nhóm đã đọc, chạy kiểm tra và chịu trách nhiệm về toàn bộ nội dung.
+
+\section{Khai báo sử dụng trí tuệ nhân tạo (AI)}
+Trong quá trình thực hiện đề tài, nhóm sử dụng các công cụ trí tuệ nhân tạo hỗ trợ (Claude -- Anthropic, Antigravity/Gemini -- Google, Codex -- OpenAI) cho các công việc: hỗ trợ thiết lập môi trường biên dịch OMNeT++/INET, soạn khung mã C++ cho hai mô-đun quan sát tín hiệu và các script phân tích Python, rà soát tính nhất quán giữa cấu hình \texttt{omnetpp.ini} với nhật ký mô phỏng thật, và biên tập văn phong báo cáo LaTeX.
+
+Mọi lượt chạy mô phỏng, tệp nhật ký diễn biến (\texttt{results/timelines/*.txt}), kết quả kiểm thử \texttt{verify\_scenarios.py} (14/14 PASS) và số liệu S12 (\texttt{S12\_saturation.dat}) đều được sinh trực tiếp từ các lần chạy thật trên OMNeT++ 6.5.0 + INET 4.7.0. Toàn bộ hình vẽ trong báo cáo là giản đồ TikZ/PGFPlots do chính bộ mã của dự án tạo ra, không sao chép từ bài báo hay báo cáo khác. Nhóm đã trực tiếp kiểm tra, đối chiếu từng con số và chịu hoàn toàn trách nhiệm về nội dung báo cáo.

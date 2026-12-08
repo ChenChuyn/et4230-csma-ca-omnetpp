@@ -1,388 +1,527 @@
-\chapter{Kết quả và phân tích}\label{chap:ketqua}
-\input{chapters/ketqua_plots}
+\chapter{Kết quả mô phỏng 12 kịch bản CSMA/CA}\label{chap:ketqua}
 
-Mỗi điểm trên đồ thị là trung bình của 5 lần lặp, kèm nửa khoảng tin cậy 95\%. Thanh sai số ở hầu hết các điểm nhỏ hơn kích thước ký hiệu. Đường nét đứt là kết quả mô hình Bianchi (Mục~\ref{sec:bianchi}), tính bằng \texttt{scripts/bianchi.py} với cùng tham số thời gian. Trong chương này, \emph{quan sát} là số đo trực tiếp từ mô phỏng, còn \emph{giải thích} là suy luận của nhóm dựa trên lý thuyết ở Chương~\ref{chap:lythuyet}.
+Chương này trình bày chi tiết từng kịch bản trong bộ \texttt{CSMA\_CA\_Education} trên mạng bốn nút cố định \texttt{CSMA4Nodes} (Bảng~\ref{tab:tonghop-12kb}). Toàn bộ các mốc thời gian trong phần diễn biến đều được đối chiếu trực tiếp từ nhật ký chạy thật \texttt{results/timelines/*.txt} (Cmdenv, OMNeT++ 6.5.0 + INET 4.7.0). Trong các giản đồ nguồn--đích (\texttt{SXX\_ladder.png}), mỗi nút là một cột dọc với thời gian tăng từ trên xuống, mỗi khung là một dải xiên thể hiện trễ lan truyền, màu khung trùng với màu tia trong Qtenv, còn dải đỏ kèm dấu $\times$ biểu thị khung thu hỏng.
 
-\paragraph{Diễn biến trao đổi bản tin.} Đầu mỗi mục, trước các số liệu thống kê, nhóm trình bày mạng hoạt động thế nào trong một đoạn ngắn (dưới 2,5~ms) của một lần chạy thật. Các bảng diễn biến (Phụ lục~\ref{app:steps}) được sinh tự động bởi \texttt{scripts/steps.py} từ log sự kiện chi tiết của Cmdenv, nên mỗi hàng là một sự kiện mô phỏng có thật. Cột $t$ tính bằng $\mu$s kể từ mốc $t_0$ ghi ở chú thích bảng; hàng màu đỏ là va chạm hoặc lần phát thất bại. Khi RTS/CTS tắt, mọi lần gửi gói đều theo các bước sau:
+\begin{table}[!htb]
+\centering\footnotesize
+\caption{Tổng hợp 12 kịch bản minh họa IEEE 802.11b DCF trên mạng \texttt{CSMA4Nodes}.}\label{tab:tonghop-12kb}
+\begin{tabular}{clp{2.1cm}p{5.5cm}p{2.9cm}}
+\toprule
+\textbf{\#} & \textbf{Kịch bản} & \textbf{Luồng gửi} & \textbf{Cơ chế minh họa} & \textbf{Tham số riêng} \\
+\midrule
+01 & Kênh rỗi & A$\to$B & DIFS + backoff $\to$ DATA $\to$ SIFS $\to$ ACK & 1 gói lúc $1$~ms \\
+02 & Kênh bận & A$\to$B, C$\to$B & Cảm nhận bận, hoãn, rồi DIFS + backoff & \texttt{seed-set=6}, C lúc $1{,}4$~ms \\
+03 & Backoff ngẫu nhiên & A$\to$B, C$\to$B & Số khe nhỏ thắng, bên thua đóng băng & \texttt{seed-set=6}, cùng $1$~ms \\
+04 & Va chạm & A$\to$B, C$\to$B & Trùng 13 khe $\to$ va chạm, $CW: 31\to 63$ & \texttt{seed-set=30}, bỏ kiểm tra đồng thời \\
+05 & Nút ẩn & A$\to$C, D$\to$C & A, D không nghe nhau $\to$ va chạm tại C & 3 gói/nút, cách $3$~ms \\
+06 & Nút lộ & B$\to$A, C$\to$D & C nghe B nên hoãn dù đích là D & 5 gói/nút, cách $1$~ms \\
+07 & RTS/CTS & A$\to$C, D$\to$C & D nghe CTS của C $\to$ NAV, hết va chạm & \texttt{rtsThreshold=0B} \\
+08 & Va chạm RTS & A$\to$B, C$\to$B & Va chạm khung RTS ngắn thay vì DATA & \texttt{rtsThreshold=0B}, \texttt{boOpt=true} \\
+09 & Mất ACK & A$\to$B & Hết giờ ACK, phát lại, lọc bản trùng & \texttt{snirOffset=\allowbreak{}-29.5dB} tại A \\
+10 & Gần--xa & A$\to$B, C$\to$B & Khóa tín hiệu tới trước (2 lượt offset) & A $40$~mW, C $10$~mW, 20 vòng \\
+11 & Trễ lan truyền & A$\to$B, C$\to$B & $\delta < \tau$ va chạm; $\delta > \tau$ hoãn kịp & $\delta \in \{1,\,10\}\,\mu$s, \texttt{boOpt=true} \\
+12 & Tải nặng & A, B, D $\to$ C & Tranh chấp liên tục, nút ẩn D phát đè & 1--3 nguồn $\times$ 4 mức tải $\times$ 3 lần lặp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Kịch bản 01 -- Kênh rỗi}\label{sec:s01}
+
+\paragraph{Mục đích.}
+Minh họa một chu trình truy nhập kênh trọn vẹn theo chuẩn IEEE 802.11b DCF khi không có nút nào tranh chấp: $\text{DIFS} \to \text{backoff} \to \text{DATA} \to \text{SIFS} \to \text{ACK}$, đồng thời cho thấy cách nút lân cận đặt NAV và ranh giới tầm phủ vô tuyến đối với nút ở xa.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario01\_IdleChannel} (\texttt{seed-set = 0}, giới hạn thời gian $50$~ms). Chỉ nút A phát $1$ gói UDP $100$~B tới B tại thời điểm $t = 1$~ms; C và D không phát. C nằm trong tầm giải mã của cả A và B ($522$~m), còn D cách A và B khoảng $1210$~m nên không nghe thấy cuộc trao đổi.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\linewidth,height=0.38\textheight,keepaspectratio]{S01_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S01 (kênh rỗi): A chờ DIFS và 15 khe backoff, phát DATA, B chờ SIFS rồi trả ACK.}
+\label{fig:s01-ladder}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Hình~\ref{fig:s01-ladder} thể hiện trực quan chuỗi sự kiện đo được từ \texttt{S01.txt}:
 \begin{enumerate}
-  \item Gói từ tầng UDP/IP xuống hàng đợi MAC của trạm.
-  \item Trạm bắt đầu tranh chấp: rút ngẫu nhiên số khe backoff trong $[0, CW]$. Nếu kênh đã rỗi liên tục quá DIFS lúc gói tới, trạm được phát ngay, không cần đếm lùi.
-  \item Mỗi khi kênh rỗi trở lại, trạm chờ DIFS (28~$\mu$s), hoặc EIFS (88~$\mu$s) nếu vừa thu một khung lỗi, rồi đếm lùi từng khe 9~$\mu$s. Kênh bận thì trạm \emph{đóng băng} bộ đếm và giữ nguyên số khe còn lại.
-  \item Bộ đếm về 0: trạm phát DATA (MPDU 1064~B ở 54~Mbit/s, dài 186~$\mu$s).
-  \item Sink thu đúng, chờ SIFS (10~$\mu$s) rồi phát ACK (34~$\mu$s ở 24~Mbit/s).
-  \item Trạm nhận ACK: đặt lại $CW=CW_{\min}$ và rút backoff mới cho gói kế tiếp. Nếu khoảng 44~$\mu$s sau khi phát xong vẫn chưa có ACK, trạm coi là va chạm, tăng $CW$ lên $2(CW+1)-1$ rồi tranh chấp lại để phát lại gói.
+  \item $1{,}000$~ms: gói đến A khi kênh rỗi; A chờ DIFS ($50\,\mu$s) rồi đếm lùi backoff (nhãn \texttt{BACKOFF}).
+  \item $1{,}350$~ms: A kết thúc $50\,\mu\text{s} + 15 \times 20\,\mu\text{s} = 350\,\mu$s và phát DATA (tia xanh dương tới B và C, tia tới B dày).
+  \item $1{,}351$~ms: B bắt đầu thu (\texttt{RX}); $1{,}352$~ms: C bắt đầu thu. D không nhận được tín hiệu nào.
+  \item $1{,}662$~ms: A phát xong DATA (thời lượng $\approx 312\,\mu$s) và chuyển sang \texttt{WAIT ACK}.
+  \item $1{,}663$~ms: B giải mã thành công DATA; $1{,}664$~ms: C thu xong DATA và đặt \texttt{NAV} tới hết ACK.
+  \item $1{,}673$~ms: đúng sau $\mathrm{SIFS} = 10\,\mu$s, B phát khung ACK (tia xanh lá tới A và C).
+  \item $1{,}978$~ms: A nhận đủ ACK (thời lượng $\approx 304\,\mu$s), kết thúc giao dịch và trở về trạng thái rỗi.
 \end{enumerate}
-Khi bật RTS/CTS, bước 4 được thay bằng chuỗi RTS, SIFS, CTS, SIFS, DATA; các trạm khác đặt NAV theo trường Duration của RTS và CTS.
 
-\section{S1 -- Ảnh hưởng của số trạm}\label{sec:s1}
-Hình~\ref{fig:qtenv-s1} chụp mạng S1 với $N=20$ trong Qtenv. Tất cả 20 trạm đều nằm trong tầm nghe của nhau, nên mỗi khung DATA một trạm phát ra đều tới được mọi nút khác; mũi tên đỏ trên hình là các liên kết vật lý đó. Vì vậy, khi một trạm đang phát, toàn bộ các trạm còn lại đều thấy kênh bận và đóng băng bộ đếm backoff.
+\paragraph{Kết quả.}
+Nút đích B nhận thành công \textbf{1/1 gói}; không có lỗi thu, $CW$ giữ nguyên $31$.
+
+\paragraph{Nhận xét cơ chế.}
+Khoảng cách thời gian giữa thời điểm B thu xong DATA ($1{,}663$~ms) và phát ACK ($1{,}673$~ms) đúng bằng $\mathrm{SIFS} = 10\,\mu$s, ngắn hơn $\mathrm{DIFS} = 50\,\mu$s để bảo đảm khung ACK luôn được ưu tiên tuyệt đối. Dù C không phải bên nhận, C vẫn giải mã tiêu đề MAC và thiết lập NAV theo trường \texttt{Duration} nhằm tránh gây nhiễu lên khung ACK của B.
+
+% =====================================================================
+\section{Kịch bản 02 -- Kênh bận}\label{sec:s02}
+
+\paragraph{Mục đích.}
+Minh họa nguyên tắc ``nghe trước khi nói'' (CCA): khi một nút có gói cần gửi đúng lúc kênh đang bận, nút phải hoãn (\texttt{BUSY}), chờ giao dịch hiện hành kết thúc trọn vẹn (gồm cả ACK) rồi mới chờ DIFS và đếm backoff.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario02\_BusyChannel} (\texttt{seed-set = 6}, giới hạn $30$~ms). A gửi $1$ gói cho B lúc $1$~ms (rút $9$ khe); C có $1$ gói gửi B lúc $1{,}4$~ms, rơi đúng vào giữa thời điểm A đang phát DATA ($1{,}23$--$1{,}54$~ms), và rút $20$ khe. A, B, C nghe nhau; D chỉ nghe được C ($700$~m).
+
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.42\linewidth,trim=100 136 141 185,clip]{qtenv_s1_n20.pdf}
-\caption{Qtenv, kịch bản S1 ($N=20$, truy nhập cơ bản, lần lặp 0) tại $t\approx1{,}25$~ms: một khung DATA lan tới cả 20 nút.}\label{fig:qtenv-s1}
+\includegraphics[width=0.78\linewidth,height=0.40\textheight,keepaspectratio]{S02_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S02 (kênh bận): gói của C đến khi A đang phát DATA nên C hoãn, chờ hết ACK rồi mới DIFS và backoff 20 khe.}
+\label{fig:s02-ladder}
 \end{figure}
 
-\subsection{Diễn biến trao đổi bản tin}
-Bảng~\ref{tab:steps-s1} lấy từ lần chạy $N=5$ (lần lặp 0); Hình~\ref{fig:trace-s1} vẽ đúng khoảng thời gian đó. Mọi trạm đều có gói chờ sẵn (tải bão hòa), nên trạm nào cũng luôn ở trạng thái tranh chấp.
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s02-ladder} và nhật ký \texttt{S02.txt}:
+\begin{enumerate}
+  \item $1{,}230$~ms: A (sau DIFS và $9$ khe backoff $= 230\,\mu$s) bắt đầu phát DATA cho B.
+  \item $1{,}400$~ms: gói của C đến trong lúc kênh đang bận bởi sóng của A $\to$ C chuyển sang \texttt{BUSY} (hoãn).
+  \item $1{,}543$~ms: B thu xong DATA của A; $1{,}544$~ms: C thu xong DATA, đặt NAV và đóng băng backoff (hiển thị nhãn \texttt{NAV}).
+  \item $1{,}553$~ms: B gửi ACK cho A; $1{,}858$~ms: A nhận xong ACK.
+  \item $1{,}859$~ms: kênh thực sự rỗi, C bắt đầu chờ DIFS và đếm lùi $20$ khe backoff ($50 + 20\times 20 = 450\,\mu$s).
+  \item $2{,}309$~ms: C phát DATA cho B (tia tới A, B và cả D).
+  \item $2{,}622$~ms: B thu thành công DATA của C; $2{,}623$~ms: D nghe xong DATA của C và đặt NAV.
+  \item $2{,}632$~ms: B gửi ACK cho C; $2{,}938$~ms: C nhận đủ ACK, hoàn tất cả hai giao dịch.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Nút đích B nhận thành công \textbf{2/2 gói} (từ A và C), không xảy ra va chạm, $CW$ giữ nguyên $31$.
+
+\paragraph{Nhận xét cơ chế.}
+Cảm nhận sóng mang vật lý ngăn C phát ngay tại $1{,}400$~ms, còn NAV từ trường \texttt{Duration} của khung DATA buộc C tiếp tục im lặng xuyên qua khoảng SIFS và khung ACK của B. Sau khi kênh rỗi ở $1{,}859$~ms, C vẫn phải chờ DIFS cộng backoff ngẫu nhiên thay vì phát ngay để tránh va chạm nếu đồng thời có nhiều trạm cùng chờ kênh rỗi.
+
+% =====================================================================
+\section{Kịch bản 03 -- Backoff ngẫu nhiên và đóng băng}\label{sec:s03}
+
+\paragraph{Mục đích.}
+Minh họa cách backoff ngẫu nhiên phân xử hai nút cùng có gói tại một thời điểm và cách nút thua cuộc \textbf{đóng băng} (\texttt{FREEZE}) số khe còn lại để đếm tiếp sau khi kênh rỗi, thay vì rút lại số mới.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario03\_RandomBackoff} kế thừa từ S02 (\texttt{seed-set = 6}), đổi thời điểm gửi của C về $1$~ms để A và C cùng bắt đầu tranh chấp gửi B đồng thời. Với hạt giống này, A rút $3$ khe còn C rút $20$ khe trong $[0, 31]$.
+
 \begin{figure}[!htb]
 \centering
-\resizebox{0.92\linewidth}{!}{\input{figs/trace_s1}}
-\caption{Giản đồ thời gian S1 ($N=5$, RTS/CTS tắt), từ $t_0=6{,}60$~ms: một lần gửi thành công của sta[1], rồi sta[1] và sta[3] cùng về 0 trong một khe và va chạm; sau khi tăng $CW$, hai trạm tách ra và phát lại thành công.}\label{fig:trace-s1}
-\end{figure}
-\begin{itemize}
-  \item \textbf{Bước 1--4: một lần gửi thành công.} sta[1] phát DATA đến 257,3~$\mu$s. Sink chờ SIFS rồi phát ACK tại 267,3~$\mu$s; ACK tới sta[1] tại 301,5~$\mu$s. Cả lần gửi chiếm kênh 230~$\mu$s.
-  \item \textbf{Bước 5--7: kênh rỗi trở lại.} Trong lúc sta[1] phát, sta[3] đã đóng băng bộ đếm, nên giờ chỉ đếm tiếp 8 khe còn lại. sta[1] vừa phát thành công nên rút backoff mới, tình cờ cũng được 8 khe. Cả hai cùng chờ DIFS $+\,8\times9 = 100$~$\mu$s.
-  \item \textbf{Bước 8--10: va chạm.} Hai bộ đếm về 0 trong cùng một khe nên hai trạm cùng phát tại 401,5~$\mu$s. Không trạm nào biết, vì radio không thể vừa phát vừa nghe; chỉ sink thấy hai tín hiệu chồng nhau và thu lỗi. Như vậy, va chạm xảy ra khi số khe \emph{còn lại} của hai trạm trùng nhau, không nhất thiết phải rút cùng số.
-  \item \textbf{Bước 11--16: phát lại.} Không có ACK nên khoảng 44~$\mu$s sau, cả hai trạm hết thời gian chờ, tăng $CW$ từ 15 lên 31 và rút lại: sta[3] được 1 khe, sta[1] được 9 khe. Hai khung DATA cùng thời gian chờ ACK đã chiếm kênh vô ích khoảng 230~$\mu$s. Đây chính là thời gian va chạm $T_c$ trong mô hình Bianchi.
-  \item \textbf{Bước 17--24: tách ra sau khi tăng $CW$.} sta[3] phát lại trước và thành công. sta[1] đếm được 1 khe thì kênh bận, nên đóng băng ở 8 khe; sau ACK nó đếm tiếp và phát lại gói 2 tại 998,8~$\mu$s, tức 597~$\mu$s sau lần phát đầu. Riêng sta[3] sau khi thành công trở về $CW=15$ (bước 22).
-\end{itemize}
-Diễn biến này cho thấy vì sao thông lượng giảm khi $N$ tăng: càng nhiều trạm thì càng dễ có hai bộ đếm về 0 cùng một khe (tỷ lệ thử lại tăng từ $0{,}11$ khi $N=2$ lên $0{,}60$ khi $N=50$), và mỗi va chạm làm mất trọn một khoảng DATA cộng thời gian chờ ACK.
-
-\subsection{Kết quả thống kê}
-\begin{figure}[!htb]
-\centering
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSthr}\caption{Thông lượng bão hòa}\label{fig:s1-thr}\end{subfigure}
-\hfill
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotSp}\caption{Tỷ lệ truy nhập thất bại}\label{fig:s1-p}\end{subfigure}
-\caption{S1: thông lượng và tỷ lệ thử lại theo số trạm $N$, tải bão hòa.}\label{fig:s1}
-\end{figure}
-
-\paragraph{Quan sát.}
-\begin{itemize}
-  \item \textbf{Tỷ lệ thử lại khớp mô hình Bianchi.} Tỷ lệ thử lại tăng đơn điệu từ $0{,}11$ ($N=2$) lên $0{,}60$ ($N=50$). Ở mọi $N$, giá trị mô phỏng lệch xác suất va chạm có điều kiện $p$ của Bianchi không quá $0{,}015$ (Hình~\ref{fig:s1-p}). Đây là đại lượng mà mô phỏng và mô hình khớp nhau tốt nhất.
-  \item \textbf{Thông lượng truy nhập cơ bản đạt cực đại ở $N=2$.} Thông lượng là $25{,}19$~Mbit/s khi $N=2$, cao hơn $N=1$ ($24{,}57$~Mbit/s), rồi giảm dần còn $17{,}72$~Mbit/s ở $N=50$, tức giảm 30\% so với cực đại.
-  \item \textbf{Mô phỏng thấp hơn Bianchi gốc nhưng gần biến thể EIFS.} Thông lượng mô phỏng thấp hơn mô hình Bianchi gốc từ 3\% ($N=2$) đến 11\% ($N=50$). Biến thể tính thêm EIFS sau va chạm cho sai lệch nhỏ hơn: tối đa 1{,}6\% khi $N\le 30$ và 2{,}6\% khi $N=50$.
-  \item \textbf{Thông lượng RTS/CTS gần như không đổi.} Với RTS/CTS, thông lượng chỉ dao động trong khoảng $17{,}8$--$20{,}1$~Mbit/s. Ở $N\le 30$ nó thấp hơn truy nhập cơ bản, còn ở $N=50$ hai cơ chế cho kết quả xấp xỉ nhau ($17{,}84$ so với $17{,}72$~Mbit/s).
-  \item \textbf{Công bằng giữ ở mức cao, trễ tăng gần tuyến tính.} Chỉ số Jain luôn lớn hơn $0{,}98$. Trễ đầu-cuối tăng gần tuyến tính theo $N$, từ 16~ms lên khoảng 1{,}1~s.
-\end{itemize}
-
-\paragraph{Giải thích.}
-\begin{itemize}
-  \item \textbf{Cực đại ở $N=2$.} Khi chỉ có một trạm, kênh rỗi trung bình $CW_{\min}/2 = 7{,}5$ khe trước mỗi khung. Khi có hai trạm, kênh rỗi đến lúc bộ đếm \emph{nhỏ hơn} trong hai bộ đếm về 0, nên thời gian rỗi giảm nhiều hơn phần thời gian mất do va chạm.
-  \item \textbf{Thông lượng giảm khi $N$ tăng.} Khi $N$ tăng, xác suất để hai trạm cùng chọn một khe tăng theo. Mỗi va chạm chiếm trọn thời gian của một khung DATA dài (khoảng 180~$\mu$s ở 54~Mbit/s), sau đó các trạm còn phải chờ EIFS.
-  \item \textbf{Vai trò của EIFS.} Mô hình gốc của Bianchi coi thời gian va chạm bằng thời gian khung cộng DIFS. Trên thực tế, các trạm nghe thấy khung hỏng phải chờ EIFS ($\approx 88\,\mu$s), dài hơn DIFS. Vì vậy biến thể có EIFS gần mô phỏng hơn.
-  \item \textbf{RTS/CTS ít nhạy với va chạm.} Với RTS/CTS, va chạm chỉ xảy ra trên khung RTS ngắn, nên thông lượng ít phụ thuộc vào $N$. Bù lại, mỗi khung thành công phải trả thêm RTS, CTS và hai SIFS. Ở 54~Mbit/s, phần phụ phí này lớn so với thời gian truyền 1000~B dữ liệu, nên RTS/CTS chỉ hòa vốn khi $N$ rất lớn. Mô hình Bianchi dự đoán điểm cắt nằm giữa $N=30$ và $N=50$, và mô phỏng cho thấy điều tương tự.
-  \item \textbf{Trễ tăng tuyến tính.} Đây là hệ quả của tải bão hòa: hàng đợi 50 gói luôn đầy, nên trễ xấp xỉ bằng $50$ lần thời gian phục vụ trung bình của một trạm. Thời gian phục vụ này tỷ lệ với $N$ vì kênh được chia đều cho $N$ trạm.
-\end{itemize}
-
-\begin{table}[!htb]
-\centering
-\caption{S1: thông lượng (Mbit/s) và tỷ lệ thử lại, truy nhập cơ bản, so với mô hình Bianchi.}\label{tab:s1}
-\begin{tabular}{rrrrrr}
-\toprule
-$N$ & Mô phỏng & Bianchi gốc & Bianchi + EIFS & Thử lại (mô phỏng) & $p$ (Bianchi)\\
-\midrule
-1 & $24{,}57$ & $24{,}58$ & $24{,}58$ & $0$ & $0$\\
-2 & $25{,}19$ & $25{,}89$ & $25{,}60$ & $0{,}110$ & $0{,}105$\\
-5 & $24{,}06$ & $25{,}15$ & $24{,}32$ & $0{,}261$ & $0{,}272$\\
-10 & $22{,}46$ & $23{,}79$ & $22{,}62$ & $0{,}369$ & $0{,}384$\\
-20 & $20{,}63$ & $22{,}24$ & $20{,}80$ & $0{,}470$ & $0{,}481$\\
-30 & $19{,}44$ & $21{,}25$ & $19{,}68$ & $0{,}527$ & $0{,}533$\\
-50 & $17{,}72$ & $19{,}90$ & $18{,}19$ & $0{,}602$ & $0{,}595$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{S2 -- Ảnh hưởng của tải}\label{sec:s2}
-\subsection{Diễn biến trao đổi bản tin}
-Bảng~\ref{tab:steps-s2} lấy từ lần chạy tải tổng 2~Mbit/s ($N=10$, mỗi trạm 0,2~Mbit/s, tức trung bình 25 gói/s). Bảng có thêm các hàng ``gói vào hàng đợi MAC'' để thấy gói đến lúc nào; Hình~\ref{fig:trace-s2} vẽ cùng khoảng thời gian.
-\begin{figure}[!htb]
-\centering
-\resizebox{0.92\linewidth}{!}{\input{figs/trace_s2}}
-\caption{Giản đồ thời gian S2 (tải tổng 2~Mbit/s), từ $t_0=3{,}80$~ms: kênh rỗi phần lớn thời gian, ba lần gửi DATA--ACK không chồng lên nhau.}\label{fig:trace-s2}
-\end{figure}
-\begin{itemize}
-  \item \textbf{Bước 1--7: gói đến khi kênh rỗi.} Gói của sta[8] tới lúc kênh đã rỗi lâu hơn DIFS. INET vẫn rút số khe (8) nhưng không dùng: trạm được phát ngay. Từ lúc gói vào hàng đợi tới khi nhận ACK chỉ mất 230~$\mu$s.
-  \item \textbf{Bước 8--11:} sta[5] cũng gặp kênh rỗi và phát ngay.
-  \item \textbf{Bước 12--18: gói đến khi kênh bận.} Gói của sta[9] tới tại 575,9~$\mu$s, đúng lúc sta[5] đang phát. sta[9] phải rút backoff (7 khe) và chờ. Khi ACK cho sta[5] kết thúc (666,9~$\mu$s), nó chờ DIFS $+\,7$ khe $=91$~$\mu$s rồi phát tại 757,9~$\mu$s, tức gói phải chờ 182~$\mu$s trước khi được phát.
-  \item \textbf{Bước 19--21:} sink thu đúng và trả ACK; không có va chạm nào trong cả khoảng 1~ms.
-\end{itemize}
-Ở tải nhẹ, kênh rỗi phần lớn thời gian (trong 1~ms chỉ có 3 khung DATA) và hiếm khi hai trạm có gói cùng lúc, nên va chạm hiếm và trễ chỉ cỡ một lần gửi DATA--ACK. Điều này khớp với trễ $0{,}20$~ms đo được ở $L=2$~Mbit/s (Hình~\ref{fig:s2}). Khi $L$ vượt điểm bão hòa, hàng đợi của mọi trạm luôn có gói và các trạm luôn tranh chấp, nên diễn biến chuyển sang dạng như Bảng~\ref{tab:steps-s1}.
-
-\subsection{Kết quả thống kê}
-\begin{figure}[!htb]
-\centering
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{thr}{Thông lượng (Mbit/s)}{ymin=0}}\caption{Thông lượng}\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{pdr}{PDR}{ymin=0,ymax=1.05}}\caption{PDR}\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotLoad{delay_ms}{Trễ trung bình (ms)}{ymode=log}}\caption{Trễ (thang log)}\end{subfigure}
-\caption{S2: $N=10$, tải tổng $L$ tăng từ 2 đến 40~Mbit/s.}\label{fig:s2}
+\includegraphics[width=0.78\linewidth,height=0.40\textheight,keepaspectratio]{S03_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S03 (backoff ngẫu nhiên và đóng băng): A thắng với 3 khe; C đóng băng 17 khe còn lại rồi đếm tiếp sau ACK.}
+\label{fig:s03-ladder}
 \end{figure}
 
-\paragraph{Quan sát.}
-\begin{itemize}
-  \item \textbf{Chưa bão hòa ($L\le 20$~Mbit/s).} Thông lượng bằng tải đưa vào, PDR $\approx 1$, và trễ chỉ tăng từ $0{,}20$ lên $1{,}0$~ms.
-  \item \textbf{Bão hòa ($L\ge 25$~Mbit/s).} Thông lượng dừng ở $22{,}5$~Mbit/s, đúng bằng thông lượng bão hòa của $N=10$ trong S1 ($22{,}46$~Mbit/s). PDR giảm còn $0{,}56$ khi $L=40$~Mbit/s, trễ tăng vọt lên 100--170~ms, và tỷ lệ thử lại tăng từ $0{,}12$ lên $0{,}37$.
-\end{itemize}
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s03-ladder} và nhật ký \texttt{S03.txt}:
+\begin{enumerate}
+  \item $1{,}000$~ms: A và C cùng bắt đầu chờ DIFS ($50\,\mu$s) và đếm lùi backoff.
+  \item $1{,}110$~ms: A đếm hết $3$ khe ($50 + 3\times 20 = 110\,\mu$s) và bắt đầu phát DATA cho B.
+  \item $\approx 1{,}112$~ms: sóng của A tới C sau $\tau_{AC} \approx 1{,}74\,\mu$s $\to$ C lập tức đóng băng backoff (\texttt{FREEZE}), bảo lưu đúng $17$ khe còn lại.
+  \item $1{,}423$~ms: B thu xong DATA của A; $1{,}424$~ms: C thu xong DATA, đặt NAV nên nhãn chuyển từ \texttt{FREEZE} sang \texttt{NAV} trong khi bộ đếm backoff vẫn đóng băng.
+  \item $1{,}433$~ms: B gửi ACK cho A; $1{,}738$~ms: A nhận đủ ACK.
+  \item $1{,}739$~ms: C nghe xong ACK, chờ $\mathrm{DIFS} = 50\,\mu$s rồi đếm tiếp đúng $17$ khe còn lại ($50 + 17\times 20 = 390\,\mu$s).
+  \item $2{,}129$~ms: C phát DATA cho B; $2{,}442$~ms: B thu thành công DATA của C.
+  \item $2{,}452$~ms: B gửi ACK cho C; $2{,}758$~ms: C nhận đủ ACK.
+\end{enumerate}
 
-\paragraph{Giải thích.}
-\begin{itemize}
-  \item \textbf{Điểm gãy.} Điểm gãy nằm giữa 20 và 25~Mbit/s, tức là lúc tải vượt thông lượng bão hòa. Từ đó hàng đợi MAC đầy, gói bị bỏ vì tràn hàng đợi (PDR giảm), và trễ bị chi phối bởi thời gian chờ trong hàng đợi.
-  \item \textbf{Va chạm ở tải nhẹ.} Ở tải nhẹ, phần lớn gói đến lúc kênh rỗi, nên trạm phát ngay sau DIFS mà không phải backoff. Va chạm hiếm, với tỷ lệ thử lại dưới 2\% khi $L\le 10$~Mbit/s.
-  \item \textbf{PDR nhỉnh hơn 1.} Ở $L=20$~Mbit/s, PDR đo được là $1{,}00007$, lớn hơn 1. Đây là hiệu ứng biên của warm-up: vài gói phát trước $t=1$~s nhưng nhận sau $t=1$~s vẫn được đếm ở sink. Sai số này nhỏ hơn $10^{-4}$, không ảnh hưởng tới kết luận.
-\end{itemize}
+\paragraph{Kết quả.}
+Nút đích B nhận thành công \textbf{2/2 gói}, không va chạm, $CW$ giữ nguyên $31$.
 
-\section{S3 -- Ảnh hưởng của cửa sổ tranh chấp}\label{sec:s3}
-\subsection{Diễn biến trao đổi bản tin}
-Hai bảng ở Phụ lục~\ref{app:steps} lấy từ cùng mạng $N=5$, ở hai đầu của khoảng $CW_{\min}$ đã thử; Hình~\ref{fig:trace-s3} đặt hai giản đồ thời gian cạnh nhau để thấy hai kiểu lãng phí kênh.
-\begin{figure}[!htb]
-\centering
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s3a}}\caption{$CW_{\min}=7$, từ $t_0=7{,}20$~ms: các trạm phát dày, có va chạm.}\end{subfigure}
+\paragraph{Nhận xét cơ chế.}
+Khoảng thời gian C chờ ở lượt thứ hai ($2{,}129 - 1{,}739 = 390\,\mu$s) khớp chính xác công thức $\mathrm{DIFS} + 17\sigma$, chứng minh bộ đếm backoff được giữ nguyên phần dư thay vì rút mới. Cơ chế đóng băng giúp trạm đã chờ qua nhiều lượt tranh chấp ngày càng có xác suất thắng cao hơn, tạo công bằng ngắn hạn cho DCF. Đồng thời, diễn biến ở bước~4 minh họa rõ quy tắc ưu tiên nhãn \texttt{NAV} hơn \texttt{FREEZE} của \texttt{MacStateVisualizer}.
 
-\vspace{2mm}
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s3b}}\caption{$CW_{\min}=255$, từ $t_0=6{,}60$~ms: không va chạm nhưng kênh rỗi gần 1,5~ms giữa hai khung.}\end{subfigure}
-\caption{Giản đồ thời gian S3 ($N=5$): $CW$ nhỏ lãng phí vì va chạm, $CW$ lớn lãng phí vì kênh rỗi.}\label{fig:trace-s3}
-\end{figure}
+% =====================================================================
+\section{Kịch bản 04 -- Va chạm và nhân đôi cửa sổ tranh chấp}\label{sec:s04}
 
-\textbf{$CW_{\min}=7$} (Bảng~\ref{tab:steps-s3a}). Mỗi trạm chỉ rút trong 8 giá trị $0..7$, nên hai trạm rất dễ trùng khe.
-\begin{itemize}
-  \item \textbf{Bước 2--7:} sta[3] còn 1 khe, sta[1] vừa phát xong rút mới cũng được 1 khe. Hai trạm cùng phát tại 46,2~$\mu$s và va chạm ở sink.
-  \item \textbf{Bước 8--14:} $CW$ tăng lên 15, hai trạm rút được 10 và 4 khe nên tách ra; sta[1] phát lại tại 340,2~$\mu$s.
-\end{itemize}
-Chỉ trong 0,45~ms đã có một va chạm làm mất khoảng 230~$\mu$s.
+\paragraph{Mục đích.}
+Minh họa va chạm thật sự ngay cả khi hai nút nghe thấy nhau: cả hai rút trùng số khe backoff nên phát đồng thời, khung DATA chồng lấn tại bên thu khiến SNIR tụt dưới ngưỡng, không có ACK, cả hai nhân đôi $CW$ ($31 \to 63$) và phát lại thành công.
 
-\textbf{$CW_{\min}=255$} (Bảng~\ref{tab:steps-s3b}). Mỗi trạm rút trong 256 giá trị, nên số khe rút được thường rất lớn (192, 216, 120\ldots).
-\begin{itemize}
-  \item \textbf{Bước 10--13:} sau ACK cho sta[1] tại 387,8~$\mu$s, sta[3] còn 191 khe và sta[1] rút mới 216 khe.
-  \item \textbf{Từ 387,8 đến 1842,7~$\mu$s:} không có khung nào được phát. Gần 1,5~ms (đủ cho khoảng 6 lần gửi DATA--ACK) bị bỏ phí vì các trạm còn đang đếm lùi những bộ đếm lớn.
-  \item \textbf{Bước 14--16:} gói đầu tiên của sta[0] tới khi kênh đã rỗi lâu hơn DIFS, nên sta[0] phát ngay.
-  \item \textbf{Bước 22--24:} sau ACK, sta[1] chỉ còn $216-158=58$ khe và sta[3] còn 33 khe, vì cả hai đã đếm được 158 khe trong lúc kênh rỗi.
-  \item \textbf{Bước 28:} sta[3] phát tại 2398~$\mu$s.
-\end{itemize}
-Trong 2,4~ms chỉ có 3 khung DATA, không va chạm nào nhưng kênh rỗi phần lớn thời gian. Hai bảng minh họa đúng hai loại lãng phí đã nêu ở phần giải thích dưới đây: $CW$ nhỏ thì lãng phí vì va chạm, $CW$ lớn thì lãng phí vì kênh rỗi.
-
-\subsection{Kết quả thống kê}
-\begin{figure}[!htb]
-\centering
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotCW{thr}{Thông lượng (Mbit/s)}{S}}\caption{Thông lượng}\label{fig:s3-thr}\end{subfigure}
-\hfill
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotCW{retry}{Tỷ lệ thử lại}{p}}\caption{Tỷ lệ thử lại}\label{fig:s3-p}\end{subfigure}
-\caption{S3: thông lượng bão hòa và tỷ lệ thử lại theo $CW_{\min}$ ($CW_{\max}=1023$), truy nhập cơ bản.}\label{fig:s3}
-\end{figure}
-
-\paragraph{Quan sát.}
-\begin{itemize}
-  \item \textbf{$CW_{\min}$ tối ưu tăng theo số trạm.} Thông lượng đạt cực đại tại $CW_{\min}=31$ với $N=5$ ($24{,}26$~Mbit/s), tại $CW_{\min}=127$ với $N=20$ ($23{,}61$~Mbit/s), và tại giá trị lớn nhất đã thử, $CW_{\min}=255$, với $N=50$ ($23{,}38$~Mbit/s). Mô hình Bianchi cho đúng ba vị trí cực đại này.
-  \item \textbf{$CW_{\min}=15$ (mặc định 802.11g) chỉ hợp với mạng nhỏ.} Với $N=50$, tăng $CW_{\min}$ từ 15 lên 255 làm thông lượng tăng 32\% (từ $17{,}72$ lên $23{,}38$~Mbit/s), số gói bị bỏ do vượt giới hạn thử lại giảm từ 840 xuống 3, và chỉ số Jain tăng từ $0{,}983$ lên $0{,}998$. Ngược lại, với $N=5$, đặt $CW_{\min}=255$ làm thông lượng giảm còn $15{,}78$~Mbit/s.
-  \item \textbf{Tỷ lệ thử lại khớp $p$ của Bianchi.} Tỷ lệ thử lại giảm đều khi $CW_{\min}$ tăng. Sai lệch so với $p$ tính theo mô hình không quá $0{,}035$, và lớn nhất ở $CW_{\min}=7$.
-\end{itemize}
-
-\paragraph{Giải thích.} $CW_{\min}$ quyết định sự đánh đổi giữa hai loại lãng phí kênh:
-\begin{itemize}
-  \item \textbf{$CW$ nhỏ:} trạm phát sớm, nhưng xác suất hai trạm chọn cùng một khe tăng, nên thời gian mất vì va chạm lớn.
-  \item \textbf{$CW$ lớn:} va chạm hiếm, nhưng kênh rỗi trung bình khoảng $CW/(2N)$ khe trước mỗi lần phát.
-\end{itemize}
-Khi $N$ tăng, phần va chạm tăng nhanh hơn phần rỗi, nên điểm cân bằng dịch về phía $CW$ lớn. Điều này cho thấy chọn một $CW_{\min}$ cố định không tối ưu cho mọi kích thước mạng. Đây cũng là lý do 802.11e/EDCA cho phép cấu hình $CW$ theo từng lớp lưu lượng.
-
-\section{S4 -- RTS/CTS theo kích thước gói khi không có nút ẩn}\label{sec:s4}
-\subsection{Diễn biến trao đổi bản tin}
-Hai bảng ở Phụ lục~\ref{app:steps} lấy từ lần chạy $N=20$, tải trọng 1000~B, RTS/CTS bật. Để bảng gọn, nhóm chỉ giữ các nút liên quan và một vài trạm đứng ngoài; các trạm còn lại hành xử giống các trạm đứng ngoài này. Hình~\ref{fig:trace-s4} là giản đồ thời gian của hai đoạn tương ứng.
-\begin{figure}[!htb]
-\centering
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\input{figs/trace_s4a}}\caption{Một lần gửi thành công RTS--CTS--DATA--ACK.}\end{subfigure}
-\hfill
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\input{figs/trace_s4b}}\caption{Hai RTS va chạm: chỉ mất 34~$\mu$s khung RTS.}\end{subfigure}
-\caption{Giản đồ thời gian S4 ($N=20$, 1000~B, RTS/CTS bật).}\label{fig:trace-s4}
-\end{figure}
-
-\textbf{Một lần gửi thành công} (Bảng~\ref{tab:steps-s4a}):
-\begin{itemize}
-  \item \textbf{Bước 1--4: RTS.} sta[1] phát RTS (34~$\mu$s). Trường Duration của RTS báo thời gian còn lại của cả lần gửi: SIFS $+$ CTS $+$ SIFS $+$ DATA $+$ SIFS $+$ ACK $=10+34+10+186+10+34=284$~$\mu$s. Mọi trạm nghe được RTS đặt NAV 284~$\mu$s, tức coi kênh bận trong khoảng đó dù cảm nhận vật lý thấy kênh rỗi.
-  \item \textbf{Bước 5--8: CTS.} Sau SIFS, sink trả CTS. Duration của CTS là $284-10-34=240$~$\mu$s, và các trạm cập nhật NAV theo giá trị này.
-  \item \textbf{Bước 9--12: DATA và ACK} diễn ra như ở truy nhập cơ bản.
-  \item \textbf{Bước 13--16:} hết NAV, các trạm đếm tiếp backoff còn lại.
-\end{itemize}
-Cả lần gửi chiếm kênh 318,6~$\mu$s, so với 230~$\mu$s ở truy nhập cơ bản (Bảng~\ref{tab:steps-s1}). Phần chênh 88~$\mu$s (RTS, CTS và hai SIFS) là phụ phí cố định mà mọi khung phải trả.
-
-\textbf{Hai RTS va chạm} (Bảng~\ref{tab:steps-s4b}):
-\begin{itemize}
-  \item \textbf{Bước 4--8:} sta[9] còn 1 khe. sta[1] có gói mới ngay sau ACK, chờ nốt phần còn lại của DIFS rồi 1 khe. Hai trạm cùng phát RTS tại 259,9~$\mu$s.
-  \item \textbf{Bước 9:} sink thu lỗi và không trả CTS.
-  \item \textbf{Bước 10:} sta[3] thu được khung lỗi, nên phải chờ EIFS 88~$\mu$s thay vì DIFS.
-  \item \textbf{Bước 11--14:} hai trạm hết thời gian chờ CTS tại 337,9~$\mu$s và tăng $CW$ lên 31.
-\end{itemize}
-Lần va chạm này chỉ chiếm kênh $34+44=78$~$\mu$s, thay vì khoảng 230~$\mu$s nếu hai khung DATA va chạm như ở Bảng~\ref{tab:steps-s1}. Đó là lợi ích của RTS/CTS; nhưng với gói nhỏ, khoản tiết kiệm này không bù được 88~$\mu$s phụ phí của mỗi lần gửi thành công.
-
-\subsection{Kết quả thống kê}
-\begin{figure}[!htb]
-\centering
-\resizebox{0.6\linewidth}{!}{\plotSize}
-\caption{S4: thông lượng bão hòa theo kích thước tải trọng, $N=20$, RTS/CTS tắt và bật (ngưỡng phân mảnh MAC đặt 2346~B để gói 1500~B không bị phân mảnh).}\label{fig:s4}
-\end{figure}
-
-\paragraph{Quan sát.}
-\begin{itemize}
-  \item \textbf{RTS/CTS thua với gói nhỏ, hòa với gói lớn.} RTS/CTS cho thông lượng thấp hơn truy nhập cơ bản 29\% với gói 100~B ($2{,}79$ so với $3{,}93$~Mbit/s), 18\% với 500~B và 7\% với 1000~B. Với 1500~B, hai cơ chế gần bằng nhau ($24{,}28$ so với $24{,}36$~Mbit/s).
-  \item \textbf{Tỷ lệ thử lại không phụ thuộc kích thước gói.} Tỷ lệ thử lại gần như không đổi ($0{,}467$--$0{,}472$) ở mọi kích thước và cả hai cơ chế, sát giá trị $p=0{,}481$ mà Bianchi tính cho $N=20$.
-\end{itemize}
-
-\paragraph{Giải thích.}
-\begin{itemize}
-  \item \textbf{Vì sao tỷ lệ thử lại không đổi.} Theo mô hình Bianchi, $p$ chỉ phụ thuộc $N$ và $CW$, không phụ thuộc độ dài khung, và mô phỏng xác nhận điều này. Kích thước gói chỉ quyết định \emph{giá} của mỗi va chạm.
-  \item \textbf{Chi phí cố định của RTS/CTS.} Mỗi khung thành công phải trả thêm RTS, CTS và hai SIFS (khoảng 88~$\mu$s ở 24~Mbit/s), trong khi khung DATA 100~B ở 54~Mbit/s chỉ dài khoảng 50~$\mu$s.
-  \item \textbf{RTS/CTS có lợi khi khung đủ dài.} Va chạm khung RTS ngắn rẻ hơn nhiều so với va chạm khung DATA dài, nên RTS/CTS chỉ có lợi khi khung DATA đủ dài.
-  \item \textbf{So với mô hình.} Bianchi dự đoán điểm hòa vốn quanh 1250--1500~B. Mô phỏng cho kết quả hòa ở 1500~B nhưng chưa thấy RTS/CTS vượt lên, Nhóm cho rằng nguyên nhân có thể là mô hình không tính thời gian chờ CTS sau mỗi lần RTS va chạm. Giả thuyết này chưa được kiểm chứng riêng.
-\end{itemize}
-
-\section{S5 -- Nút ẩn}\label{sec:s5}
-\subsection{Diễn biến trao đổi bản tin}
-Mạng \texttt{HiddenNet} (Hình~\ref{fig:qtenv-hidden}) có hai trạm ẩn là staA và staC: chúng không nghe được nhau nhưng cùng gửi tới sink. Trạm thứ ba, staD, nghe được cả hai. Hình~\ref{fig:qtenv-collision} ghi lại đúng một va chạm do nút ẩn trong Qtenv; Hình~\ref{fig:trace-hidden} là giản đồ thời gian của cùng thời điểm đó, vẽ trực tiếp từ vector trạng thái radio mà mô phỏng ghi lại.
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario04\_Collision} kế thừa từ S03, dùng \texttt{seed-set = 30} để cả A và C cùng rút đúng $13$ khe backoff ở lần tranh chấp đầu tiên, đồng thời đặt \texttt{sameTransmissionStartTimeCheck = "ignore"} để cho phép hai nút phát đúng cùng thời điểm mà vẫn giữ nguyên phép tính nhiễu vật lý SNIR.
 
 \begin{figure}[!htb]
 \centering
-\begin{subfigure}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden_collision.pdf}\caption{RTS/CTS tắt, $t=15{,}11$~ms: staC bắt đầu phát DATA khi staA đang phát; sink ghi ``not attempting'' (va chạm).}\label{fig:qtenv-collision}\end{subfigure}
-\hfill
-\begin{subfigure}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_hidden_cts.pdf}\caption{RTS/CTS bật, $t=1{,}62$~ms: sink trả CTS cho staA, CTS tới được cả staC, nên staC đặt NAV và không phát.}\label{fig:qtenv-cts}\end{subfigure}
-\caption{Ảnh Qtenv của mạng nút ẩn (cấu hình \texttt{DemoHidden} và \texttt{DemoHiddenRts}, mỗi trạm 4~Mbit/s).}\label{fig:qtenv-s5}
+\includegraphics[width=0.82\linewidth,height=0.41\textheight,keepaspectratio]{S04_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S04 (va chạm và nhân đôi $CW$): A và C trùng 13 khe gây va chạm tại B; cả hai tăng $CW=63$, C phát lại trước và A đóng băng chờ lượt.}
+\label{fig:s04-ladder}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_hidden_basic}}\caption{RTS/CTS tắt: DATA của staA và staC chồng nhau 130~$\mu$s, sink không trả ACK, staA phải phát lại.}\end{subfigure}
-
-\vspace{2mm}
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_hidden_rts}}\caption{RTS/CTS bật: staA trao đổi RTS--CTS--DATA--ACK; staC đợi hết NAV mới gửi RTS của mình.}\end{subfigure}
-\caption{Giản đồ thời gian sinh từ vector \texttt{transmissionState} của mô phỏng (\texttt{scripts/trace.py}). Trong 100~ms đầu, số lần staA và staC phát chồng nhau giảm từ 35 xuống 7 khi bật RTS/CTS.}\label{fig:trace-hidden}
+\includegraphics[width=\linewidth]{qtenv_s04.png}
+\caption{Qtenv, S04 tại $t = 1{,}627$~ms: DATA của A và C chồng lấn tại B (tia đỏ nét đứt, B báo \texttt{ERROR}); A và C đang \texttt{WAIT ACK}.}
+\label{fig:s04-qtenv}
 \end{figure}
 
-Bảng~\ref{tab:steps-s5a} và~\ref{tab:steps-s5b} là log sự kiện của đúng hai khoảng thời gian vẽ ở Hình~\ref{fig:trace-hidden}, giải thích từng bước của hai giản đồ đó.
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s04-ladder} và nhật ký \texttt{S04.txt}:
+\begin{enumerate}
+  \item $1{,}310$~ms: A và C cùng kết thúc $50\,\mu\text{s} + 13\times 20\,\mu\text{s} = 310\,\mu$s và đồng thời phát DATA tới B.
+  \item $1{,}623$~ms: hai tín hiệu chồng lấn tại B $\to$ B thu \textbf{hỏng} (\texttt{ERROR}, tia đỏ nét đứt), không gửi ACK.
+  \item $1{,}624$~ms: D cũng thu hỏng khung DATA của C do nhiễu từ A.
+  \item $1{,}844$~ms: cả A và C hết giờ chờ ACK $\to$ chuyển sang \texttt{RETRY cw=63}, rút backoff mới trong $[0, 63]$.
+  \item $2{,}026$~ms: C rút số khe nhỏ hơn nên phát lại trước; $2{,}028$~ms: A nghe thấy C và đóng băng backoff (\texttt{FREEZE}).
+  \item $2{,}340$~ms: B giải mã thành công DATA của C; A thu xong DATA của C và chuyển nhãn sang \texttt{NAV} (vẫn đóng băng backoff).
+  \item $2{,}350$~ms: B gửi ACK cho C; $2{,}655$~ms: C nhận đủ ACK và đặt lại $CW = 31$.
+  \item $3{,}125$~ms: A đếm hết phần khe còn lại và phát lại DATA; $3{,}438$~ms: B thu thành công DATA của A.
+  \item $3{,}448$~ms: B gửi ACK cho A; $3{,}753$~ms: A nhận đủ ACK và kết thúc.
+\end{enumerate}
 
-\textbf{RTS/CTS tắt} (Bảng~\ref{tab:steps-s5a}):
-\begin{itemize}
-  \item \textbf{Bước 1--3:} staA có gói khi kênh rỗi và phát DATA ngay tại 53,8~$\mu$s.
-  \item \textbf{Bước 4--6: nút ẩn.} 56~$\mu$s sau, staC có gói. staC cách staA 500~m nên không cảm nhận được tín hiệu của staA; với staC, kênh vẫn rỗi, nên nó cũng phát ngay. Đây là bản chất của bài toán nút ẩn: cảm nhận sóng mang ở bên phát không phản ánh tình trạng kênh ở bên thu.
-  \item \textbf{Bước 7:} staD nghe được cả hai trạm nên thấy kênh bận và hoãn lại.
-  \item \textbf{Bước 8:} tại sink, hai khung DATA chồng nhau khoảng 130~$\mu$s. Sink thu lỗi và không phát ACK.
-  \item \textbf{Bước 9--14:} staA rồi staC lần lượt hết thời gian chờ ACK, tăng $CW$ lên 31 và rút được 4 và 21 khe.
-  \item \textbf{Bước 15--17:} staA phát lại tại 347,8~$\mu$s và thành công.
-  \item \textbf{Bước 20:} trong lúc staA phát lại, staC vẫn đếm lùi vì không nghe thấy staA. Nó chỉ đóng băng khi nghe ACK của sink, lúc đó còn 2 trong 21 khe. Nếu bộ đếm của staC về 0 sớm hơn, lần phát lại của staA cũng đã va chạm. Đây là lý do tỷ lệ thử lại ở S5 cao dù mạng chỉ có ba trạm.
-  \item \textbf{Bước 18 và 23:} staD chờ DIFS sau ACK rồi phát.
-\end{itemize}
+\paragraph{Kết quả.}
+Nút đích B nhận thành công \textbf{2/2 gói} sau $1$ lần va chạm ở lượt đầu tiên.
 
-\textbf{RTS/CTS bật} (Bảng~\ref{tab:steps-s5b}):
-\begin{itemize}
-  \item \textbf{Bước 1--5:} staA phát RTS; sink và staD nhận được, staD đặt NAV 284~$\mu$s. staC không nghe được RTS này.
-  \item \textbf{Bước 6--9:} sink trả CTS. CTS từ sink tới được cả staC, nên staC đặt NAV 240~$\mu$s (bước 9). Dù không nghe được staA, staC vẫn biết kênh tại sink sẽ bận trong suốt DATA và ACK của staA.
-  \item \textbf{Bước 10--13:} staA phát DATA và nhận ACK mà không bị chen ngang.
-  \item \textbf{Bước 14--26:} staC có gói (526,3~$\mu$s) và lặp lại quy trình; lần này CTS báo cho staA đặt NAV.
-\end{itemize}
-Khi bật RTS/CTS, hai RTS (34~$\mu$s) vẫn có thể va chạm nhưng không còn va chạm giữa hai khung DATA dài. Trong 100~ms đầu, số lần staA và staC phát chồng nhau giảm từ 35 xuống 7 (Hình~\ref{fig:trace-hidden}).
+\paragraph{Nhận xét cơ chế.}
+Khi hai nút đếm về $0$ cùng lúc, cảm nhận sóng mang không thể ngăn va chạm vì tín hiệu chưa kịp rời ăng-ten trước thời điểm quyết định phát. Thuật toán BEB mở rộng $CW$ từ $31$ lên $63$ giúp giảm mạnh xác suất trùng khe ở lần thử lại, từ đó C và A nhanh chóng tách nhau ra. Ngoài ra, khoảng chờ sau va chạm tới $2{,}026$~ms có cộng thêm $\approx 92\,\mu$s do đặc điểm INET 4.7.0 đặt NAV theo chính khung DATA vừa phát (Mục~\ref{sec:gioihan-inet}).
 
-\subsection{Kết quả thống kê}
+% =====================================================================
+\section{Kịch bản 05 -- Nút ẩn}\label{sec:s05}
+
+\paragraph{Mục đích.}
+Chỉ ra giới hạn cơ bản của cảm nhận sóng mang vật lý: hai nút A và D cùng truyền tới nút trung tâm C nhưng nằm ngoài tầm nghe của nhau ($1210$~m), dẫn tới D phát đè lên khung DATA đang truyền của A và gây va chạm tại C.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario05\_HiddenTerminal} (\texttt{seed-set = 0}, giới hạn $50$~ms). A gửi C từ $1$~ms (dừng $7{,}1$~ms), D gửi C từ $1{,}4$~ms (dừng $7{,}9$~ms); mỗi nút gửi $3$ gói cách nhau $3$~ms. RTS/CTS tắt (\texttt{rtsThreshold = 3000B}).
 
 \begin{figure}[!htb]
 \centering
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{thr}{Thông lượng tổng (Mbit/s)}{ymin=0,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Thông lượng tổng}\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{retry}{Tỷ lệ thử lại}{ymin=0,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Tỷ lệ thử lại}\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}\centering\resizebox{\linewidth}{!}{\plotHidden{delay_ms}{Trễ trung bình (ms)}{ymode=log,legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize}}}\caption{Trễ (thang log)}\end{subfigure}
-
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotFlows{3000}}\caption{Thông lượng từng luồng, RTS/CTS tắt}\end{subfigure}
-\hfill
-\begin{subfigure}{0.49\linewidth}\centering\resizebox{\linewidth}{!}{\plotFlows{0}}\caption{Thông lượng từng luồng, RTS/CTS bật}\end{subfigure}
-\caption{S5: kết quả theo tải mỗi trạm $R$ (tải tổng $3R$).}\label{fig:s5}
+\includegraphics[width=0.92\linewidth,height=0.36\textheight,keepaspectratio]{S05_theory.png}
+\caption{Topo và giản đồ ngang của kịch bản S05 (nút ẩn): D ngoài tầm nghe của A nên phát đè, làm hai khung DATA chồng lấn tại C.}
+\label{fig:s05-theory}
 \end{figure}
-
-\paragraph{Quan sát.}
-\begin{itemize}
-  \item \textbf{Tải nhẹ và vừa ($R\le 4$~Mbit/s).} Cả hai cơ chế đều giao gần hết gói (PDR $\ge 0{,}998$). RTS/CTS giảm tỷ lệ thử lại từ $0{,}30$ xuống $0{,}13$ và giảm trễ từ $1{,}79$ xuống $0{,}85$~ms khi $R=4$.
-  \item \textbf{Bắt đầu quá tải ($R=8$).} Khi tắt RTS/CTS, số gói bị bỏ vì vượt giới hạn thử lại là 428 trong 10~s; khi bật thì chỉ còn 79. Tuy vậy, thông lượng tổng khi bật RTS/CTS lại thấp hơn ($18{,}64$ so với $20{,}97$~Mbit/s). Ở $R=12$, khoảng cách này rõ hơn: $18{,}99$ so với $23{,}71$~Mbit/s.
-  \item \textbf{Công bằng giảm khi quá tải, bất kể cơ chế.} staD, trạm nghe được cả hai trạm ẩn, luôn nhận phần thông lượng lớn nhất: ở $R=12$ là $12{,}0$~Mbit/s khi tắt RTS/CTS và $10{,}2$~Mbit/s khi bật. Chỉ số Jain giảm xuống $0{,}86$ khi tắt và $0{,}84$ khi bật. Khi tắt RTS/CTS, thông lượng của staA và staC dao động rất mạnh giữa các lần lặp: khoảng tin cậy $\pm1{,}7$~Mbit/s, trên trung bình khoảng 5--7~Mbit/s.
-\end{itemize}
-
-\paragraph{Giải thích.}
-\begin{itemize}
-  \item \textbf{RTS/CTS giảm va chạm.} Hình~\ref{fig:trace-hidden} cho thấy rõ cơ chế: CTS của sink thông báo cho trạm ẩn biết kênh sắp bận, nên va chạm giữa hai khung DATA dài được thay bằng va chạm (hiếm hơn) giữa hai khung RTS ngắn. Điều này giải thích vì sao tỷ lệ thử lại, trễ và số gói bị bỏ đều giảm.
-  \item \textbf{Vì sao thông lượng vẫn thấp hơn ở tải cao (suy luận của nhóm, chưa kiểm chứng riêng).} Ở 54~Mbit/s, một khung DATA 1000~B chỉ dài 186~$\mu$s, nên phụ phí RTS/CTS (khoảng 88~$\mu$s) mỗi lần phát là đáng kể. Khi các trạm luôn có gói, phụ phí này lớn hơn phần tiết kiệm được từ các va chạm tránh được.
-  \item \textbf{Khi nào RTS/CTS có lợi rõ.} Lợi ích sẽ rõ hơn khi khung DATA dài hơn hoặc tốc độ dữ liệu thấp hơn, tức là khi mỗi va chạm đắt hơn; S4 cho thấy xu hướng tương tự.
-  \item \textbf{staD được lợi.} staD không phải nút ẩn với ai, nên nó tham gia tranh chấp CSMA bình thường và được lợi khi hai trạm ẩn liên tục va chạm hoặc bị chặn bởi NAV.
-\end{itemize}
-
-\section{S6 -- Nút lộ}\label{sec:s6}
-Mạng \texttt{ExposedNet} (Hình~\ref{fig:qtenv-exposed}) có hai cặp phát--thu trên một đường thẳng: staB gửi cho sinkB ở bên trái, staC gửi cho sinkC ở bên phải. Mỗi nút thu cách trạm phát của cặp kia $250+d$~m, lớn hơn tầm phủ 300~m, nên về nguyên tắc hai cặp có thể phát cùng lúc mà không gây nhiễu nhau. Khoảng cách $d$ giữa hai trạm phát nhận hai giá trị:
-\begin{itemize}
-  \item $d=200$~m: staB và staC nghe được nhau, đây là cấu hình \emph{nút lộ};
-  \item $d=350$~m: hai cặp hoàn toàn độc lập, dùng làm mốc so sánh.
-\end{itemize}
-Mỗi trạm phát bão hòa (gói 1000~B, trung bình 0,2~ms một gói), RTS/CTS tắt hoặc bật, 5 lần lặp mỗi điểm, tức 20 lần chạy.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.85\linewidth]{qtenv_exposed.jpg}
-\caption{Qtenv, cấu hình \texttt{DemoExposed} ($d=200$~m, RTS/CTS tắt) tại $t=6{,}55$~ms: staB đang phát DATA cho sinkB; sóng của staB tới staC nên staC thấy kênh bận và hoãn lại, dù sinkC nằm ngoài tầm của staB.}\label{fig:qtenv-exposed}
+\includegraphics[width=0.80\linewidth,height=0.39\textheight,keepaspectratio]{S05_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S05 (nút ẩn): A phát ở $1{,}350$~ms, D phát đè ở $1{,}450$~ms khiến C thu hỏng; cả hai tăng $CW=63$ và phát lại lần lượt.}
+\label{fig:s05-ladder}
 \end{figure}
-
-\subsection{Diễn biến trao đổi bản tin}
-Bảng~\ref{tab:steps-s6} (Phụ lục~\ref{app:steps}) và Hình~\ref{fig:trace-s6} lấy từ lần chạy $d=200$~m, RTS/CTS tắt, lần lặp 0, từ $t_0=6{,}10$~ms.
-\begin{itemize}
-  \item \textbf{Bước 1--3:} staC phát DATA cho sinkC, sinkC trả ACK. staB nghe DATA của staC nên đóng băng bộ đếm.
-  \item \textbf{Bước 4: cảm nhận sóng mang ảo.} staB không nghe được ACK của sinkC (cách 450~m), nhưng trường Duration của khung DATA đã đặt NAV 44~$\mu$s (SIFS $+$ ACK). Vì vậy staB chỉ coi kênh rỗi lại tại 294,4~$\mu$s, gần như đúng lúc ACK kết thúc (sớm hơn 0,2~$\mu$s; khoảng DIFS sau đó đủ để ACK đi hết), rồi đếm tiếp 3 khe còn lại. Bảng chỉ ghi các lần đặt NAV dài hơn 100~$\mu$s nên lần đặt NAV 44~$\mu$s này chỉ thấy trong log.
-  \item \textbf{Bước 8--22:} staB phát hai khung liên tiếp, staC phát khung tiếp theo. Trong đoạn này hai trạm phát \emph{luân phiên}, không chồng nhau.
-\end{itemize}
-Với $d=350$~m (Hình~\ref{fig:trace-s6}b), staB và staC không nghe nhau nên mỗi trạm phát theo nhịp riêng và các khung của hai cặp chồng lên nhau mà vẫn thành công. Trong 20~ms đầu, số lần staB và staC phát chồng nhau là 0 khi $d=200$~m và 52 khi $d=350$~m.
 
 \begin{figure}[!htb]
 \centering
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s6a}}\caption{$d=200$~m (nút lộ): staB và staC phát lần lượt.}\end{subfigure}
-
-\vspace{2mm}
-\begin{subfigure}{\linewidth}\centering\resizebox{0.92\linewidth}{!}{\input{figs/trace_s6b}}\caption{$d=350$~m (độc lập): hai cặp phát song song.}\end{subfigure}
-\caption{Giản đồ thời gian S6 (RTS/CTS tắt), từ $t_0=6{,}10$~ms, sinh từ vector \texttt{transmissionState}.}\label{fig:trace-s6}
+\includegraphics[width=\linewidth]{qtenv_s05.png}
+\caption{Qtenv, S05 tại $t = 1{,}670$~ms: C thu hỏng vì DATA của A và D chồng lấn (tia đỏ nét đứt từ hai phía); D vẫn đang phát vì không nghe A.}
+\label{fig:s05-qtenv}
 \end{figure}
 
-\subsection{Kết quả thống kê}
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s05-theory}, Hình~\ref{fig:s05-ladder} và nhật ký \texttt{S05.txt}:
+\begin{enumerate}
+  \item $1{,}350$~ms: A phát DATA đầu tiên cho C (tia tới B và C, hoàn toàn không tới D).
+  \item $1{,}400$~ms: gói đầu của D đến; vì D \textbf{không nghe thấy A}, D cảm nhận kênh rỗi, rút $0$ khe backoff và phát DATA ngay sau DIFS lúc $1{,}450$~ms.
+  \item $1{,}664$~ms: hai khung DATA chồng lấn tại C $\to$ C thu \textbf{hỏng} khung của A (\texttt{ERROR}, tia đỏ nét đứt), không gửi ACK. Trong khi đó, B ở gần A vẫn giải mã được DATA của A (chỉ nghe ké).
+  \item $1{,}884$~ms: A hết giờ chờ ACK $\to$ \texttt{RETRY cw=63}; $1{,}984$~ms: D hết giờ chờ ACK $\to$ \texttt{RETRY cw=63}.
+  \item $2{,}186$~ms: D phát lại trước; $2{,}500$~ms: C thu thành công; $2{,}510$~ms: C gửi ACK cho D. Lúc $2{,}512$~ms, A nghe được ACK của C nên đóng băng backoff (\texttt{FREEZE}; vì ACK có $\mathrm{Duration} = 0$ nên không đặt NAV).
+  \item $3{,}566$~ms: A phát lại DATA; $3{,}880$~ms: C thu thành công và gửi ACK lúc $3{,}890$~ms. Các cặp gói thứ hai và thứ ba lệch thời điểm nên đều đến đích không va chạm.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Nút đích C nhận đủ \textbf{6/6 gói} (3 gói từ A và 3 gói từ D) sau va chạm nút ẩn ở cặp gói đầu tiên.
+
+\paragraph{Nhận xét cơ chế.}
+Cảm nhận sóng mang chỉ phản ánh trạng thái kênh tại vị trí nút phát, không biết kênh tại bên nhận C có đang bận hay không. Việc nhân đôi $CW$ chỉ giúp tách ngẫu nhiên các lần phát lại chứ không thể loại bỏ nguyên nhân gốc rễ của nút ẩn -- đặc biệt khi tải cao hơn (như sẽ thấy ở S12). Biện pháp xử lý trực tiếp là bắt tay RTS/CTS (trình bày ở S07).
+
+% =====================================================================
+\section{Kịch bản 06 -- Nút lộ}\label{sec:s06}
+
+\paragraph{Mục đích.}
+Minh họa hành vi đặc trưng của \textbf{nút lộ} (exposed terminal): khi B đang truyền cho A, nút C nằm trong tầm nghe của B nên cảm nhận kênh bận và phải hoãn truyền dù đích của C là D nằm hoàn toàn ngoài vùng phủ của B.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario06\_ExposedTerminal} (\texttt{seed-set = 0}, giới hạn $50$~ms). B gửi $5$ gói tới A (từ $1$~ms tới $5{,}1$~ms, cách nhau $1$~ms); C gửi $5$ gói tới D (từ $1{,}5$~ms tới $5{,}9$~ms, cách nhau $1$~ms). C cách B $522$~m nên nghe rõ B; D cách B $1210$~m nên không nghe B.
+
 \begin{figure}[!htb]
 \centering
-\resizebox{0.6\linewidth}{!}{\plotExposed}
-\caption{S6: thông lượng tổng của hai cặp theo khoảng cách $d$ giữa hai trạm phát.}\label{fig:s6}
+\includegraphics[width=0.84\linewidth,height=0.40\textheight,keepaspectratio]{S06_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S06 (nút lộ): C nghe sóng của B nên hoãn (\texttt{BUSY} rồi \texttt{NAV}), phải chờ B hoàn tất giao dịch với A mới được gửi tới D.}
+\label{fig:s06-ladder}
 \end{figure}
 
-\begin{table}[!htb]
+\begin{figure}[!htb]
 \centering
-\caption{S6: kết quả theo khoảng cách $d$ và cơ chế truy nhập (trung bình 5 lần lặp).}\label{tab:s6}
-\begin{tabular}{llrrrr}
-\toprule
-$d$ & Cơ chế & Tổng (Mbit/s) & staB (Mbit/s) & staC (Mbit/s) & Tỷ lệ thử lại\\
-\midrule
-200~m & cơ bản & $27{,}06$ & $13{,}54$ & $13{,}52$ & $0$\\
-200~m & RTS/CTS & $20{,}75$ & $10{,}39$ & $10{,}36$ & $0$\\
-350~m & cơ bản & $48{,}91$ & $24{,}46$ & $24{,}45$ & $0$\\
-350~m & RTS/CTS & $38{,}37$ & $19{,}19$ & $19{,}18$ & $<10^{-5}$\\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\linewidth]{qtenv_s06.png}
+\caption{Qtenv, S06 tại $t = 1{,}675$~ms: A gửi ACK cho B; C có gói cho D nhưng đang \texttt{NAV} vì đã nghe DATA của B, dù D hoàn toàn rỗi.}
+\label{fig:s06-qtenv}
+\end{figure}
 
-\paragraph{Quan sát.}
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s06-ladder} và nhật ký \texttt{S06.txt}:
+\begin{enumerate}
+  \item $1{,}350$~ms: B phát DATA cho A (tia tới A và C, không tới D).
+  \item $1{,}500$~ms: gói đầu của C đến, nhưng C đang nghe sóng của B $\to$ C chuyển sang \texttt{BUSY} (bị lộ) và phải hoãn.
+  \item $1{,}663$~ms: A thu thành công DATA của B; $1{,}664$~ms: C thu xong DATA của B và đặt \texttt{NAV}.
+  \item $1{,}673$~ms: A gửi ACK cho B.
+  \item $1{,}979$~ms: C thu xong ACK của A, kênh rỗi; C chờ $\mathrm{DIFS} = 50\,\mu$s và rút $0$ khe backoff.
+  \item $2{,}029$~ms: C phát DATA cho D (tia tới A, B và D). Lúc $2{,}030$~ms, B đang đếm backoff cho gói tiếp theo nên chuyển sang \texttt{FREEZE}.
+  \item $2{,}342$~ms: B thu xong DATA của C và chuyển nhãn sang \texttt{NAV} (backoff vẫn đóng băng).
+  \item $2{,}343$~ms: D thu thành công DATA của C; $2{,}353$~ms: D gửi ACK cho C (tia ACK chỉ tới C vì D không nghe A và B).
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Nút A nhận \textbf{5/5 gói} từ B và nút D nhận \textbf{5/5 gói} từ C; không xảy ra va chạm, $CW$ giữ nguyên $31$.
+
+\paragraph{Nhận xét cơ chế.}
+S06 thể hiện rõ sự đối lập giữa nút lộ và nút ẩn: nút ẩn gây va chạm do \emph{không} nghe thấy nhau, còn nút lộ làm giảm tái sử dụng không gian do nghe thấy nhau và bắt buộc hoãn tuần tự. Cần lưu ý giới hạn topo đã nêu ở Mục~\ref{sec:gioihan-inet}: trong mạng 4 nút \texttt{CSMA4Nodes}, A cũng nằm trong tầm nghe của C ($522$~m) nên việc C hoãn không hoàn toàn dư thừa (C phát đồng thời sẽ gây nhiễu lên A khi A đang thu B); do đó kịch bản chỉ minh họa hành vi hoãn của nút lộ mà không dựng lượt đối chứng phát song song.
+
+% =====================================================================
+\section{Kịch bản 07 -- Bắt tay RTS/CTS chống nút ẩn}\label{sec:s07}
+
+\paragraph{Mục đích.}
+Chứng minh cách bắt tay bốn bước RTS/CTS khắc phục bài toán nút ẩn của S05: dù nút ẩn D không nghe được RTS của A, D vẫn nghe được khung \textbf{CTS} từ nút trung tâm C, từ đó đặt NAV và giữ im lặng trong suốt quá trình truyền DATA và ACK của A.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario07\_RTS\_CTS} kế thừa S05 (cùng luồng A$\to$C và D$\to$C, mỗi nút $3$ gói cách nhau $3$~ms, cùng \texttt{seed-set = 0}), bật RTS/CTS cho mọi khung dữ liệu (\texttt{rtsThreshold = 0B}) và đặt gói đầu của D đến lúc $1{,}8$~ms, đúng vào khoảng C đang gửi CTS trả lời A.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.36\textheight,keepaspectratio]{S07_theory.png}
+\caption{Topo và giản đồ ngang của kịch bản S07 (RTS/CTS): D không nghe RTS của A nhưng nghe CTS của C nên đặt NAV, loại bỏ hoàn toàn va chạm DATA.}
+\label{fig:s07-theory}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.84\linewidth,height=0.40\textheight,keepaspectratio]{S07_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S07 (RTS/CTS): trao đổi đủ bốn khung RTS--CTS--DATA--ACK cho A rồi tới D, không có khung thu hỏng.}
+\label{fig:s07-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_s07a.png}\caption{$t = 1{,}757$~ms: C phát CTS (tím); CTS tới cả D, nút không nghe được RTS của A.}\end{subfigure}
+\par\medskip
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_s07b.png}\caption{$t = 1{,}903$~ms: A phát DATA cho C; D giữ \texttt{NAV} nên không phát đè.}\end{subfigure}
+\caption{Qtenv, S07: CTS của C đặt NAV cho nút ẩn D, DATA của A tới C không bị va chạm.}
+\label{fig:s07-qtenv}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s07-theory}, Hình~\ref{fig:s07-ladder} và nhật ký \texttt{S07.txt}:
+\begin{enumerate}
+  \item $1{,}350$~ms: A phát khung RTS ($\approx 207\,\mu$s, tia cam tới B và C; D không nghe).
+  \item $1{,}569$~ms: sau SIFS, C phát khung CTS ($\approx 304\,\mu$s, tia tím tới A, B và \textbf{D}).
+  \item $1{,}800$~ms: gói đầu của D đến đúng lúc D đang thu CTS $\to$ D hoãn truyền (\texttt{BUSY}).
+  \item $1{,}875$~ms: D thu xong CTS và lập tức đặt \textbf{NAV} che phủ trọn thời lượng DATA và ACK sắp tới của A.
+  \item $1{,}884$~ms: sau SIFS, A phát DATA cho C; $2{,}198$~ms: C thu thành công; $2{,}208$~ms: C gửi ACK.
+  \item $2{,}511$~ms: NAV của D hết hạn, nhưng D vẫn đang nghe khung ACK của C nên tiếp tục chờ.
+  \item $2{,}515$~ms: D thu xong ACK, chờ $\mathrm{DIFS} = 50\,\mu$s với $0$ khe backoff.
+  \item $2{,}565$~ms: D phát RTS cho C; $2{,}784$~ms: C trả CTS (A và B đặt NAV); $3{,}100$~ms: D phát DATA; $3{,}425$~ms: C gửi ACK cho D.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Nút đích C nhận đủ \textbf{6/6 gói} mà \textbf{không có bất kỳ va chạm DATA nào}, $CW$ giữ nguyên $31$ trong suốt quá trình chạy.
+
+\paragraph{Nhận xét cơ chế.}
+Khung CTS do nút nhận C phát đóng vai trò quyết định vì nó lan tỏa tới mọi trạm lân cận của C -- bao gồm nút ẩn D vốn mù trước khung RTS của A. Tuy nhiên, mỗi gói dữ liệu nay phải trả thêm phụ phí cố định $T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} \approx 207 + 304 + 20 = 531\,\mu$s (chưa kể trễ lan truyền), làm tổng thời lượng giao dịch dài hơn rõ rệt so với truy nhập cơ bản.
+
+% =====================================================================
+\section{Kịch bản 08 -- Va chạm khung RTS}\label{sec:s08}
+
+\paragraph{Mục đích.}
+Minh họa lợi ích thứ hai của RTS/CTS: khi hai trạm tranh chấp phát đúng cùng lúc, va chạm chỉ làm hỏng khung \textbf{RTS ngắn} ($\approx 207\,\mu$s) thay vì trọn khung DATA dài; cả hai nhanh chóng phát hiện qua hết giờ chờ CTS (\texttt{WAIT CTS}), tăng $CW$ và lần lượt hoàn tất trao đổi bốn bước.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario08\_RTSCollision} (\texttt{seed-set = 0}, giới hạn $30$~ms). A và C cùng gửi $1$ gói tới B lúc $1$~ms, bật \texttt{rtsThreshold = 0B}, bật \texttt{backoffOptimization = true} (kênh đã rỗi lâu nên cả hai phát RTS ngay không backoff) và đặt \texttt{same\allowbreak{}Transmission\allowbreak{}Start\allowbreak{}Time\allowbreak{}Check = "ignore"}.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.84\linewidth,height=0.41\textheight,keepaspectratio]{S08_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S08 (va chạm RTS): hai khung RTS chồng lấn tại B; sau hết giờ chờ CTS, A thắng trước và C hoãn theo RTS/NAV.}
+\label{fig:s08-ladder}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s08-ladder} và nhật ký \texttt{S08.txt}:
+\begin{enumerate}
+  \item $1{,}000$~ms: A và C đồng thời phát khung RTS (tia cam) cho B.
+  \item $1{,}208$~ms: hai khung RTS chồng lấn tại B $\to$ B thu \textbf{hỏng} (\texttt{ERROR}), không phát CTS.
+  \item $1{,}209$~ms: D cũng thu hỏng khung RTS của C.
+  \item $1{,}429$~ms: cả A và C hết giờ chờ CTS $\to$ chuyển sang \texttt{RETRY cw=63}.
+  \item $2{,}267$~ms: A thắng lần phát lại và gửi RTS; $2{,}269$~ms: C nghe thấy A nên đóng băng backoff (\texttt{FREEZE}).
+  \item $2{,}476$~ms: C thu xong RTS của A và chuyển nhãn sang \texttt{NAV} (vẫn đóng băng backoff).
+  \item $2{,}485$~ms: B trả CTS; $2{,}800$~ms: A phát DATA; $3{,}123$~ms: B gửi ACK cho A.
+  \item $4{,}199$~ms: C đếm hết phần backoff còn lại và phát RTS, hoàn tất chuỗi $\text{RTS} \to \text{CTS} \to \text{DATA} \to \text{ACK}$ với B.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Nút đích B nhận đủ \textbf{2/2 gói}; chỉ có $1$ lần va chạm ở khung RTS, không có khung DATA nào bị hỏng.
+
+\paragraph{Nhận xét cơ chế.}
+Tổn thất trực tiếp trên kênh khi va chạm giảm từ thời lượng khung DATA xuống chỉ còn $207\,\mu$s của khung RTS. Trong mô phỏng này, DATA cố tình chọn ngắn ($100$~B $\approx 312\,\mu$s) để thuận tiện quan sát Qtenv, nhưng với khung dữ liệu thực tế $1500$~B (dài vài mili-giây ở tốc độ thấp) thì khoản tiết kiệm thời gian kênh khi va chạm RTS là rất lớn. Khoảng trống khá dài từ $1{,}429$~ms tới $2{,}267$~ms xuất phát từ việc INET 4.7.0 tự đặt NAV theo trường \texttt{Duration} của chính khung RTS vừa phát (thêm $\approx 728\,\mu$s, xem Mục~\ref{sec:gioihan-inet}).
+
+% =====================================================================
+\section{Kịch bản 09 -- Mất ACK và lọc bản trùng}\label{sec:s09}
+
+\paragraph{Mục đích.}
+Minh họa cơ chế truyền tin cậy tầng MAC của 802.11: khi khung DATA đã đến đích thành công nhưng khung ACK phản hồi bị hỏng trên kênh, bên gửi buộc phải phát lại cùng số thứ tự (\texttt{SeqNo}) kèm cờ \texttt{Retry = 1}, còn bên nhận phải phát hiện và loại bỏ bản trùng để ứng dụng chỉ nhận đúng một gói.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario09\_ACKLoss} kế thừa S01 (\texttt{seed-set = 10}, giới hạn $20$~ms). A gửi $1$ gói (\texttt{ACKLoss-A}) cho B lúc $1$~ms. Riêng bộ thu của A được gắn mô hình lỗi \texttt{Ieee80211NistErrorModel} với \texttt{snirOffset = -29.5dB} và \texttt{separateReceptionParts = true} để tạo lỗi hỏng có kiểm soát lên khung ACK đầu tiên từ B mà không ảnh hưởng khung DATA ở B. Ngoài ra, \texttt{PcapRecorder} ghi lại tiêu đề MAC thực tế của A.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\linewidth,height=0.39\textheight,keepaspectratio]{S09_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S09 (mất ACK và lọc bản trùng): DATA lần đầu tới B thành công nhưng ACK hỏng ở A; A phát lại với \texttt{Retry=1}, B lọc bản trùng nhưng vẫn gửi ACK.}
+\label{fig:s09-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s09.png}
+\caption{Qtenv, S09 tại $t = 2{,}257$~ms: ACK của B vẫn đang tới A nhưng A đã thu hỏng phần đầu khung, hết giờ chờ và chuyển sang \texttt{RETRY cw=63}.}
+\label{fig:s09-qtenv}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s09-ladder} và nhật ký \texttt{S09.txt} / \texttt{S09.log}:
+\begin{enumerate}
+  \item $1{,}630$~ms: A phát DATA lần đầu với cờ \texttt{Retry = 0}.
+  \item $1{,}943$~ms: B giải mã thành công khung DATA và giao gói lên tầng ứng dụng; $1{,}953$~ms: B gửi ACK.
+  \item $2{,}146$~ms: A thu \textbf{hỏng} phần mào đầu PHY của ACK; $2{,}164$~ms: A hết giờ chờ ACK $\to$ \texttt{RETRY cw=63}.
+  \item $2{,}608$~ms: A phát lại khung DATA với cùng \texttt{SeqNo} và bật cờ \texttt{retry = true}.
+  \item $2{,}921$~ms: B nhận thành công khung DATA thứ hai nhưng đối chiếu thấy trùng \texttt{SeqNo} nên \textbf{loại bỏ} (log ghi: \texttt{Dropping duplicate}); $2{,}931$~ms: B vẫn gửi trả ACK.
+  \item $3{,}236$~ms: A nhận thành công ACK lần hai và kết thúc giao dịch.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Tầng ứng dụng tại B nhận đúng \textbf{1 gói} (dù tầng MAC tại B nhận thành công $2$ khung DATA). Nhật ký \texttt{S09.log} xác nhận đầy đủ cờ \texttt{retry = true} trên bản phát lại và đúng $1$ thông điệp \texttt{Dropping duplicate}.
+
+\paragraph{Nhận xét cơ chế.}
+Bắt buộc phải có đồng thời hai hành động ở bên nhận khi gặp bản trùng: (i) không chuyển bản sao lên tầng trên để tránh làm sai dữ liệu ứng dụng (đặc biệt với UDP không tự lọc trùng), và (ii) vẫn phải gửi trả ACK, nếu không bên gửi sẽ tiếp tục phát lại tới khi cạn giới hạn thử lại.
+
+% =====================================================================
+\section{Kịch bản 10 -- Hiệu ứng gần--xa (bắt tín hiệu)}\label{sec:s10}
+
+\paragraph{Mục đích.}
+Minh họa tác động của thứ tự đến và chênh lệch công suất thu trong mô hình vô tuyến vật lý SNIR (hiệu ứng bắt tín hiệu -- \emph{capture effect}): máy thu khóa vào tín hiệu tới trước; nếu tín hiệu mạnh tới trước thì giải mã thành công bất chấp nhiễu, còn nếu tín hiệu yếu tới trước thì cả hai khung đều mất.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario10\_NearFar} (\texttt{seed-set = 0}, giới hạn $420$~ms, bật \texttt{backoffOptimization = true}). A (cách B $300$~m, $\tau_{AB} = 1{,}00\,\mu$s) và C (cách B $522$~m, $\tau_{CB} = 1{,}74\,\mu$s) cùng gửi B trong $20$ vòng cách nhau $20$~ms (mỗi vòng $1$ gói/nút). Riêng kịch bản này đặt công suất phát A $= 40$~mW, C $= 10$~mW để tại B tín hiệu A mạnh hơn C $10{,}8$~dB (đồng thời C vẫn đạt $-84{,}4$~dBm $> -85$~dBm nên giải mã được khi không bị nhiễu). C phát lúc $1$~ms, còn A phát trễ một khoảng \texttt{nearFarOffset} nhận hai giá trị nhỏ hơn trễ lan truyền A--C ($1{,}74\,\mu$s) nên A và C không kịp nghe nhau:
 \begin{itemize}
-  \item \textbf{Mất tái sử dụng không gian.} Khi hai trạm phát nghe nhau ($d=200$~m), thông lượng tổng chỉ đạt $27{,}06$~Mbit/s, bằng 55\% so với khi hai cặp độc lập ($48{,}91$~Mbit/s, xấp xỉ gấp đôi thông lượng một cặp ở S1, $2\times24{,}57=49{,}14$~Mbit/s)..
-  \item \textbf{Gần như không có va chạm.} Tỷ lệ thử lại bằng 0, hoặc dưới $10^{-5}$ ($d=350$~m, RTS/CTS bật), ở cả hai khoảng cách, và chỉ số Jain xấp xỉ 1: hai luồng chia đều kênh.
-  \item \textbf{RTS/CTS làm tệ hơn.} Bật RTS/CTS giảm thông lượng tổng 23\% ở $d=200$~m và 22\% ở $d=350$~m.
+  \item \textbf{Lượt a (\texttt{-r 0}, offset $= 0{,}1\,\mu$s):} tín hiệu mạnh của A tới B lúc $1{,}00110$~ms, sớm hơn tín hiệu yếu của C ($1{,}00174$~ms).
+  \item \textbf{Lượt b (\texttt{-r 1}, offset $= 1{,}2\,\mu$s):} tín hiệu yếu của C tới B lúc $1{,}00174$~ms, sớm hơn tín hiệu mạnh của A ($1{,}00220$~ms).
 \end{itemize}
 
-\paragraph{Giải thích.}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{S10_theory.png}
+\caption{Topo và giản đồ ngang của kịch bản S10 (gần--xa): so sánh hai lượt khi tín hiệu mạnh A tới B trước (a) và khi tín hiệu yếu C tới B trước (b).}
+\label{fig:s10-theory}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.94\linewidth,height=0.40\textheight,keepaspectratio]{S10_ladder.png}
+\caption{Giản đồ nguồn--đích hai lượt của kịch bản S10: (a) B bắt tín hiệu A ngay lần đầu, chỉ C phát lại; (b) B khóa vào C nên C hỏng và A bị bỏ qua, cả hai cùng phát lại.}
+\label{fig:s10-ladder}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s10-theory}, Hình~\ref{fig:s10-ladder} và các nhật ký \texttt{S10a.txt}, \texttt{S10b.txt} (vòng đầu tiên):
+\begin{enumerate}
+  \item \textbf{Lượt a (offset $= 0{,}1\,\mu$s):} $1{,}000$~ms C phát; A phát sau $0{,}1\,\mu$s. Tín hiệu A tới B sớm hơn ($\approx 1{,}10\,\mu$s so với $\approx 1{,}74\,\mu$s) nên B khóa vào A.
+  \item $1{,}313$~ms: vì $\mathrm{SNIR} \approx 10{,}8\text{ dB} > 4\text{ dB}$, B thu \textbf{thành công} DATA của A và gửi ACK lúc $1{,}323$~ms.
+  \item $1{,}629$~ms: C nghe xong ACK dành cho A nên chuyển sang \texttt{RETRY cw=63} và phát lại thành công lúc $2{,}859$~ms.
+  \item \textbf{Lượt b (offset $= 1{,}2\,\mu$s):} $1{,}000$~ms C phát; $1{,}001$~ms A phát (trễ $1{,}2\,\mu$s). Tín hiệu yếu của C tới B trước nên B khóa vào C, còn tín hiệu mạnh của A tới sau trở thành nhiễu.
+  \item $1{,}314$~ms: B thu \textbf{hỏng} DATA của C (SNIR âm) và không gửi ACK; khung của A cũng không được thu vì INET không có bắt tín hiệu muộn.
+  \item $1{,}534$~ms: C hết giờ ACK $\to$ \texttt{RETRY cw=63}; $1{,}535$~ms: A hết giờ ACK $\to$ \texttt{RETRY cw=63}.
+  \item $1{,}736$~ms: C phát lại trước; $1{,}738$~ms: A đóng băng backoff (\texttt{FREEZE}).
+  \item $2{,}050$~ms: B thu thành công DATA của C; A thu xong DATA và chuyển sang \texttt{NAV} (vẫn đóng băng); đến $3{,}535$~ms A phát lại thành công.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Ở cả hai lượt, qua $20$ vòng gửi ($20$ gói từ A và $20$ gói từ C), B đều nhận đủ \textbf{40/40 gói}. Tuy nhiên, ở lượt a nút A thành công ngay lần phát đầu (chỉ C phải phát lại), còn ở lượt b cả A và C đều hỏng ở lần đầu và cùng phải phát lại.
+
+\paragraph{Nhận xét cơ chế.}
+Chỉ chênh nhau $1{,}1\,\mu$s về thời điểm khởi phát đã làm đảo ngược hoàn toàn kết cục giải mã tại B. Lượt a cho thấy trong kênh vật lý thật, chồng lấn thời gian không đồng nghĩa với mất sạch cả hai khung (khác với giả thiết va chạm tuyệt đối của mô hình đĩa đơn vị). Lượt b minh họa rõ giới hạn không hỗ trợ bắt tín hiệu muộn (\emph{late capture}) của INET 4.7.0. Ngoài ra, vì A phát $40$~mW nên ở lượt b nút D cảm nhận được năng lượng của A (nhãn \texttt{BUSY} lúc $3{,}539$~ms) dù không giải mã được, còn C phát $10$~mW nên tia của C không còn tới D.
+
+% =====================================================================
+\section{Kịch bản 11 -- Trễ lan truyền}\label{sec:s11}
+
+\paragraph{Mục đích.}
+Giải thích vì sao cảm nhận sóng mang vẫn có thể bỏ sót va chạm dù mọi nút đều nằm trong tầm nghe nhau: sóng vô tuyến cần một khoảng trễ lan truyền hữu hạn $\tau = d / c$ để đi từ nút phát tới nút nghe, tạo thành một ``cửa sổ dễ tổn thương'' ngắn.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario11\_PropagationDelay} (\texttt{seed-set = 0}, giới hạn $30$~ms, bật \texttt{backoffOptimization = true}, vận tốc lan truyền thật $c = 299\,792\,458$~m/s). A phát $1$ gói cho B lúc $1$~ms; C có $1$ gói cho B sau A một khoảng $\delta$, với hai lượt thử xung quanh trễ lan truyền giữa A và C ($\tau_{AC} \approx 1{,}74\,\mu$s cho khoảng cách $522$~m):
 \begin{itemize}
-  \item \textbf{Vì sao mất 45\%.} CSMA/CA chỉ cảm nhận kênh \emph{tại bên phát}. staC thấy staB đang phát nên hoãn, dù sinkC không hề bị ảnh hưởng. Hai cặp phải chia nhau một kênh như thể là hai trạm trong cùng một ô, nên thông lượng tổng chỉ nhỉnh hơn một cặp đơn lẻ.
-  \item \textbf{Vì sao vẫn cao hơn S1 với $N=2$.} Khi hai bộ đếm về 0 cùng một khe, staB và staC cùng phát nhưng mỗi nút thu chỉ nghe được trạm phát của mình, nên cả hai khung đều thành công. Không có va chạm thực sự nào, nên thông lượng ($27{,}06$~Mbit/s) cao hơn S1 với $N=2$ ($25{,}19$~Mbit/s).
-  \item \textbf{Vì sao RTS/CTS không giúp được.} staC nghe RTS của staB và đặt NAV cho cả lần trao đổi, nên vẫn bị chặn như khi không có RTS/CTS, mà mỗi khung còn phải trả thêm phụ phí RTS/CTS. Về lý thuyết, nút nghe được RTS nhưng không nghe được CTS có thể phát song song, nhưng 802.11 không cho phép, vì nếu hai lần trao đổi lệch nhau thì ACK của sinkC trả về staC có thể bị chính DATA của staB làm hỏng (staB cách staC 200~m): nút lộ trở thành nút ẩn đối với ACK. Chỉ khi hai lần trao đổi bắt đầu cùng một khe, như đã nói ở trên, cả hai mới cùng thành công.
+  \item \textbf{Lượt a (\texttt{-r 0}, $\delta = 1\,\mu\text{s} < \tau_{AC}$):} sóng của A chưa kịp tới C khi C kiểm tra kênh.
+  \item \textbf{Lượt b (\texttt{-r 1}, $\delta = 10\,\mu\text{s} > \tau_{AC}$):} sóng của A đã tới C trước khi gói của C đến.
 \end{itemize}
 
-\section{Tổng hợp}
-\begin{table}[H]
+\begin{figure}[!htb]
 \centering
-\caption{Tóm tắt kết luận theo kịch bản.}\label{tab:tomtat}
-\small
-\begin{tabular}{p{2.2cm}p{11.5cm}}
-\toprule
-Kịch bản & Kết quả chính\\
-\midrule
-S1 & Thông lượng bão hòa giảm 30\% khi $N$ tăng từ 2 lên 50. Tỷ lệ thử lại khớp $p$ của Bianchi (sai lệch $\le 0{,}015$); thông lượng khớp biến thể EIFS trong khoảng 2{,}6\%.\\
-S2 & Điểm bão hòa của $N=10$ nằm ở 22{,}5~Mbit/s. Vượt điểm này, PDR giảm và trễ tăng khoảng 100 lần.\\
-S3 & $CW_{\min}$ tối ưu tăng theo $N$ (31, 127, $\ge$255 cho $N=5,20,50$), đúng như mô hình dự đoán. Chọn đúng $CW$ tăng thông lượng tới 32\%.\\
-S4 & Khi không có nút ẩn, RTS/CTS chỉ tốn phụ phí với gói $\le$1000~B và hòa ở 1500~B.\\
-S5 & Với nút ẩn, RTS/CTS giảm va chạm, trễ và số gói bị bỏ, nhưng ở 54~Mbit/s không tăng được thông lượng tổng khi quá tải. Trạm không bị ẩn chiếm phần lớn kênh.\\
-S6 & Với nút lộ, CSMA/CA bắt hai cặp độc lập phát lần lượt: thông lượng tổng chỉ $27{,}06$ thay vì $48{,}91$~Mbit/s (mất 45\%). Bật RTS/CTS không khắc phục mà còn giảm thêm, xuống $20{,}75$~Mbit/s.\\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.94\linewidth,height=0.40\textheight,keepaspectratio]{S11_ladder.png}
+\caption{Giản đồ nguồn--đích hai lượt của kịch bản S11 (trễ lan truyền): (a) $\delta=1\,\mu\text{s}<\tau$ gây va chạm tại B; (b) $\delta=10\,\mu\text{s}>\tau$ nên C nghe kịp A và hoãn.}
+\label{fig:s11-ladder}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng.}
+Theo Hình~\ref{fig:s11-ladder} và các nhật ký \texttt{S11a.txt}, \texttt{S11b.txt}:
+\begin{enumerate}
+  \item \textbf{Lượt a ($\delta = 1\,\mu$s):} $1{,}000$~ms A phát; $1{,}001$~ms C phát vì sóng từ A chưa tới C ($1\,\mu\text{s} < 1{,}74\,\mu$s).
+  \item $1{,}313$~ms: B thu \textbf{hỏng} DATA của A; $1{,}315$~ms: D thu hỏng DATA của C.
+  \item $1{,}534$~ms: A hết giờ ACK $\to$ \texttt{RETRY cw=63}; $1{,}535$~ms: C hết giờ ACK $\to$ \texttt{RETRY cw=63}.
+  \item $1{,}736$~ms: A phát lại trước; $1{,}738$~ms: C nghe A và đóng băng backoff (\texttt{FREEZE}).
+  \item $2{,}049$~ms: B thu thành công DATA của A; $2{,}050$~ms: C thu xong DATA của A và chuyển sang \texttt{NAV}; đến $3{,}135$~ms C phát lại và được B xác nhận thành công.
+  \item \textbf{Lượt b ($\delta = 10\,\mu$s):} $1{,}000$~ms A phát; đến $1{,}010$~ms gói của C đến khi sóng A đã tới C từ $1{,}00174$~ms $\to$ C lập tức chuyển sang \texttt{BUSY} (hoãn).
+  \item $1{,}313$~ms: B thu thành công DATA của A; $1{,}323$~ms: B gửi ACK cho A.
+  \item $1{,}629$~ms: C thu xong ACK, chờ $\mathrm{DIFS} = 50\,\mu$s và rút $0$ khe backoff.
+  \item $1{,}679$~ms: C phát DATA ngay sau DIFS; $1{,}992$~ms: B thu thành công và gửi ACK cho C lúc $2{,}002$~ms.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Cả hai lượt nút đích B đều nhận đủ \textbf{2/2 gói}: lượt a phải trải qua $1$ lần va chạm và phát lại, còn lượt b hoàn toàn sạch va chạm.
+
+\paragraph{Nhận xét cơ chế.}
+So sánh trực tiếp hai lượt chứng minh nguyên nhân vật lý khiến chuẩn IEEE 802.11b phải quy định khe thời gian $\sigma = 20\,\mu$s lớn hơn đáng kể trễ lan truyền tối đa trong vùng phủ (cộng thêm trễ chuyển mạch và CCA): nhờ $\sigma \gg \tau$, hai nút rút khác số khe backoff chắc chắn cách nhau ít nhất một khoảng lớn hơn $\tau$ để nút phát sau kịp cảm nhận sóng của nút phát trước.
+
+% =====================================================================
+\section{Kịch bản 12 -- Tải nặng và nhiều nguồn (kèm nút ẩn)}\label{sec:s12}
+
+\paragraph{Mục đích.}
+Quan sát CSMA/CA hoạt động liên tục dưới tải nặng với nhiều nguồn đồng thời gửi về cùng một đích C: thấy rõ sự phối hợp luân phiên giữa hai nút nghe nhau (A và B), sự leo thang cửa sổ $CW$ khi va chạm lặp lại, và tác động nghiêm trọng của nút ẩn D phát đè lên cả A lẫn B.
+
+\paragraph{Cấu hình.}
+Cấu hình \texttt{Scenario12\_Saturation} (thời gian mô phỏng $5$~s, bỏ $0{,}5$~s khởi động, đo trong $4{,}5$~s, tắt RTS/CTS, đặt \texttt{sameTransmissionStartTimeCheck = "ignore"}). Kịch bản quét $3$ mức số nguồn (\texttt{senders} $\in \{1, 2, 3\}$ tương ứng A; A+B; A+B+D cùng gửi tới C, khởi phát tại $1$, $2$, $3$~ms) $\times$ $4$ mức tải mỗi nguồn với khoảng đến phân bố mũ (\texttt{low}: $40$~ms $\approx 0{,}02$~Mbit/s; \texttt{medium}: $10$~ms $\approx 0{,}08$~Mbit/s; \texttt{high}: $5$~ms $\approx 0{,}16$~Mbit/s; \texttt{saturated}: $0{,}5$~ms $\approx 1{,}6$~Mbit/s) $\times$ $3$ lần lặp (\texttt{seed-set} $= 0, 1, 2$), tổng cộng $36$ lượt chạy. Lượt minh họa diễn biến trong Qtenv và \texttt{S12.txt} là lượt \texttt{-r 33} ($3$ nguồn A, B, D ở mức tải bão hòa, \texttt{repetition = 0}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{S12_theory.png}
+\caption{Topo và giản đồ ngang của kịch bản S12 (tải nặng): A và B nghe nhau nên luân phiên; nút ẩn D liên tục phát đè lên A hoặc B gây va chạm tại C.}
+\label{fig:s12-theory}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.86\linewidth,height=0.41\textheight,keepaspectratio]{S12_ladder.png}
+\caption{Giản đồ nguồn--đích của kịch bản S12 (lượt minh họa \texttt{-r 33}): minh họa va chạm lặp lại giữa D với A và B khiến $CW$ của D tăng lên $127$.}
+\label{fig:s12-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s12.png}
+\caption{Qtenv, S12 (lượt 33) tại $t = 3{,}550$~ms: A không nghe thấy D nên phát DATA khi DATA của nút ẩn D đang tới C; hai khung chồng lấn, C báo \texttt{ERROR}; B đóng băng backoff.}
+\label{fig:s12-qtenv}
+\end{figure}
+
+\paragraph{Diễn biến mô phỏng (lượt \texttt{-r 33}, 5~ms đầu).}
+Theo Hình~\ref{fig:s12-theory}, Hình~\ref{fig:s12-ladder} và nhật ký \texttt{S12.txt}:
+\begin{enumerate}
+  \item $1{,}470$~ms: A phát DATA cho C; $1{,}794$~ms: C gửi ACK.
+  \item $2{,}000$~ms: gói của B đến khi B đang ở trạng thái \texttt{NAV} (tới $2{,}097$~ms).
+  \item $2{,}097$~ms: NAV của B hết nhưng B vẫn đang nghe ACK từ C $\to$ \texttt{BUSY}.
+  \item $2{,}099$~ms: B thu xong ACK, chờ DIFS cộng $19$ khe backoff ($50 + 19\times 20 = 430\,\mu$s).
+  \item $2{,}529$~ms: B phát DATA cho C; $2{,}530$~ms: A đang backoff nên lập tức đóng băng (\texttt{FREEZE}).
+  \item $2{,}842$~ms: A thu xong DATA của B và chuyển sang \texttt{NAV} (vẫn đóng băng backoff).
+  \item $3{,}230$~ms: D phát DATA đầu tiên (\texttt{SourceD-0}); $3{,}249$~ms: A không nghe thấy D nên cũng phát DATA $\to$ hai khung chồng lấn tại C.
+  \item $3{,}544$~ms: C thu \textbf{hỏng} DATA của D; $3{,}562$~ms: B thu xong DATA của A và chuyển từ \texttt{FREEZE} sang \texttt{NAV}.
+  \item $3{,}764$~ms: D hết giờ ACK $\to$ \texttt{RETRY cw=63}; $3{,}783$~ms: A hết giờ ACK $\to$ \texttt{RETRY cw=63}.
+  \item $4{,}006$~ms: B phát DATA; $4{,}166$~ms: D phát lại (không nghe B) $\to$ $4{,}320$~ms C thu \textbf{hỏng} DATA của B.
+  \item $4{,}540$~ms: B hết giờ ACK $\to$ \texttt{RETRY cw=63}; $4{,}700$~ms: D tiếp tục hết giờ ACK và tăng cửa sổ lên \texttt{RETRY cw=127}.
+  \item $4{,}763$~ms: A phát lại thành công và đặt lại $CW=31$; trong phần tiếp theo của đoạn log, D vẫn tiếp tục phát đè lên A hoặc B và tăng $CW$ tới $255$, hầu như không thể chèn được gói thành công.
+\end{enumerate}
+
+\paragraph{Kết quả.}
+Ở riêng lượt minh họa \texttt{-r 33}, trong $4{,}5$~s đo ổn định, nút đích C nhận tổng cộng \textbf{4812 gói}, nhưng phân bố cực kỳ chênh lệch: A thành công $2372$ gói, B thành công $2374$ gói, còn nút ẩn D chỉ thành công \textbf{66 gói}. Số liệu trung bình trên đầy đủ $36$ lượt (\texttt{S12\_saturation.dat}) được phân tích chi tiết kèm đồ thị ở Chương~\ref{chap:danhgia}.
+
+\paragraph{Nhận xét cơ chế.}
+S12 tổng hợp gần như toàn bộ các cơ chế đã khảo sát ở S01--S11 trong cùng một phiên chạy: A và B phối hợp nhịp nhàng nhờ cảm nhận sóng mang, đóng băng backoff và NAV nên hầu như không va chạm với nhau; ngược lại, D bị mù trước cả A lẫn B nên liên tục phát đè, bị kéo vào vòng xoáy nhân đôi $CW$ liên tiếp và rơi vào trạng thái đói kênh nghiêm trọng khi không bật RTS/CTS.
