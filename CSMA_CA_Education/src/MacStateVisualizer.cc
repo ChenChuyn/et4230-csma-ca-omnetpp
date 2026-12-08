@@ -109,7 +109,8 @@ class MacStateVisualizer : public cSimpleModule, public cListener
     std::string labelFor(const NodeState& s) const {
         if (s.transmitting) return "TRANSMITTING";
         if (s.errorUntil > simTime()) return "COLLISION/RX ERROR";
-        if (s.frozen) return "BACKOFF FREEZE";
+        // NAV is the real reason a frozen node waits once the frame it heard has ended (S02, S08).
+        if (s.frozen) return s.navEnd > simTime() ? "NAV WAIT" : "BACKOFF FREEZE";
         // Nút đang chờ truyền lại: báo truyền lại trước NAV (INET đặt NAV cả theo khung của chính nút).
         if (s.retry && s.reception != IRadio::RECEPTION_STATE_RECEIVING) return "RETRANSMISSION";
         if (!s.waitingFor.empty() && s.reception != IRadio::RECEPTION_STATE_RECEIVING) return s.waitingFor;

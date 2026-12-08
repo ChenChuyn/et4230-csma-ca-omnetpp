@@ -14,7 +14,7 @@ S02 Scenario02_BusyChannel 0 20ms
 S03 Scenario03_RandomBackoff 0 20ms
 S04 Scenario04_Collision 0 25ms
 S05 Scenario05_HiddenTerminal 0 12ms
-S06 Scenario06_ExposedTerminal 0 9ms
+S06 Scenario06_ExposedTerminal 0 10ms
 S07 Scenario07_RTS_CTS 0 12ms
 S08 Scenario08_RTSCollision 0 20ms
 S09 Scenario09_ACKLoss 0 20ms

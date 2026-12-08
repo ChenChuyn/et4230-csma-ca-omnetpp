@@ -6,7 +6,7 @@ Thấy RTS/CTS giải quyết nút ẩn của S05: nút ẩn D nghe **CTS** củ
 ## 2. Topo và luồng gửi
 Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe nhau (700 m); D cách A, B ≈ 1210 m nên **không nghe A, B**.
 
-- Giống S05: A gửi C (1 ms), D gửi C (1,8 ms); A, D không nghe nhau.
+- Như S05: A gửi C (từ 1 ms), D gửi C; mỗi nút gửi 3 gói, cách nhau 3 ms; A, D không nghe nhau. Gói đầu của D đến lúc 1,8 ms, đúng lúc C đang trả CTS cho A.
 - Bật RTS/CTS cho mọi khung DATA.
 
 ## 3. Cơ chế CSMA/CA
@@ -30,18 +30,20 @@ Thời điểm lấy từ log mô phỏng thật (`results/timelines/`).
 2. 1,569 ms: C trả CTS (tia tím tới A, B và **D**).
 3. 1,800 ms: gói của D đến khi D đang nghe CTS → hoãn.
 4. 1,875 ms: D thu xong CTS → **NAV** tới hết trao đổi của A.
-5. 1,884 ms: A phát DATA; 4,334 ms C thu thành công; 4,344 ms C gửi ACK.
-6. 4,701 ms: hết NAV, D gửi RTS; 4,920 ms C trả CTS; 5,236 ms D phát DATA; 7,697 ms C ACK cho D.
+5. 1,884 ms: A phát DATA; 2,198 ms C thu thành công; 2,208 ms C gửi ACK.
+6. 2,511 ms: NAV của D hết; D vẫn đang nghe ACK nên chưa đếm backoff.
+7. 2,515 ms: D thu xong ACK, chờ DIFS với backoff 0 khe.
+8. 2,565 ms: D gửi RTS; 2,784 ms C trả CTS; 3,100 ms D phát DATA; 3,425 ms C ACK cho D.
 
 ## 6. Quan sát trong Qtenv
-Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY.
+Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY. NAV (cam đậm) ưu tiên hơn FREEZE khi backoff đang đóng băng mà NAV còn hiệu lực. FREEZE chỉ hiện khi backoff đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết.
 
 - Đủ 4 màu tia: cam (RTS), tím (CTS), xanh dương (DATA), xanh lá (ACK).
 - D đổi sang NAV ngay sau tia tím của C.
 - Không còn tia đỏ ở C như S05.
 
 ## 7. Cách chạy
-Nhấp đúp trong thư mục `chay_kich_ban\`: `S07_RTS_CTS.cmd`, rồi bấm **Run** trong Qtenv. Hoặc dùng `./run.sh Qtenv Scenario07_RTS_CTS`.
+Nhấp đúp trong thư mục `chay_kich_ban\`: `S07_RTS_CTS.cmd`, rồi bấm **Run** trong Qtenv. Lệnh cơ bản: `./run.sh Qtenv Scenario07_RTS_CTS`; thêm `-r 33` cho S12, `-r 0`/`-r 1` cho lượt a/b của S10 và S11.
 
 ## 8. Câu hỏi
 1. Vì sao CTS quan trọng hơn RTS trong việc chống nút ẩn?

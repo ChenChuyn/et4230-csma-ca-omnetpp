@@ -6,7 +6,7 @@ Thấy một lần truy nhập kênh trọn vẹn khi không ai tranh chấp: DI
 ## 2. Topo và luồng gửi
 Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe nhau (700 m); D cách A, B ≈ 1210 m nên **không nghe A, B**.
 
-- A gửi 1 gói (500 B) cho B lúc 1 ms. C, D không gửi.
+- A gửi 1 gói (100 B) cho B lúc 1 ms. C, D không gửi.
 - C nghe được cả A và B; D ở ngoài tầm, không nghe thấy gì.
 
 ## 3. Cơ chế CSMA/CA
@@ -19,7 +19,7 @@ Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe 
 ## 4. Giản đồ lý thuyết
 ![Giản đồ S01](img/S01_theory.png)
 
-*A rút 15 khe; C nghe DATA và ACK nên đặt NAV; D không biết gì về cuộc trao đổi. Trục thời gian là sơ đồ, không theo tỉ lệ.*
+*A rút 15 khe; C nghe DATA nên đặt NAV tới hết ACK; D không biết gì về cuộc trao đổi. Trục thời gian là sơ đồ, không theo tỉ lệ.*
 
 **Giản đồ nguồn–đích (cột dọc):** mỗi nút một cột, thời gian chạy từ trên xuống. Mỗi khung là một dải xiên từ bên phát sang bên nhận (màu như tia trong Qtenv), độ xiên tượng trưng trễ lan truyền; DIFS, SIFS, backoff, NAV là ô nhỏ bám bên cột; dải đỏ có dấu × là khung bị thu hỏng.
 
@@ -29,21 +29,21 @@ Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe 
 Thời điểm lấy từ log mô phỏng thật (`results/timelines/`).
 1. 1,000 ms: gói đến A, kênh rỗi → A chờ DIFS + backoff (nhãn BACKOFF).
 2. 1,350 ms: A hết 50 µs DIFS + 15 khe × 20 µs, bắt đầu phát DATA (tia xanh dương tới B và C, tia tới B dày).
-3. ≈ 1,351 ms: B và C bắt đầu thu (RX). D không nhận được gì.
-4. 3,798 ms: A phát xong (DATA dài ≈ 2,45 ms), chuyển sang WAIT ACK.
-5. 3,799 ms: B thu thành công; C thu xong DATA và đặt NAV.
-6. 3,809 ms: sau SIFS, B phát ACK (tia xanh lá tới A và C).
-7. 4,114 ms: A nhận ACK → kết thúc, A về rỗi.
+3. 1,351 ms: B bắt đầu thu (RX); 1,352 ms C bắt đầu thu. D không nhận được gì.
+4. 1,662 ms: A phát xong (DATA dài ≈ 312 µs), chuyển sang WAIT ACK.
+5. 1,663 ms: B thu thành công; 1,664 ms C thu xong DATA và đặt NAV.
+6. 1,673 ms: sau SIFS, B phát ACK (tia xanh lá tới A và C).
+7. 1,978 ms: A nhận ACK → kết thúc, A về rỗi.
 
 ## 6. Quan sát trong Qtenv
-Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY.
+Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY. NAV (cam đậm) ưu tiên hơn FREEZE khi backoff đang đóng băng mà NAV còn hiệu lực. FREEZE chỉ hiện khi backoff đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết.
 
 - Tia DATA của A chỉ tới B và C, không tới D.
 - C đổi sang NAV sau khi nghe DATA.
 - Khoảng trống rất ngắn (10 µs) giữa DATA và ACK chính là SIFS.
 
 ## 7. Cách chạy
-Nhấp đúp trong thư mục `chay_kich_ban\`: `S01_IdleChannel.cmd`, rồi bấm **Run** trong Qtenv. Hoặc dùng `./run.sh Qtenv Scenario01_IdleChannel`.
+Nhấp đúp trong thư mục `chay_kich_ban\`: `S01_IdleChannel.cmd`, rồi bấm **Run** trong Qtenv. Lệnh cơ bản: `./run.sh Qtenv Scenario01_IdleChannel`; thêm `-r 33` cho S12, `-r 0`/`-r 1` cho lượt a/b của S10 và S11.
 
 ## 8. Câu hỏi
 1. Tại sao B chỉ chờ SIFS mà không chờ DIFS trước khi gửi ACK?

@@ -27,20 +27,25 @@ Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe 
 ## 5. Mô phỏng chạy lần lượt
 Thời điểm lấy từ log mô phỏng thật (`results/timelines/`).
 1. **Lượt a (δ = 1 µs):** 1,000 ms A phát; 1,001 ms C phát (sóng A chưa tới C).
-2. 3,449 ms: B thu **hỏng**; 3,670 ms A, C hết giờ ACK → RETRY cw=63.
-3. 3,872 ms: A phát lại (C đóng băng); 6,321 ms B nhận A; 7,807 ms C phát lại.
-4. **Lượt b (δ = 10 µs):** 1,000 ms A phát; 1,010 ms gói của C đến, kênh đã bận → C **BUSY**.
-5. 3,449 ms: B nhận A; 3,459 ms B gửi ACK.
-6. 3,815 ms: C phát DATA sau DIFS; 6,264 ms B nhận C, 6,274 ms gửi ACK.
+2. 1,313 ms: B thu **hỏng** DATA của A.
+3. 1,315 ms: D thu hỏng DATA của C.
+4. 1,534 ms: A hết giờ ACK → RETRY cw=63.
+5. 1,535 ms: C hết giờ ACK → RETRY cw=63.
+6. 1,736 ms: A phát lại; 1,738 ms C đóng băng backoff (FREEZE).
+7. 2,049 ms: B nhận DATA của A; 2,050 ms C thu xong DATA và chuyển sang NAV; 3,135 ms C phát lại.
+8. **Lượt b (δ = 10 µs):** 1,000 ms A phát; 1,010 ms gói của C đến, kênh đã bận → C **BUSY**.
+9. 1,313 ms: B nhận A; 1,323 ms B gửi ACK.
+10. 1,629 ms: C thu xong ACK, chờ DIFS và rút 0 khe.
+11. 1,679 ms: C phát DATA ngay sau DIFS; 1,992 ms B nhận C, 2,002 ms gửi ACK.
 
 ## 6. Quan sát trong Qtenv
-Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY.
+Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY. NAV (cam đậm) ưu tiên hơn FREEZE khi backoff đang đóng băng mà NAV còn hiệu lực. FREEZE chỉ hiện khi backoff đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết.
 
 - Lượt a: tia của C xuất phát khi tia của A còn chưa chạm C.
 - Lượt b: C đổi sang BUSY ngay khi gói đến.
 
 ## 7. Cách chạy
-Nhấp đúp trong thư mục `chay_kich_ban\`: `S11a_PropagationDelay_1us.cmd` (δ = 1 µs), `S11b_PropagationDelay_10us.cmd` (δ = 10 µs), rồi bấm **Run** trong Qtenv. Hoặc dùng `./run.sh Qtenv Scenario11_PropagationDelay`.
+Nhấp đúp trong thư mục `chay_kich_ban\`: `S11a_PropagationDelay_1us.cmd` (δ = 1 µs), `S11b_PropagationDelay_10us.cmd` (δ = 10 µs), rồi bấm **Run** trong Qtenv. Lệnh cơ bản: `./run.sh Qtenv Scenario11_PropagationDelay`; thêm `-r 33` cho S12, `-r 0`/`-r 1` cho lượt a/b của S10 và S11.
 
 ## 8. Câu hỏi
 1. Nếu khoảng cách A–C tăng gấp đôi thì τ bằng bao nhiêu?

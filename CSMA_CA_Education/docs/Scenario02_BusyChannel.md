@@ -6,7 +6,7 @@ Thấy quy tắc *nghe trước khi nói*: nút có gói khi kênh đang bận p
 ## 2. Topo và luồng gửi
 Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe nhau (700 m); D cách A, B ≈ 1210 m nên **không nghe A, B**.
 
-- A gửi B lúc 1 ms; C gửi B lúc 2 ms (khi A đang phát).
+- A gửi B lúc 1 ms; C gửi B lúc 1,4 ms (khi A đang phát).
 - A, B, C nghe nhau. D chỉ nghe C.
 
 ## 3. Cơ chế CSMA/CA
@@ -27,23 +27,25 @@ Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe 
 ## 5. Mô phỏng chạy lần lượt
 Thời điểm lấy từ log mô phỏng thật (`results/timelines/`).
 1. 1,230 ms: A (backoff 9 khe) phát DATA cho B.
-2. 2,000 ms: gói của C đến, kênh bận → C **BUSY** (hoãn).
-3. 3,679 ms: B thu xong DATA của A; C đặt NAV vì nghe DATA.
-4. 3,689 ms: B gửi ACK; 3,994 ms A nhận ACK.
-5. 3,995 ms: kênh rỗi, C bắt đầu DIFS + backoff (20 khe).
-6. 4,445 ms: C phát DATA cho B (tia tới A, B và cả D).
-7. 6,894 ms: B thu thành công; D cũng nghe DATA của C và đặt NAV. 6,904 ms B gửi ACK cho C.
+2. 1,400 ms: gói của C đến, kênh bận → C **BUSY** (hoãn).
+3. 1,543 ms: B thu xong DATA của A; 1,544 ms C thu xong DATA, đặt NAV và đóng băng backoff (nhãn NAV).
+4. 1,553 ms: B gửi ACK; 1,858 ms A nhận ACK.
+5. 1,859 ms: kênh rỗi, C bắt đầu DIFS + backoff (20 khe).
+6. 2,309 ms: C phát DATA cho B (tia tới A, B và cả D).
+7. 2,622 ms: B thu thành công DATA của C.
+8. 2,623 ms: D thu xong DATA của C và đặt NAV.
+9. 2,632 ms: B gửi ACK cho C; 2,938 ms C nhận ACK.
 
 ## 6. Quan sát trong Qtenv
-Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY.
+Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY. NAV (cam đậm) ưu tiên hơn FREEZE khi backoff đang đóng băng mà NAV còn hiệu lực. FREEZE chỉ hiện khi backoff đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết.
 
 - C hiện BUSY trong lúc tia DATA của A còn đang chạy.
 - DATA của C có tia tới D, còn DATA của A thì không.
 
 ## 7. Cách chạy
-Nhấp đúp trong thư mục `chay_kich_ban\`: `S02_BusyChannel.cmd`, rồi bấm **Run** trong Qtenv. Hoặc dùng `./run.sh Qtenv Scenario02_BusyChannel`.
+Nhấp đúp trong thư mục `chay_kich_ban\`: `S02_BusyChannel.cmd`, rồi bấm **Run** trong Qtenv. Lệnh cơ bản: `./run.sh Qtenv Scenario02_BusyChannel`; thêm `-r 33` cho S12, `-r 0`/`-r 1` cho lượt a/b của S10 và S11.
 
 ## 8. Câu hỏi
-1. Vì sao C không phát ngay khi gói đến lúc 2 ms?
+1. Vì sao C không phát ngay khi gói đến lúc 1,4 ms?
 2. D có biết A đang phát không? Vì sao?
 3. Sau khi kênh rỗi, tại sao C vẫn phải chờ backoff chứ không phát ngay?

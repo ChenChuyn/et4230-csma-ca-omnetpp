@@ -1,7 +1,7 @@
-      0.00 us  B state IDLE (cw=31)
-      0.00 us  C state IDLE (cw=31)
-      0.00 us  D state IDLE (cw=31)
       0.00 us  A state IDLE (cw=31)
+      0.00 us  C state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+      0.00 us  D state IDLE (cw=31)
    1000.00 us  A state DIFS+BACKOFF (cw=31)
    1000.00 us  A state IDLE (cw=31)
    1000.00 us  A radio Transmission started Propagation-A-0
@@ -9,47 +9,47 @@
    1001.00 us  B state RECEIVING (cw=31)
    1001.74 us  C state RECEIVING (cw=31)
    1010.00 us  C state CHANNEL BUSY/DEFER (cw=31)
-   3448.00 us  A state WAIT ACK (cw=31)
-   3449.00 us  B radio Reception ended: successfully Propagation-A-0
-   3449.00 us  B state IDLE (cw=31)
-   3449.74 us  C radio Reception ended: successfully Propagation-A-0
-   3449.74 us  C state RECEIVING (cw=31)
-   3449.74 us  C state DIFS+BACKOFF (cw=31)
-   3449.74 us  C state NAV WAIT (cw=31)
-   3459.00 us  B radio Transmission started WlanAck
-   3459.00 us  B state TRANSMITTING (cw=31)
-   3460.00 us  A state RECEIVING (cw=31)
-   3763.00 us  B state IDLE (cw=31)
-   3763.74 us  C state CHANNEL BUSY/DEFER (cw=31)
-   3764.00 us  A radio Reception ended: successfully WlanAck
-   3764.00 us  A state WAIT ACK (cw=31)
-   3764.00 us  A state IDLE (cw=31)
-   3764.74 us  C radio Reception ended: successfully WlanAck
-   3764.74 us  C state RECEIVING (cw=31)
-   3764.74 us  C state DIFS+BACKOFF (cw=31)
-   3814.74 us  C state IDLE (cw=31)
-   3814.74 us  C radio Transmission started Propagation-C-0
-   3814.74 us  C state TRANSMITTING (cw=31)
-   3816.48 us  A state RECEIVING (cw=31)
-   3816.48 us  B state RECEIVING (cw=31)
-   3817.08 us  D state RECEIVING (cw=31)
-   6262.74 us  C state WAIT ACK (cw=31)
-   6264.48 us  A radio Reception ended: successfully Propagation-C-0
-   6264.48 us  A state IDLE (cw=31)
-   6264.48 us  B radio Reception ended: successfully Propagation-C-0
-   6264.48 us  B state IDLE (cw=31)
-   6264.48 us  A state NAV WAIT (cw=31)
-   6265.08 us  D radio Reception ended: successfully Propagation-C-0
-   6265.08 us  D state IDLE (cw=31)
-   6265.08 us  D state NAV WAIT (cw=31)
-   6274.48 us  B radio Transmission started WlanAck
-   6274.48 us  B state TRANSMITTING (cw=31)
-   6275.48 us  A state RECEIVING (cw=31)
-   6276.22 us  C state RECEIVING (cw=31)
-   6578.48 us  B state IDLE (cw=31)
-   6579.08 us  D state IDLE (cw=31)
-   6579.48 us  A radio Reception ended: successfully WlanAck
-   6579.48 us  A state IDLE (cw=31)
-   6580.22 us  C radio Reception ended: successfully WlanAck
-   6580.22 us  C state WAIT ACK (cw=31)
-   6580.22 us  C state IDLE (cw=31)
+   1312.00 us  A state WAIT ACK (cw=31)
+   1313.00 us  B radio Reception ended: successfully Propagation-A-0
+   1313.00 us  B state IDLE (cw=31)
+   1313.74 us  C radio Reception ended: successfully Propagation-A-0
+   1313.74 us  C state RECEIVING (cw=31)
+   1313.74 us  C state DIFS+BACKOFF (cw=31)
+   1313.74 us  C state NAV WAIT (cw=31)
+   1323.00 us  B radio Transmission started WlanAck
+   1323.00 us  B state TRANSMITTING (cw=31)
+   1324.00 us  A state RECEIVING (cw=31)
+   1627.00 us  B state IDLE (cw=31)
+   1627.74 us  C state CHANNEL BUSY/DEFER (cw=31)
+   1628.00 us  A radio Reception ended: successfully WlanAck
+   1628.00 us  A state WAIT ACK (cw=31)
+   1628.00 us  A state IDLE (cw=31)
+   1628.74 us  C radio Reception ended: successfully WlanAck
+   1628.74 us  C state RECEIVING (cw=31)
+   1628.74 us  C state DIFS+BACKOFF (cw=31)
+   1678.74 us  C state IDLE (cw=31)
+   1678.74 us  C radio Transmission started Propagation-C-0
+   1678.74 us  C state TRANSMITTING (cw=31)
+   1680.48 us  A state RECEIVING (cw=31)
+   1680.48 us  B state RECEIVING (cw=31)
+   1681.08 us  D state RECEIVING (cw=31)
+   1990.74 us  C state WAIT ACK (cw=31)
+   1992.48 us  A radio Reception ended: successfully Propagation-C-0
+   1992.48 us  A state IDLE (cw=31)
+   1992.48 us  B radio Reception ended: successfully Propagation-C-0
+   1992.48 us  B state IDLE (cw=31)
+   1992.48 us  A state NAV WAIT (cw=31)
+   1993.08 us  D radio Reception ended: successfully Propagation-C-0
+   1993.08 us  D state IDLE (cw=31)
+   1993.08 us  D state NAV WAIT (cw=31)
+   2002.48 us  B radio Transmission started WlanAck
+   2002.48 us  B state TRANSMITTING (cw=31)
+   2003.48 us  A state RECEIVING (cw=31)
+   2004.22 us  C state RECEIVING (cw=31)
+   2306.48 us  B state IDLE (cw=31)
+   2307.08 us  D state IDLE (cw=31)
+   2307.48 us  A radio Reception ended: successfully WlanAck
+   2307.48 us  A state IDLE (cw=31)
+   2308.22 us  C radio Reception ended: successfully WlanAck
+   2308.22 us  C state WAIT ACK (cw=31)
+   2308.22 us  C state IDLE (cw=31)

@@ -4,7 +4,7 @@ cột nhận; độ xiên tượng trưng cho trễ lan truyền. DIFS, SIFS, ba
 Trình tự như giản đồ ngang (theory_figs.py), lấy theo log mô phỏng (results/timelines/*.txt); thời gian là sơ đồ.
 Chạy tại thư mục project:  python analysis/ladder_figs.py  -> docs/img/SXX_ladder.png"""
 import os, subprocess, pymupdf as fitz
-from theory_figs import STY
+from theory_figs import STY, warp
 
 K = 0.45   # cm cho mỗi đơn vị thời gian sơ đồ
 SL = 0.8   # độ xiên mặc định (đơn vị thời gian)
@@ -57,7 +57,16 @@ def ladder(L, x0, cols, events, tmax, sub=None, roles=None):
     return X[cols[-1]] + 3.0, used
 
 
+def warped(p):
+    """Co trục thời gian để mỗi DATA dài ngang RTS/CTS/ACK như trong mô phỏng (xem theory_figs.warp)."""
+    w = warp([(e[3], e[4]) for e in p["events"] if e[0] == "tx" and e[5] == "data"])
+    ev = [e[:3] + (w(e[3]), w(e[4])) + e[5:] if e[0] == "tx" else
+          e[:2] + (w(e[2]), w(e[3])) + e[4:] if e[0] == "blk" else e[:2] + (w(e[2]),) + e[3:] for e in p["events"]]
+    return dict(p, events=ev, tmax=w(p["tmax"]))
+
+
 def fig(title, panels):
+    panels = [warped(p) for p in panels]
     L = [r"\begin{tikzpicture}"]
     used, x = set(), 0
     for p in panels:
@@ -109,12 +118,13 @@ LAD = {
     B("A", 10, 17.1, "frz", "đóng băng"), B("B", 14.8, 15.3, "sifs"), T("B", ["C"], 15.3, 16.3, "ack"),
     B("A", 17.1, 18.5, "bo", "DIFS + phần còn lại"), T("A", ["B"], 18.5, 22.5, "data"),
     B("B", 23.3, 23.8, "sifs"), T("B", ["A"], 23.8, 24.8, "ack")])]),
-"S05": fig("S05 — Nút ẩn: A và D cùng gửi C", [dict(cols=["A", "C", "D"], tmax=16, events=[
+"S05": fig("S05 — Nút ẩn: A và D cùng gửi C", [dict(cols=["A", "C", "D"], tmax=26.6, events=[
     B("A", 0, 2, "bo", "DIFS + BO"), T("A", ["C"], 2, 6, "data", ["C"]),
-    M("D", 2.0, "không nghe A\n→ thấy kênh rỗi"), B("D", 2.6, 3.4, "bo", ""), T("D", ["C"], 3.4, 7.4, "data", ["C"]),
+    M("D", 2.0, "không nghe A\n→ thấy kênh rỗi"), B("D", 2.6, 3.4, "difs"), T("D", ["C"], 3.4, 7.4, "data", ["C"]),
     B("A", 6, 8.5, "wait", "chờ ACK"), M("A", 8.9, "CW = 63", True), B("D", 7.4, 9.9, "wait", "chờ ACK"), M("D", 10.3, "CW = 63", True),
-    B("A", 9.2, 10, "bo", ""), T("A", ["C"], 10, 14, "data", ["C"]), B("D", 10.6, 11.4, "bo", ""), T("D", ["C"], 11.4, 15.4, "data", ["C"]),
-    M("C", 13.0, "lại chồng lấn", True)])]),
+    B("A", 9.2, 17.5, "bo", "BO, không nghe D"), B("D", 10.6, 11.4, "bo", ""), T("D", ["C"], 11.4, 15.4, "data"),
+    B("C", 16.2, 16.7, "sifs"), T("C", ["A", "D"], 16.7, 17.7, "ack"), B("A", 17.5, 18.5, "frz", "đóng băng"),
+    B("A", 18.5, 19.5, "bo", ""), T("A", ["C"], 19.5, 23.5, "data"), B("C", 24.3, 24.8, "sifs"), T("C", ["A"], 24.8, 25.8, "ack")])]),
 "S06": fig("S06 — Nút lộ: C nghe B nên phải chờ", [dict(cols=["A", "B", "C", "D"], tmax=18, events=[
     B("B", 0, 2, "bo", "DIFS + BO"), T("B", ["A"], 2, 6, "data"), M("C", 2.9, "gói của C đến"),
     B("C", 3.2, 6.8, "busy", "nghe B → hoãn"), M("D", 4.5, "không nghe B"),

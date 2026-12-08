@@ -26,22 +26,31 @@ Topo chung: A, B, C nghe nhau (A–B 300 m, A–C = B–C ≈ 522 m); C, D nghe 
 
 ## 5. Mô phỏng chạy lần lượt
 Thời điểm lấy từ log mô phỏng thật (`results/timelines/`).
-1. 1,470 ms: A phát DATA cho C.
-2. 2,000 ms: gói của B đến, B nghe A → BUSY.
-3. 3,150 ms: D (không nghe A) phát DATA → chồng lấn với A tại C.
-4. 3,920 ms: C thu **hỏng** DATA của A; 4,140 ms A RETRY cw=63.
-5. 4,663 ms: B phát (A đóng băng); 5,962 ms D phát lại → lại chồng lấn với B.
-6. 7,113 ms: C thu hỏng DATA của B; 7,576 ms A phát lại, 10,134 ms D phát đè … tiếp diễn.
+1. 1,470 ms: A phát DATA cho C; 1,794 ms C gửi ACK.
+2. 2,000 ms: gói của B đến khi B đang NAV (tới 2,097 ms).
+3. 2,097 ms: NAV của B hết nhưng B vẫn đang nghe ACK → BUSY.
+4. 2,099 ms: B thu xong ACK, chờ DIFS + 19 khe (50 µs + 19 × 20 µs = 430 µs).
+5. 2,529 ms: B phát DATA; 2,530 ms A đóng băng backoff (FREEZE).
+6. 2,842 ms: A thu xong DATA của B, chuyển sang NAV và vẫn đóng băng backoff.
+7. 3,230 ms: D phát; 3,249 ms A phát (A không nghe D) → chồng lấn tại C.
+8. 3,544 ms: C thu **hỏng** DATA của D; 3,562 ms B thu xong DATA của A, chuyển từ FREEZE sang NAV.
+9. 3,764 ms: D hết giờ ACK → RETRY cw=63.
+10. 3,783 ms: A hết giờ ACK → RETRY cw=63.
+11. 4,006 ms: B phát; 4,166 ms D phát lại (không nghe B) → 4,320 ms C thu hỏng DATA của B.
+12. 4,540 ms: B hết giờ ACK → RETRY cw=63.
+13. 4,700 ms: D hết giờ ACK → RETRY cw=127.
+14. 4,763 ms: A phát lại thành công … D cứ phát đè lên A hoặc B và hầu như luôn thua.
 
 ## 6. Quan sát trong Qtenv
-Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY.
+Thanh trắng trên cùng: thời gian mô phỏng và ĐANG PHÁT / ĐANG CHỜ… (dấu chấm nhảy theo từng khe 20 µs: mô phỏng vẫn đang chạy, cứ đợi). Tia màu: **RTS cam, CTS tím, DATA xanh dương, ACK xanh lá**; tia tới nút đích dày và có mũi tên, gói thu hỏng thành nét đứt đỏ. Nhãn trên nút: BACKOFF, FREEZE, BUSY, NAV, TX, RX, WAIT ACK/CTS, ERROR, RETRY. NAV (cam đậm) ưu tiên hơn FREEZE khi backoff đang đóng băng mà NAV còn hiệu lực. FREEZE chỉ hiện khi backoff đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết.
 
 - A và B gần như không bao giờ phát cùng lúc (luân phiên).
 - Tia đỏ nét đứt xuất hiện liên tục ở C.
+- A và B hiện FREEZE khi đang thu DATA của nhau, rồi chuyển sang NAV khi thu xong; backoff vẫn đóng băng.
 - Nhãn cw trên các nút tăng dần.
 
 ## 7. Cách chạy
-Nhấp đúp trong thư mục `chay_kich_ban\`: `S12_Saturation.cmd`, rồi bấm **Run** trong Qtenv. Hoặc dùng `./run.sh Qtenv Scenario12_Saturation`.
+Nhấp đúp trong thư mục `chay_kich_ban\`: `S12_Saturation.cmd` (lượt 33; dòng lệnh: `./run.sh Qtenv Scenario12_Saturation -r 33`), rồi bấm **Run** trong Qtenv. Lệnh cơ bản: `./run.sh Qtenv Scenario12_Saturation`; thêm `-r 33` cho S12, `-r 0`/`-r 1` cho lượt a/b của S10 và S11.
 
 ## 8. Câu hỏi
 1. Vì sao A và B ít khi va chạm với nhau còn D thì va chạm liên tục?

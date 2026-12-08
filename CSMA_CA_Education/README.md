@@ -26,7 +26,7 @@ Tọa độ (m): A(200,150), B(200,450), C(700,300), D(1400,300).
 
 **Tham số chung:**
 - 802.11b DCF, công suất phát 20 mW.
-- DATA 500 B ở 2 Mbit/s (≈ 2,45 ms trên kênh); ACK, CTS ở 1 Mbit/s.
+- DATA 100 B ở 11 Mbit/s (≈ 312 µs trên kênh), dài gần bằng ACK, CTS (1 Mbit/s, ≈ 304 µs) và RTS (≈ 207 µs), để xem hoạt hình không phải chờ lâu.
 - Khe 20 µs, SIFS 10 µs, DIFS 50 µs, CW 31…1023.
 
 ## 2. Hiển thị trong Qtenv
@@ -34,6 +34,8 @@ Tọa độ (m): A(200,150), B(200,450), C(700,300), D(1400,300).
 **Thanh trạng thái trắng** ở đầu khung:
 - Hiện thời gian mô phỏng, kèm `ĐANG PHÁT: A` (chữ xanh), `ĐANG CHỜ...` hoặc `MẠNG RỖI`, và trạng thái từng nút (ví dụ `A: BACKOFF   C: NAV`).
 - Dấu chấm nhảy theo từng khe 20 µs. Lúc không có tia nào (đang DIFS, backoff, chờ ACK), dấu chấm vẫn nhảy nghĩa là mô phỏng vẫn chạy, cứ đợi.
+
+**Tốc độ hoạt hình:** mỗi khung chạy khoảng 1 giây, tia lan tới nút kề trong khoảng nửa giây (đặt trong `omnetpp.ini`, `signal*AnimationSpeed`). Lúc chỉ có DIFS, backoff thì Qtenv chạy nhanh qua. Muốn chậm/nhanh hơn nữa thì kéo thanh trượt tốc độ.
 
 **Tia màu** (module `PacketRayVisualizer`):
 - Khi một nút phát, một tia chạy từ nút đó tới **mọi nút lân cận trong tầm giải mã**.
@@ -163,6 +165,8 @@ CSMA_CA_Education/
 
 ## 6. Giới hạn cần biết (INET 4.7.0)
 
+- **NAV của chính nút phát:** INET đặt NAV theo trường Duration của cả khung RTS/DATA mà chính nút vừa phát. Sau va chạm, nút phải đợi hết NAV này dù đã hết giờ chờ ACK/CTS, nên khoảng trống sau va chạm dài hơn (S04 thêm ~92 µs với DATA, S08 thêm ~728 µs với RTS). Bên đang trao đổi cũng có thể hiện NAV ngắn trong SIFS.
+- **NAV ưu tiên hơn FREEZE:** khi backoff đang đóng băng mà NAV còn hiệu lực, nút hiện **NAV** (cam đậm). **FREEZE** chỉ hiện khi đóng băng vì đang nghe khung mà chưa có NAV, hoặc NAV đã hết; ví dụ khi đang thu DATA của nút khác. Thu xong DATA/RTS có thể làm nhãn chuyển từ FREEZE sang NAV, nhưng backoff vẫn đóng băng.
 - **Không có bắt tín hiệu muộn:** máy thu đã khóa vào tín hiệu tới trước thì không chuyển sang tín hiệu mạnh hơn tới sau (thấy rõ ở S10b).
 - **RTS phát ở 11 Mbit/s** (dài ~207 µs) vì INET chọn tốc độ bắt buộc nhanh nhất cho RTS. CTS và ACK vẫn 1 Mbit/s (~304 µs).
 - **Phát cùng thời điểm:** S04, S08, S12 đặt `sameTransmissionStartTimeCheck = "ignore"` để hai nút được phát đúng cùng lúc. Việc này không ảnh hưởng tới phép tính nhiễu/SNIR.
