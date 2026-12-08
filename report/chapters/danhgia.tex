@@ -1,47 +1,168 @@
-\chapter{Đánh giá điểm mạnh và điểm yếu của CSMA/CA}\label{chap:danhgia}
-Chương này gom các kết quả ở Chương~\ref{chap:ketqua} lại theo từng đặc tính của CSMA/CA. Mỗi nhận định đều dẫn về một kịch bản, một bảng diễn biến hoặc một giản đồ thời gian cụ thể, để người đọc có thể kiểm tra lại trên chính mô phỏng.
+\chapter{Đánh giá hiệu năng và thảo luận}\label{chap:danhgia}
 
-\section{Điểm mạnh}
-\begin{enumerate}
-  \item \textbf{Phân tán, không cần điều phối trung tâm.} Mọi trạm tự quyết định khi nào phát chỉ dựa vào cảm nhận kênh và bộ đếm backoff của mình. Ở S1, từ 1 đến 50 trạm cùng chia một kênh mà không có nút nào cấp phát khe thời gian, và chỉ số Jain luôn lớn hơn $0{,}98$ (Mục~\ref{sec:s1}).
-  \item \textbf{Hiệu quả cao khi ít trạm hoặc tải nhẹ.} Với một trạm, thông lượng đạt $24{,}57$~Mbit/s, chỉ thấp hơn giới hạn tính tay dưới $0{,}1\%$. Ở S2, khi tải còn dưới điểm bão hòa, gói được phát ngay sau DIFS mà không cần backoff (Bảng~\ref{tab:steps-s2}, Hình~\ref{fig:trace-s2}), trễ chỉ $0{,}2$--$1$~ms và PDR $\approx 1$.
-  \item \textbf{Tránh va chạm bằng backoff ngẫu nhiên và BEB.} Khi hai trạm va chạm, $CW$ tăng gấp đôi nên lần thử sau gần như chắc chắn tách ra (Bảng~\ref{tab:steps-s1}, bước 11--24; Hình~\ref{fig:trace-s1}). Tỷ lệ thử lại đo được khớp mô hình Bianchi với sai lệch không quá $0{,}035$ ở mọi $N$ và $CW_{\min}$, tức hành vi này dự đoán được bằng giải tích.
-  \item \textbf{Công bằng dài hạn khi mọi trạm nghe nhau.} Bộ đếm bị \emph{đóng băng} chứ không rút lại khi kênh bận, nên trạm chờ lâu được ưu tiên ở lượt sau. Ở S1, S3 và S6, chỉ số Jain từ $0{,}976$ (S3, $N=50$, $CW_{\min}=7$, theo \texttt{results/S3\_CW\_agg.dat}) đến $1{,}00$.
-  \item \textbf{Cảm nhận sóng mang ảo (NAV) bổ sung cho cảm nhận vật lý.} Ở S6, staB không nghe được ACK của sinkC nhưng vẫn chờ đúng tới khi ACK kết thúc nhờ NAV 44~$\mu$s đặt từ khung DATA (Bảng~\ref{tab:steps-s6}, bước 4).
-  \item \textbf{RTS/CTS giải quyết phần lớn bài toán nút ẩn.} Ở S5, CTS của sink chặn trạm ẩn (Hình~\ref{fig:qtenv-cts}, Hình~\ref{fig:trace-hidden}): số lần hai trạm ẩn phát chồng nhau giảm từ 35 xuống 7 trong 100~ms, tỷ lệ thử lại giảm từ $0{,}30$ xuống $0{,}13$ và trễ giảm một nửa ở $R=4$~Mbit/s.
-  \item \textbf{Va chạm RTS rẻ.} Khi bật RTS/CTS, va chạm chỉ xảy ra trên khung RTS 34~$\mu$s và mất $78$~$\mu$s kênh, thay vì khoảng 230~$\mu$s khi hai khung DATA va chạm (Bảng~\ref{tab:steps-s4b}, Hình~\ref{fig:trace-s4}).
-\end{enumerate}
+Chương này tổng hợp kết quả chạy đầy đủ và kiểm chứng tự động của cả 12 kịch bản, phân tích định lượng hiệu năng cùng hiện tượng đói kênh của nút ẩn ở kịch bản S12, sau đó thảo luận các đặc trưng cốt lõi của CSMA/CA, ý nghĩa giáo dục và giới hạn mô hình.
 
-\section{Điểm yếu}
-\begin{enumerate}
-  \item \textbf{Hiệu suất giảm khi số trạm tăng.} Xác suất hai bộ đếm về 0 cùng khe tăng theo $N$: tỷ lệ thử lại lên $0{,}60$ và thông lượng bão hòa giảm 30\% khi $N=50$ (Hình~\ref{fig:s1}). Mỗi va chạm làm mất trọn một khung DATA cộng thời gian chờ ACK vì trạm không thể vừa phát vừa nghe để dừng sớm như CSMA/CD.
-  \item \textbf{Phụ phí cố định lớn ở tốc độ cao.} Ngay cả khi không có tranh chấp, DIFS, backoff, mào đầu PHY/MAC, SIFS và ACK chiếm khoảng 55\% thời gian kênh: một trạm chỉ đạt $24{,}57$~Mbit/s trên kênh 54~Mbit/s.
-  \item \textbf{Tham số $CW$ cố định không tối ưu cho mọi mạng.} $CW_{\min}=15$ hợp với mạng nhỏ nhưng ở $N=50$ cho thông lượng thấp hơn 24\% so với $CW_{\min}=255$; $CW_{\min}=255$ thì ngược lại, để kênh rỗi gần 1,5~ms giữa hai khung khi $N=5$ (Hình~\ref{fig:trace-s3}).
-  \item \textbf{Trễ không bị chặn khi quá tải.} Vượt điểm bão hòa, trễ tăng khoảng 100 lần và PDR giảm còn $0{,}56$ ở S2; CSMA/CA không có cơ chế đảm bảo trễ hay băng thông cho từng luồng.
-  \item \textbf{Nút ẩn: cảm nhận ở bên phát không phản ánh kênh ở bên thu.} Ở S5 khi tắt RTS/CTS, hai trạm ẩn cùng thấy kênh rỗi và va chạm tại sink (Hình~\ref{fig:qtenv-collision}); khi quá tải, trạm không bị ẩn chiếm phần lớn kênh và chỉ số Jain giảm xuống $0{,}86$ (RTS/CTS tắt) và $0{,}84$ (bật).
-  \item \textbf{Nút lộ: mất tái sử dụng không gian.} Ở S6, hai cặp không nhiễu nhau nhưng hai trạm phát nghe nhau nên phải phát lần lượt (Hình~\ref{fig:qtenv-exposed}, Hình~\ref{fig:trace-s6}): thông lượng tổng chỉ bằng 55\% so với khi tách xa.
-  \item \textbf{RTS/CTS không phải giải pháp chung.} Không có nút ẩn, RTS/CTS giảm thông lượng tới 29\% với gói nhỏ (S4); có nút ẩn, nó giảm va chạm nhưng không tăng thông lượng tổng ở 54~Mbit/s (S5); với nút lộ, nó còn làm giảm thêm 23\% (S6).
-\end{enumerate}
+\section{Tổng hợp kết quả mô phỏng và kiểm chứng tự động}
 
-\section{Tổng hợp theo kịch bản}
+Toàn bộ các lượt chạy Cmdenv (OMNeT++ 6.5.0 + INET 4.7.0) hoàn thành không lỗi. Bộ kiểm thử tự động \texttt{analysis/verify\_scenarios.py} xác nhận \textbf{14/14 PASS} cho toàn bộ 14 lượt diễn biến đặc trưng (S01--S09, hai lượt S10a/S10b, hai lượt S11a/S11b và lượt bão hòa S12 \texttt{-r 33}). Bảng~\ref{tab:tonghop-verify} tổng hợp số gói đích nhận, hành vi cơ chế được xác minh và trạng thái kiểm thử của từng lượt.
+
 \begin{table}[!htb]
-\centering
-\caption{Điểm mạnh và điểm yếu của CSMA/CA mà mỗi kịch bản làm lộ ra.}\label{tab:danhgia}
-\small
-\begin{tabular}{p{2.3cm}p{5.7cm}p{5.7cm}}
+\centering\footnotesize
+\caption{Tổng hợp kết quả chạy Cmdenv và kiểm chứng tự động \texttt{verify\_scenarios.py} (14/14 PASS).}\label{tab:tonghop-verify}
+\begin{tabular}{llp{2.3cm}p{5.5cm}c}
 \toprule
-Kịch bản & Điểm mạnh thể hiện & Điểm yếu thể hiện\\
+\textbf{Lượt} & \textbf{Luồng} & \textbf{Gói đích nhận} & \textbf{Cơ chế đã xác minh trên log} & \textbf{Kiểm thử} \\
 \midrule
-S1 -- Số trạm & Phân tán, công bằng (Jain $>0{,}98$), khớp mô hình Bianchi & Thông lượng giảm 30\%, thử lại $0{,}60$ ở $N=50$\\
-S2 -- Tải & Tải nhẹ: phát ngay, trễ $\approx0{,}2$--$1$~ms, PDR $\approx1$ & Quá tải: trễ tăng $\approx100$ lần, PDR $0{,}56$\\
-S3 -- CW & BEB tách được va chạm; chọn đúng $CW$ tăng thông lượng 32\% & Không có $CW$ cố định nào tối ưu cho mọi $N$\\
-S4 -- RTS/CTS & Va chạm RTS chỉ tốn 78~$\mu$s & Phụ phí 88~$\mu$s mỗi khung, mất tới 29\% với gói nhỏ\\
-S5 -- Nút ẩn & CTS chặn trạm ẩn, va chạm giảm 5 lần & Không RTS/CTS: va chạm DATA dài; quá tải: bất công bằng\\
-S6 -- Nút lộ & NAV giúp trạm chờ đúng ACK mà nó không nghe được & Mất 45\% thông lượng; RTS/CTS không giúp\\
+S01 & A$\to$B & B: $1/1$ & DIFS + 15 khe, SIFS $=10\,\mu$s, C đặt NAV & PASS \\
+S02 & A,C$\to$B & B: $2/2$ & C hoãn (\texttt{BUSY}) khi A phát, rồi DIFS + 20 khe & PASS \\
+S03 & A,C$\to$B & B: $2/2$ & A thắng (3 khe), C đóng băng và đếm tiếp 17 khe & PASS \\
+S04 & A,C$\to$B & B: $2/2$ & Trùng 13 khe $\to$ va chạm, $CW: 31\to 63$, phát lại & PASS \\
+S05 & A,D$\to$C & C: $6/6$ & D không nghe A, DATA va chạm tại C, $CW\to 63$ & PASS \\
+S06 & B$\to$A, C$\to$D & A: $5/5$, D: $5/5$ & C nghe B nên hoãn dù D không nghe B & PASS \\
+S07 & A,D$\to$C & C: $6/6$ & D nghe CTS của C $\to$ NAV, 0 va chạm DATA & PASS \\
+S08 & A,C$\to$B & B: $2/2$ & Va chạm RTS ($207\,\mu$s), hết giờ CTS, 0 hỏng DATA & PASS \\
+S09 & A$\to$B & B: $1$ (lọc trùng) & Mất ACK, \texttt{retry=true}, \texttt{Dropping duplicate} & PASS \\
+S10a & A,C$\to$B ($0{,}1\,\mu$s) & B: $40/40$ & A mạnh tới trước $\to$ bắt tín hiệu A, chỉ C phát lại & PASS \\
+S10b & A,C$\to$B ($1{,}2\,\mu$s) & B: $40/40$ & C yếu tới trước $\to$ cả A và C hỏng, cùng phát lại & PASS \\
+S11a & A,C$\to$B ($\delta=1\,\mu$s) & B: $2/2$ & $\delta < \tau \approx 1{,}74\,\mu$s $\to$ va chạm tại B & PASS \\
+S11b & A,C$\to$B ($\delta=10\,\mu$s) & B: $2/2$ & $\delta > \tau$ $\to$ C nghe kịp A và hoãn, 0 va chạm & PASS \\
+S12 & A,B,D$\to$C (\texttt{-r 33}) & C: $4812$ (A $2372$, B $2374$, D $66$) & A, B luân phiên; D ẩn phát đè lặp lại, $CW \ge 127$ & PASS \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Tóm lại, CSMA/CA là một giao thức đơn giản, phân tán và công bằng, hoạt động rất tốt khi mạng nhỏ, tải vừa phải và mọi trạm nghe được nhau. Các điểm yếu của nó đều bắt nguồn từ hai giới hạn: trạm chỉ cảm nhận được kênh \emph{tại vị trí của mình}, và không thể phát hiện va chạm trong lúc đang phát. RTS/CTS chỉ khắc phục được một phần của giới hạn thứ nhất (nút ẩn) và phải trả giá bằng phụ phí cố định. Các chuẩn sau này giải quyết những điểm yếu trên bằng cách khác: EDCA (802.11e) cho $CW$ theo lớp lưu lượng, gộp khung A-MPDU (802.11n/ac) để chia phụ phí cho nhiều gói, và OFDMA cùng BSS coloring (802.11ax) để lập lịch tập trung và tăng tái sử dụng không gian.
+\section{Đánh giá hiệu năng khi tải nặng và tác động của nút ẩn (S12)}
 
-\input{chapters/doichieu}
+Phần này phân tích dữ liệu tổng hợp từ $36$ lượt chạy của \texttt{Scenario12\_Saturation} ($3$ số nguồn $\times$ $4$ mức tải $\times$ $3$ lần lặp, cửa sổ đo ổn định $4{,}5$~s sau $0{,}5$~s khởi động) lưu tại \texttt{report/data/S12\_saturation.dat}.
+
+\paragraph{Thông lượng theo mức tải và số nguồn.}
+Hình~\ref{fig:s12-thr} vẽ thông lượng tầng ứng dụng tại đích C theo bốn mức tải (\texttt{low}, \texttt{medium}, \texttt{high}, \texttt{saturated}) cho ba cấu hình nguồn, kèm độ lệch chuẩn qua $3$ lần lặp. Số liệu chi tiết của toàn bộ $12$ điểm cấu hình được trình bày ở Bảng~\ref{tab:s12-all}.
+
+\begin{figure}[!htb]
+\centering
+\pgfplotstableread{data/S12_saturation.dat}\satdata
+\begin{tikzpicture}
+\begin{axis}[
+  xlabel={Mức tải đưa vào ($0{,}02$ / $0{,}08$ / $0{,}16$ / $1{,}6$~Mbit/s mỗi nguồn)},
+  ylabel={Thông lượng tại C (Mbit/s)},
+  xtick={0,1,2,3},
+  xticklabels={low,medium,high,saturated},
+  ymin=0, ymax=1.05,
+  legend pos=north west,
+  filter discard warning=false,
+  unbounded coords=discard,
+]
+\addplot+[mark=o,thick,restrict expr to domain={\thisrow{senders}}{1:1},errb]
+  table[x=loadidx,y=thr_Mbps,y error=thr_sd]{\satdata};
+\addlegendentry{1 nguồn (A)}
+\addplot+[mark=square,thick,restrict expr to domain={\thisrow{senders}}{2:2},errb]
+  table[x=loadidx,y=thr_Mbps,y error=thr_sd]{\satdata};
+\addlegendentry{2 nguồn nghe nhau (A, B)}
+\addplot+[mark=triangle*,thick,restrict expr to domain={\thisrow{senders}}{3:3},errb]
+  table[x=loadidx,y=thr_Mbps,y error=thr_sd]{\satdata};
+\addlegendentry{3 nguồn có nút ẩn (A, B, D)}
+\end{axis}
+\end{tikzpicture}
+\caption{Thông lượng ứng dụng tại đích C theo mức tải và số nguồn trong kịch bản S12 (trung bình $\pm$ độ lệch chuẩn qua 3 lần lặp; dữ liệu từ \texttt{S12\_saturation.dat}).}
+\label{fig:s12-thr}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\footnotesize
+\caption{Tổng hợp thông lượng và số gói nhận tại C của kịch bản S12 (trung bình 3 lần lặp, đo trong $4{,}5$~s).}\label{tab:s12-all}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedleft\arraybackslash}p{1.65cm}>{\raggedleft\arraybackslash}p{2.5cm}>{\raggedleft\arraybackslash}p{2.8cm}>{\raggedleft\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Cấu hình nguồn} & \textbf{Mức tải} & \textbf{Tải tổng (Mbit/s)} & \textbf{Gói nhận C} & \textbf{Thông lượng (Mbit/s)} & \textbf{Gói hủy (A/B/D)} \\
+\midrule
+1 nguồn (A) & low & $0{,}02$ & $105{,}7 \pm 5{,}9$ & $0{,}0188 \pm 0{,}0010$ & $0{,}0$ / -- / -- \\
+ & medium & $0{,}08$ & $457{,}7 \pm 10{,}8$ & $0{,}0814 \pm 0{,}0019$ & $0{,}0$ / -- / -- \\
+ & high & $0{,}16$ & $913{,}3 \pm 41{,}7$ & $0{,}1624 \pm 0{,}0074$ & $0{,}0$ / -- / -- \\
+ & saturated & $1{,}60$ & $4543{,}0 \pm 12{,}0$ & $0{,}8076 \pm 0{,}0021$ & $0{,}0$ / -- / -- \\
+\midrule
+2 nguồn (A, B) & low & $0{,}04$ & $224{,}7 \pm 7{,}8$ & $0{,}0399 \pm 0{,}0014$ & $0{,}0$ / $0{,}0$ / -- \\
+ & medium & $0{,}16$ & $905{,}0 \pm 45{,}3$ & $0{,}1609 \pm 0{,}0081$ & $0{,}0$ / $0{,}0$ / -- \\
+ & high & $0{,}32$ & $1820{,}3 \pm 21{,}4$ & $0{,}3236 \pm 0{,}0038$ & $0{,}0$ / $0{,}0$ / -- \\
+ & saturated & $3{,}20$ & $5138{,}3 \pm 1{,}2$ & $0{,}9135 \pm 0{,}0002$ & $0{,}0$ / $0{,}0$ / -- \\
+\midrule
+3 nguồn (A, B, D ẩn) & low & $0{,}06$ & $342{,}7 \pm 4{,}7$ & $0{,}0609 \pm 0{,}0008$ & $0{,}0$ / $0{,}0$ / $0{,}0$ \\
+ & medium & $0{,}24$ & $1341{,}7 \pm 50{,}5$ & $0{,}2385 \pm 0{,}0090$ & $0{,}0$ / $0{,}0$ / $0{,}0$ \\
+ & high & $0{,}48$ & $2649{,}7 \pm 44{,}2$ & $0{,}4711 \pm 0{,}0079$ & $0{,}0$ / $0{,}3$ / $2{,}3$ \\
+ & saturated & $4{,}80$ & $4774{,}3 \pm 34{,}3$ & $0{,}8488 \pm 0{,}0061$ & $0{,}7$ / $0{,}7$ / $40{,}3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ Hình~\ref{fig:s12-thr} và Bảng~\ref{tab:s12-all} nổi lên ba quy luật rõ rệt:
+\begin{enumerate}
+  \item \textbf{Chế độ chưa bão hòa (\texttt{low}, \texttt{medium}, \texttt{high}):} thông lượng tăng tuyến tính gần sát tổng tải đưa vào ở cả ba cấu hình nguồn (ví dụ ở mức \texttt{high}: $0{,}1624$, $0{,}3236$ và $0{,}4711$~Mbit/s ứng với tải tổng $0{,}16$, $0{,}32$ và $0{,}48$~Mbit/s). Tuy nhiên, ngay ở mức \texttt{high} với 3 nguồn, nút ẩn D đã phải phát tới $1539{,}7$ khung DATA để đạt $881{,}7$ ACK (phát lại nhiều hơn hẳn A và B) và bắt đầu có $2{,}3$ gói bị hủy do vượt giới hạn thử lại.
+  \item \textbf{Hiệu suất tăng khi chuyển từ 1 lên 2 nguồn nghe nhau ở mức bão hòa:} với 1 nguồn A, thông lượng đạt $0{,}8076$~Mbit/s (chu kỳ trung bình mỗi gói $\approx 990{,}5\,\mu$s, khớp gần tuyệt đối với tính tay $\mathrm{DIFS}\,(50) + \overline{\mathrm{BO}}\,(15{,}5\times 20 = 310) + \mathrm{DATA}\,(312) + \mathrm{SIFS}\,(10) + \mathrm{ACK}\,(304) + 2\tau\,(3{,}5) = 989{,}5\,\mu$s). Khi thêm nguồn B nghe thấy A, thông lượng bão hòa tăng $13{,}1\%$ lên $0{,}9135$~Mbit/s vì hai nút cùng rút backoff trong $[0, 31]$ có kỳ vọng khoảng chờ cực tiểu $\mathbb{E}[\min(b_A, b_B)] \approx 10{,}2$ khe, nhỏ hơn đáng kể $15{,}5$ khe của một nút đơn lẻ, giúp cắt giảm thời gian kênh rỗi nhiều hơn tổn thất do xác suất va chạm thấp ($\approx 5{,}8\%$).
+  \item \textbf{Suy giảm thông lượng khi xuất hiện nút ẩn D ở mức bão hòa:} thêm nút ẩn D làm thông lượng tổng giảm $7{,}1\%$ từ $0{,}9135$ xuống $0{,}8488$~Mbit/s do các va chạm liên tiếp tại C tiêu tốn trọn khung DATA mà không mang lại gói thành công.
+\end{enumerate}
+
+\paragraph{Hiện tượng đói kênh nghiêm trọng của nút ẩn D ở tải bão hòa.}
+Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} đối chiếu chi tiết số gói nhận được ACK (\texttt{okX}), số khung DATA đã phát kể cả phát lại (\texttt{txX}), số gói bị hủy do vượt giới hạn thử lại (\texttt{dropX}) và chỉ số công bằng Jain ở mức tải bão hòa (\texttt{loadidx = 3}).
+
+\begin{table}[!htb]
+\centering\footnotesize
+\caption{Phân tích từng nguồn ở mức tải bão hòa (\texttt{saturated}, $1{,}6$~Mbit/s/nguồn, trung bình 3 lần lặp trong $4{,}5$~s).}\label{tab:s12-sat}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}rrrrrrrrrc}
+\toprule
+\textbf{Cấu hình} & \textbf{okA} & \textbf{okB} & \textbf{okD} & \textbf{txA} & \textbf{txB} & \textbf{txD} & \textbf{dropA} & \textbf{dropB} & \textbf{dropD} & \textbf{Jain $J$} \\
+\midrule
+1 nguồn (A) & $4543{,}0$ & -- & -- & $4543{,}0$ & -- & -- & $0{,}0$ & -- & -- & $1{,}000$ \\
+2 nguồn (A, B) & $2556{,}3$ & $2583{,}0$ & -- & $2713{,}7$ & $2740{,}0$ & -- & $0{,}0$ & $0{,}0$ & -- & $1{,}000$ \\
+3 nguồn (A, B, D ẩn) & $2362{,}0$ & $2357{,}7$ & $\mathbf{54{,}7}$ & $2648{,}7$ & $2646{,}7$ & $\mathbf{394{,}0}$ & $0{,}7$ & $0{,}7$ & $\mathbf{40{,}3}$ & $0{,}682$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=4pt,
+  bar width=18pt,
+  width=0.84\linewidth,
+  height=5.2cm,
+  ylabel={Số khung trung bình (trong $4{,}5$~s)},
+  xtick={1,2,3},
+  xticklabels={Nguồn A, Nguồn B, Nguồn D (ẩn)},
+  ymin=0, ymax=3150,
+  enlarge x limits=0.25,
+  legend pos=north east,
+  nodes near coords,
+  nodes near coords style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=1,/pgf/number format/use comma,/pgf/number format/1000 sep={}},
+]
+\addplot[fill=blue!55,draw=blue!80!black] coordinates {(1,2362.0) (2,2357.7) (3,54.7)};
+\addlegendentry{Nhận được ACK (\texttt{ok})}
+\addplot[fill=orange!65,draw=orange!85!black] coordinates {(1,2648.7) (2,2646.7) (3,394.0)};
+\addlegendentry{Tổng khung DATA phát (\texttt{tx})}
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh số gói nhận được ACK (\texttt{ok}) và tổng số lần phát khung DATA (\texttt{tx}) giữa ba nguồn A, B và nút ẩn D ở chế độ bão hòa (trung bình 3 lần lặp).}
+\label{fig:s12-starvation}
+\end{figure}
+
+Số liệu ở Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} cho thấy sự bất bình đẳng cực độ:
+\begin{itemize}
+  \item Khi chỉ có hai nguồn nghe nhau (A và B), cả hai chia kênh gần như tuyệt đối công bằng ($2556{,}3$ so với $2583{,}0$ gói, $J = 1{,}000$), tỷ lệ thành công mỗi lần phát đạt $\approx 94{,}2\%$ và không có gói nào bị hủy.
+  \item Khi thêm nút ẩn D, chỉ số công bằng Jain giảm mạnh xuống $J = 0{,}682 \approx 2/3$ -- đúng đặc trưng của hệ ba nguồn trong đó hai nguồn chia đều kênh còn một nguồn gần như bị loại bỏ. Nút ẩn D chỉ thành công trung bình \textbf{54,7 gói} (chiếm $1{,}15\%$ tổng gói thành công) dù đã phát \textbf{394,0 lần}: tỷ lệ thành công mỗi lần phát của D chỉ đạt $13{,}9\%$ (tức $86{,}1\%$ thất bại) và D mất trung bình \textbf{40,3 gói} vì vượt giới hạn thử lại, trong khi A và B vẫn duy trì tỷ lệ thành công $\approx 89{,}1\%$ và chỉ hủy $0{,}7$ gói.
+\end{itemize}
+
+Cơ chế gây đói kênh xuất phát từ một \textbf{vòng xoáy phản hồi dương của BEB}: vì A và B nghe thấy nhau, chúng luân phiên lấp gần kín kênh truyền tại C bằng các chu kỳ DATA--ACK liên tục. D không nghe DATA của A lẫn B nên hầu như mỗi lần D phát đều rơi trúng lúc A hoặc B đang truyền và gây va chạm tại C. Mỗi lần hỏng, $CW$ của D tăng gấp đôi liên tục ($31 \to 63 \to 127 \to 255 \to 511 \to 1023$) khiến D phải ngủ backoff rất dài; trong khoảng thời gian D đang chờ, A và B liên tiếp truyền thành công nên luôn đặt lại $CW = 31$, giữ vững ưu thế chiếm kênh và đẩy D vào trạng thái đói kéo dài.
+
+\section{Thảo luận các vấn đề trọng tâm của CSMA/CA}
+
+Tổng hợp kết quả định tính (S01--S11) và định lượng (S12) rút ra năm nhận định chính về bản chất của IEEE 802.11 DCF:
+\begin{enumerate}
+  \item \textbf{Tính hiệu quả của DCF trong mạng nghe thấy nhau:} ở các kịch bản S01--S04 và cấu hình 2 nguồn của S12, cảm nhận sóng mang kết hợp đóng băng backoff và BEB điều phối hoàn toàn phân tán, tránh phần lớn va chạm và bảo đảm công bằng cao ($J = 1{,}000$) mà không cần bộ điều phối trung tâm.
+  \item \textbf{Bài toán nút ẩn là điểm yếu nghiêm trọng nhất của cảm nhận sóng mang:} ở tải nhẹ (S05), va chạm nút ẩn làm tăng trễ và phát lại; ở tải bão hòa với nhiều nút (S12), nút ẩn không chỉ kéo giảm thông lượng chung mà còn tự rơi vào vòng xoáy tăng $CW$ dẫn tới đói kênh ($1{,}15\%$ lưu lượng).
+  \item \textbf{Bài toán nút lộ và sự đánh đổi tái sử dụng không gian:} S06 cho thấy cơ chế ``nghe bận thì hoãn'' buộc các liên kết lân cận phải truyền tuần tự ngay cả khi đích ở ngoài tầm nhiễu của bên đang phát. Trên thực tế, để giải quyết nút lộ đòi hỏi đồng bộ chặt hơn hoặc điều khiển công suất/kênh, nằm ngoài phạm vi DCF cơ bản~\cite{macaw1994}.
+  \item \textbf{Đánh đổi của bắt tay RTS/CTS:} S07 chứng minh khung CTS từ nút nhận chặn đứng nút ẩn bằng NAV và loại bỏ hoàn toàn va chạm DATA, còn S08 cho thấy khi trùng khe thì va chạm chỉ làm hỏng khung RTS ngắn ($207\,\mu$s). Đổi lại, mỗi gói phải chịu phụ phí cố định $T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} \approx 531\,\mu$s~\cite{xu2003}. Do đó RTS/CTS đặc biệt hữu ích khi tồn tại nút ẩn và kích thước khung DATA lớn (nên được kiểm soát bởi \texttt{rtsThreshold}), còn với gói rất nhỏ ($100$~B) trong mạng không có nút ẩn thì phụ phí RTS/CTS lớn hơn cả khung DATA ($312\,\mu$s).
+  \item \textbf{Vai trò của tầng vật lý (trễ lan truyền và bắt tín hiệu):} S10 và S11 cho thấy hành vi MAC không thể tách rời vật lý vô tuyến. Trễ lan truyền $\tau$ giải thích trực tiếp ràng buộc chọn độ dài khe $\sigma = 20\,\mu$s, còn hiệu ứng gần--xa nhắc nhở rằng va chạm trên kênh vô tuyến thực tế phụ thuộc chặt chẽ vào SNIR và khả năng khóa tín hiệu của máy thu.
+\end{enumerate}
+
+\paragraph{Ý nghĩa giáo dục và giới hạn của bộ mô phỏng.}
+Việc gom toàn bộ 12 kịch bản lên một mạng bốn nút cố định duy nhất giúp người học không bị phân tán bởi sự thay đổi hình học mà tập trung trực tiếp vào cơ chế MAC. Hai mô-đun \texttt{PacketRayVisualizer} và \texttt{MacStateVisualizer} biến các biến nội bộ khó thấy (DIFS/backoff, đóng băng, NAV, tăng $CW$, va chạm SNIR) thành tia màu và nhãn trạng thái dễ theo dõi trực tiếp trong Qtenv, trong khi bộ kiểm chứng \texttt{verify\_scenarios.py} bảo đảm mọi học liệu sinh ra đều trung thực với mô phỏng thật.
+
+Song song đó, khi diễn giải kết quả cần giữ rõ các giới hạn đã nêu ở Mục~\ref{sec:gioihan-inet}: tải trọng $100$~B được chọn ngắn hơn gói dữ liệu mạng thực tế để tối ưu nhịp độ hoạt hình Qtenv; mô hình kênh dùng suy hao không gian tự do tĩnh (chưa có pha-đinh đa đường hay nút di động); S06 chưa tách được lượt đối chứng do A nghe C; và hành vi tự đặt NAV sau va chạm hay không bắt tín hiệu muộn phản ánh đặc thù hiện thực của INET 4.7.0.

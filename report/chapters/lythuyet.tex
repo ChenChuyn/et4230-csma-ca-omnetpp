@@ -1,57 +1,57 @@
 \chapter{Cơ sở lý thuyết}\label{chap:lythuyet}
 
-Chương này tóm lược cơ sở lý thuyết về đa truy nhập kênh vô tuyến CSMA/CA theo chuẩn IEEE 802.11 DCF, mô hình giải tích Bianchi, các chỉ tiêu đánh giá hiệu năng và những điểm giản lược trong mô phỏng so với mạng Wi-Fi thực tế.
+Chương này tóm lược cơ sở lý thuyết về đa truy nhập kênh chia sẻ, lý do CSMA/CD không áp dụng được trên kênh vô tuyến, cơ chế IEEE 802.11b DCF (DSSS), bắt tay RTS/CTS cùng bài toán nút ẩn--nút lộ, và các chỉ tiêu đánh giá hiệu năng dùng trong báo cáo.
 
 \section{Bài toán đa truy nhập kênh chia sẻ}
 
-Trong mạng cục bộ dùng chung một kênh quảng bá (broadcast channel), việc nhiều nút phát đồng thời khiến tín hiệu chồng lấn tại máy thu và gây va chạm (collision)~\cite{kurose2021,tanenbaum2021}. Tầng con MAC có nhiệm vụ điều phối quyền truy nhập kênh nhằm hạn chế va chạm, giữ độ trễ hợp lý và phân bổ tài nguyên công bằng. Trong ba nhóm giao thức đa truy nhập (phân chia kênh cố định, truy nhập lần lượt và truy nhập ngẫu nhiên), nhóm truy nhập ngẫu nhiên phù hợp với lưu lượng bùng phát và số trạm biến đổi của mạng LAN/WLAN nhờ tính phân tán và không cần cấp phát tài nguyên trước~\cite{kurose2021}.
+Trong mạng cục bộ dùng chung một kênh quảng bá, việc nhiều nút phát đồng thời khiến tín hiệu chồng lấn tại máy thu và gây va chạm~\cite{kurose2021,tanenbaum2021}. Tầng con điều khiển truy nhập môi trường (MAC) có nhiệm vụ điều phối quyền truy nhập kênh nhằm hạn chế va chạm, giữ độ trễ hợp lý và phân bổ tài nguyên công bằng. Trong ba nhóm giao thức đa truy nhập (phân chia kênh cố định, truy nhập lần lượt và truy nhập ngẫu nhiên), nhóm truy nhập ngẫu nhiên phù hợp với lưu lượng bùng phát và số trạm biến đổi của mạng LAN/WLAN nhờ tính phân tán và không cần cấp phát tài nguyên trước~\cite{kurose2021}.
 
-Họ giao thức truy nhập ngẫu nhiên phát triển từ \textbf{ALOHA} sang \textbf{CSMA}~\cite{kurose2021,tanenbaum2021}. Trong Pure ALOHA, trạm truyền ngay không lắng nghe kênh (khoảng dễ tổn thương $2T_{\mathrm{fr}}$, thông lượng chuẩn hóa cực đại $S_{\max} = \frac{1}{2e} \approx 18{,}4\%$); Slotted ALOHA đồng bộ theo khe thời gian giúp giảm khoảng này còn $T_{\mathrm{fr}}$ và nâng $S_{\max} = \frac{1}{e} \approx 36{,}8\%$. \textbf{CSMA} (Carrier Sense Multiple Access) cải thiện hiệu suất so với ALOHA bằng nguyên tắc ``nghe trước khi nói'' (listen before talk), với ba biến thể kinh điển gồm \emph{1-persistent} (chờ rỗi rồi phát ngay, dễ va chạm khi tải cao), \emph{non-persistent} (chờ khoảng ngẫu nhiên khi kênh bận, giảm va chạm nhưng tăng trễ) và \emph{$p$-persistent} (cân bằng qua xác suất truyền $p$ trên kênh chia khe)~\cite{tanenbaum2021}. Dù vậy, va chạm vẫn có thể xảy ra trong CSMA do độ trễ lan truyền tín hiệu hữu hạn khiến một trạm cảm nhận nhầm kênh đang rỗi.
+Họ giao thức truy nhập ngẫu nhiên phát triển từ \textbf{ALOHA} sang \textbf{CSMA}~\cite{kurose2021,tanenbaum2021}. Trong Pure ALOHA, trạm truyền ngay không lắng nghe kênh (khoảng dễ tổn thương $2T_{\mathrm{fr}}$, thông lượng chuẩn hóa cực đại $S_{\max} = \frac{1}{2e} \approx 18{,}4\%$); Slotted ALOHA đồng bộ theo khe thời gian giảm khoảng này còn $T_{\mathrm{fr}}$ và nâng $S_{\max} = \frac{1}{e} \approx 36{,}8\%$. \textbf{CSMA} (Carrier Sense Multiple Access) cải thiện hiệu suất bằng nguyên tắc ``nghe trước khi nói'' (listen before talk), với ba biến thể kinh điển gồm \emph{1-persistent}, \emph{non-persistent} và \emph{$p$-persistent}~\cite{tanenbaum2021}. Tuy nhiên, va chạm vẫn xảy ra trong CSMA do độ trễ lan truyền sóng hữu hạn $\tau$: một trạm có thể cảm nhận kênh đang rỗi khi sóng từ trạm khác vẫn đang trên đường tới.
 
 \section{CSMA/CD và lý do không áp dụng được trên kênh vô tuyến}
 
-Trên mạng Ethernet hữu tuyến chia sẻ (IEEE 802.3), \textbf{CSMA/CD} (Collision Detection) mở rộng CSMA bằng cơ chế ``nghe trong khi nói'': khi phát hiện va chạm trong lúc truyền, trạm lập tức dừng phát, gửi tín hiệu gây nhiễu ngắn (jamming signal) rồi chờ theo thuật toán lùi mũ nhị phân (BEB)~\cite{kurose2021}. Việc ngắt sớm giúp tránh lãng phí trọn thời lượng khung, nhưng đòi hỏi thời gian truyền khung tối thiểu thỏa mãn $T_{\mathrm{fr},\min} \ge 2\tau_{\mathrm{prop}}$ (tương ứng khung tối thiểu 64~byte trong Ethernet)~\cite{kurose2021,tanenbaum2021}.
+Trên mạng Ethernet hữu tuyến chia sẻ (IEEE 802.3), \textbf{CSMA/CD} (Collision Detection) mở rộng CSMA bằng cơ chế ``nghe trong khi nói'': khi phát hiện va chạm trong lúc truyền, trạm dừng phát ngay, gửi tín hiệu gây nhiễu ngắn (jamming signal) rồi lùi theo thuật toán lùi mũ nhị phân (BEB)~\cite{kurose2021}. Việc ngắt sớm tránh lãng phí trọn khung dữ liệu nhưng đòi hỏi thời lượng khung tối thiểu $T_{\mathrm{fr},\min} \ge 2\tau$ (tương ứng khung tối thiểu 64~byte trong Ethernet)~\cite{kurose2021,tanenbaum2021}.
 
 Trên kênh vô tuyến IEEE 802.11, cơ chế phát hiện va chạm trực tiếp khi đang phát không khả thi trên thiết bị phổ thông vì bốn nguyên nhân chính~\cite{kurose2021,tanenbaum2021,ieee80211-2020}:
 \begin{enumerate}
-    \item \textbf{Thu phát bán song công}: Thiết bị 802.11 dùng chung băng tần và chuỗi ăng-ten cho phát và thu, không thể đồng thời giải điều chế tín hiệu đến trên cùng kênh đang phát nếu thiếu mạch triệt tự nhiễu phức tạp.
-    \item \textbf{Chênh lệch công suất phát--thu lớn}: Suy hao theo khoảng cách ($\propto d^{-\alpha}$, $\alpha \in [2, 4]$) khiến tín hiệu tự nhiễu tại ăng-ten phát mạnh hơn tín hiệu từ trạm xa hàng chục decibel, lấn át tín hiệu va chạm.
-    \item \textbf{Va chạm xảy ra tại máy thu}: Vùng phủ vô tuyến có tính cục bộ nên trạng thái kênh tại máy phát không phản ánh đúng điều kiện giải mã (SINR) tại máy thu.
-    \item \textbf{Bài toán nút ẩn}: Hai trạm ngoài tầm cảm nhận của nhau nhưng cùng trong vùng phủ của máy thu có thể phát đồng thời và gây va chạm tại máy thu mà không phát hiện ra nhau.
+    \item \textbf{Thu phát bán song công:} thiết bị 802.11 dùng chung băng tần và chuỗi ăng-ten cho cả phát và thu, không thể đồng thời giải điều chế tín hiệu đến trên cùng kênh đang phát nếu thiếu mạch triệt tự nhiễu phức tạp.
+    \item \textbf{Chênh lệch công suất phát--thu rất lớn:} suy hao theo khoảng cách khiến tín hiệu tự phát tại ăng-ten mạnh hơn tín hiệu từ trạm xa hàng chục dB, lấn át hoàn toàn tín hiệu va chạm.
+    \item \textbf{Va chạm xảy ra tại máy thu:} vùng phủ vô tuyến có tính cục bộ nên trạng thái kênh tại máy phát không phản ánh đúng tỷ số tín hiệu trên nhiễu giao thoa và tạp âm (SNIR) tại máy thu.
+    \item \textbf{Bài toán nút ẩn:} hai trạm ở ngoài tầm cảm nhận của nhau nhưng cùng trong vùng phủ của máy thu có thể phát đồng thời mà không nghe thấy nhau, gây chồng lấn tại máy thu.
 \end{enumerate}
 
-Do đó, chuẩn IEEE 802.11 áp dụng chiến lược \textbf{tránh va chạm (CSMA/CA)}: chủ động giãn cách thời điểm phát bằng khoảng chờ ngẫu nhiên, kết hợp khung xác nhận tường minh (ACK) để suy luận gián tiếp các lần truyền thất bại~\cite{ieee80211-2020,kurose2021}. Bảng~\ref{tab:csmacd-vs-csmaca} tóm tắt các khác biệt cơ bản giữa CSMA/CD và CSMA/CA.
+Vì vậy, IEEE 802.11 áp dụng chiến lược \textbf{tránh va chạm (CSMA/CA)}: chủ động giãn cách thời điểm phát bằng khoảng chờ ngẫu nhiên kết hợp khung xác nhận tường minh (ACK) để suy luận gián tiếp các lần truyền thất bại~\cite{ieee80211-2020,kurose2021}. Bảng~\ref{tab:csmacd-vs-csmaca} tóm tắt các điểm khác biệt cơ bản giữa CSMA/CD và CSMA/CA.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering\small
 \caption{So sánh giao thức CSMA/CD và CSMA/CA.}
 \label{tab:csmacd-vs-csmaca}
-\begin{tabular}{p{2.5cm}p{5.6cm}p{5.6cm}}
+\begin{tabular}{p{2.6cm}p{5.5cm}p{5.5cm}}
 \toprule
 \textbf{Tiêu chí} & \textbf{CSMA/CD (IEEE 802.3)} & \textbf{CSMA/CA (IEEE 802.11 DCF)} \\
 \midrule
 Môi trường truyền dẫn &
 Kênh hữu tuyến chia sẻ; suy hao nhỏ, mọi nút nghe thấy nhau. &
-Kênh vô tuyến bán song công; suy hao lớn theo khoảng cách, vùng phủ cục bộ, dễ nhiễu. \\
+Kênh vô tuyến bán song công; suy hao lớn theo khoảng cách, vùng phủ cục bộ, có nhiễu SNIR. \\
 \addlinespace
 Xử lý va chạm &
-Phát hiện khi đang phát (listen-while-talk), dừng sớm và phát tín hiệu jamming. &
-Tránh va chạm trước khi phát (IFS, backoff, RTS/CTS); phát hiện gián tiếp khi hết chờ ACK. \\
+Phát hiện khi đang phát, dừng sớm và phát tín hiệu jamming. &
+Tránh va chạm trước khi phát (IFS, backoff, RTS/CTS); phát hiện gián tiếp khi hết thời gian chờ ACK/CTS. \\
 \addlinespace
 Cơ chế xác nhận &
-Không có ACK tầng MAC; độ tin cậy giao cho tầng trên (ví dụ TCP). &
+Không có ACK tầng MAC; độ tin cậy giao cho tầng trên. &
 Bắt buộc có khung ACK tầng MAC sau khoảng SIFS cho mọi khung unicast. \\
 \addlinespace
 Thuật toán backoff &
-BEB chỉ chạy \emph{sau khi} va chạm; chọn trong $[0, 2^k - 1]$ ($k \le 10$, hủy sau 16 lần thử). &
-BEB dùng cửa sổ $[0, CW]$ khi kênh bận hoặc sau truyền; đếm ngược theo khe $\sigma$, đóng băng khi bận; mở rộng từ $CW_{\min}$ tới $CW_{\max}$, giới hạn thử lại ngắn 7 lần. \\
+BEB chỉ chạy \emph{sau} va chạm; chọn trong $[0, 2^k - 1]$ ($k \le 10$, hủy sau 16 lần). &
+Đếm lùi trong $[0, CW]$ theo khe $\sigma$, đóng băng khi kênh bận; mở rộng từ $CW_{\min}$ tới $CW_{\max}$, giới hạn thử lại ngắn 7 lần. \\
 \addlinespace
 Hiệu suất kênh &
-Khá cao ở tải nhẹ--trung bình nhờ ngắt sớm va chạm; bị ràng buộc bởi độ dài khung tối thiểu. &
-Có chi phí điều khiển lớn (DIFS, SIFS, backoff, ACK, tiêu đề PHY/MAC, tùy chọn RTS/CTS); va chạm kéo dài trọn khung DATA nếu không dùng RTS/CTS. \\
+Cao ở tải nhẹ--trung bình nhờ ngắt sớm va chạm; bị ràng buộc bởi độ dài khung tối thiểu. &
+Có chi phí điều khiển (DIFS, SIFS, backoff, ACK, tiêu đề PHY/MAC, tùy chọn RTS/CTS); va chạm kéo dài trọn khung DATA nếu tắt RTS/CTS. \\
 \addlinespace
 Xử lý nút ẩn &
-Không phát sinh trên môi trường hữu tuyến chia sẻ đồng nhất. &
+Không phát sinh trên môi trường hữu tuyến đồng nhất. &
 Cảm nhận kênh ảo (NAV) kết hợp bắt tay RTS/CTS theo ngưỡng \texttt{rtsThreshold}. \\
 \bottomrule
 \end{tabular}
@@ -59,104 +59,125 @@ Cảm nhận kênh ảo (NAV) kết hợp bắt tay RTS/CTS theo ngưỡng \text
 
 \section{Cơ chế IEEE 802.11 DCF}
 
-Hàm điều phối phân tán (\textbf{DCF} -- Distributed Coordination Function) là cơ chế truy nhập cơ bản và bắt buộc trong IEEE 802.11, hoạt động dựa trên CSMA/CA và thuật toán BEB~\cite{ieee80211-2020}. Báo cáo này khảo sát chuẩn IEEE 802.11g ERP-OFDM với tốc độ dữ liệu 54~Mbit/s, tốc độ khung điều khiển/ACK 24~Mbit/s, khe thời gian ngắn $\sigma = 9\,\mu$s, $\mathrm{SIFS} = 10\,\mu$s, $\mathrm{DIFS} = 28\,\mu$s, $CW_{\min} = 15$, $CW_{\max} = 1023$ và giới hạn thử lại ngắn bằng 7~\cite{ieee80211-2020,inet-docs}.
+Hàm điều phối phân tán (\textbf{DCF} -- Distributed Coordination Function) là cơ chế truy nhập cơ bản và bắt buộc trong IEEE 802.11, hoạt động dựa trên CSMA/CA và thuật toán BEB~\cite{ieee80211-2020}. Bộ mô phỏng \texttt{CSMA\_CA\_Education} sử dụng chuẩn \textbf{IEEE 802.11b DSSS} với tốc độ dữ liệu $11$~Mbit/s, tốc độ khung điều khiển cơ bản $1$~Mbit/s, khe thời gian $\sigma = 20\,\mu$s, $\mathrm{SIFS} = 10\,\mu$s, $\mathrm{DIFS} = 50\,\mu$s, $CW_{\min} = 31$, $CW_{\max} = 1023$ và giới hạn thử lại ngắn bằng $7$~\cite{ieee80211-2020,inet-docs}.
 
 \paragraph{Cảm nhận kênh (CCA/NAV) và khoảng giãn cách khung (IFS).}
-DCF kết hợp hai cơ chế cảm nhận kênh song song~\cite{ieee80211-2020}: \textbf{cảm nhận vật lý (CCA)} tại tầng PHY (gồm cảm nhận sóng mang phát hiện mào đầu 802.11 hợp lệ và phát hiện năng lượng so với ngưỡng định trước) và \textbf{cảm nhận ảo (NAV)} tại tầng MAC (cập nhật bộ đếm lùi $\mathrm{NAV} \leftarrow \max(\mathrm{NAV}, \mathrm{Duration})$ từ trường \texttt{Duration/ID} của khung nghe lén được). Kênh chỉ được coi là \emph{rỗi} khi đồng thời CCA báo rỗi và $\mathrm{NAV} = 0$.
+DCF kết hợp hai cơ chế cảm nhận kênh song song~\cite{ieee80211-2020}:
+\begin{itemize}
+  \item \textbf{Cảm nhận kênh vật lý (CCA)} tại tầng PHY: kiểm tra năng lượng thu so với ngưỡng phát hiện năng lượng (\texttt{energyDetection}) và phát hiện mào đầu khung 802.11 hợp lệ.
+  \item \textbf{Cảm nhận kênh ảo (NAV)} tại tầng MAC: mọi nút nghe được khung hợp lệ sẽ đọc trường \texttt{Duration/ID} trong tiêu đề MAC và cập nhật bộ đếm lùi $\mathrm{NAV} \leftarrow \max(\mathrm{NAV}, \mathrm{Duration})$ nhằm giữ im lặng cho tới hết giao dịch hiện hành (kể cả khung ACK cuối).
+\end{itemize}
+Kênh chỉ được coi là \emph{rỗi} khi đồng thời CCA báo rỗi và $\mathrm{NAV} = 0$.
 
-Để tạo ưu tiên khung phân tán, 802.11 định nghĩa ba khoảng giãn cách chính~\cite{ieee80211-2020}: \textbf{SIFS} ($10\,\mu$s) dành cho phản hồi ưu tiên cao trong cùng giao dịch (ACK, CTS); \textbf{DIFS} $= \mathrm{SIFS} + 2\sigma = 28\,\mu$s là thời gian kênh phải liên tục rỗi trước khi tranh chấp khung mới; và \textbf{EIFS} $= \mathrm{SIFS} + \mathrm{DIFS} + T_{\mathrm{ACK},\min}$ thay cho DIFS sau khi nhận thấy khung lỗi FCS (không đọc được \texttt{Duration}) nhằm hạn chế nhiễu lên khung ACK của giao dịch khác (và kết thúc sớm nếu nghe được khung hợp lệ mới).
+Để tạo ưu tiên phân tán giữa các loại khung, 802.11b định nghĩa ba khoảng giãn cách chính~\cite{ieee80211-2020}:
+\begin{itemize}
+  \item \textbf{SIFS} ($10\,\mu$s): khoảng ngắn nhất, dùng cho khung phản hồi trong cùng giao dịch (CTS sau RTS, DATA sau CTS, ACK sau DATA) để bảo đảm không nút nào chen ngang.
+  \item \textbf{DIFS} $= \mathrm{SIFS} + 2\sigma = 50\,\mu$s: thời gian kênh phải liên tục rỗi trước khi một trạm bắt đầu tranh chấp truyền khung mới.
+  \item \textbf{EIFS} $= \mathrm{SIFS} + \mathrm{DIFS} + T_{\mathrm{ACK},\min}$: dùng thay cho DIFS sau khi nghe phải khung thu hỏng (không đọc được trường \texttt{Duration}) để hạn chế gây nhiễu lên khung ACK tiềm năng của giao dịch khác.
+\end{itemize}
 
-\paragraph{Quy trình backoff, ACK và lùi mũ nhị phân.}
+\paragraph{Quy trình backoff, đóng băng bộ đếm và xác nhận ACK.}
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \resizebox{\linewidth}{!}{\input{figs/tikz_dcf}}
-\caption{Giản đồ thời gian DCF: hai trạm A, B cùng chờ DIFS và backoff; B đóng băng bộ đếm khi A phát, rồi tiếp tục phần còn lại (nhóm tự vẽ).}
+\caption{Giản đồ thời gian DCF: hai trạm A, B cùng chờ DIFS và backoff; B đóng băng bộ đếm khi A phát, rồi đếm tiếp phần còn lại sau khi kênh rỗi (nhóm tự vẽ).}
 \label{fig:dcf-timing}
 \end{figure}
 
-Hoạt động theo thời gian của DCF được minh họa trên Hình~\ref{fig:dcf-timing}~\cite{ieee80211-2020,kurose2021}. Khi có khung dữ liệu ở đầu hàng đợi, nếu kênh liên tục rỗi đủ một khoảng DIFS (và bộ đếm backoff đang bằng $0$), trạm có thể phát ngay. Nếu kênh bận, trạm chờ kênh rỗi đủ DIFS rồi bước vào giai đoạn backoff; tương tự, sau mỗi lần truyền, trạm thực hiện hậu backoff (post-backoff) để tránh một nút độc chiếm kênh.
+Hoạt động theo thời gian của DCF được minh họa trên Hình~\ref{fig:dcf-timing}~\cite{ieee80211-2020,kurose2021}. Khi có khung cần truyền và kênh đang bận, trạm phải hoãn (\emph{defer}) tới khi kênh rỗi liên tục đủ một khoảng DIFS rồi mới bước vào giai đoạn backoff. Khi kênh đang rỗi, một số cài đặt chuẩn cho phép phát ngay nếu kênh đã rỗi liên tục ít nhất DIFS (\texttt{backoffOptimization = true}); ngược lại, ở chế độ minh họa giáo trình (\texttt{backoffOptimization = false}), mỗi lần truy nhập đều chờ DIFS và đếm lùi backoff.
 
-Trong giai đoạn backoff, trạm chọn ngẫu nhiên đều một số nguyên $b \in \{0, 1, \dots, CW\}$ (khởi tạo $CW = CW_{\min} = 15$), tương ứng thời gian chờ $T_{\mathrm{backoff}} = b\sigma$. Bộ đếm $b$ giảm đi $1$ sau mỗi khe thời gian $\sigma$ kênh rỗi và bị \emph{đóng băng} (freeze) ngay khi kênh trở nên bận (CCA bận hoặc $\mathrm{NAV} > 0$). Sau khi kênh rỗi lại đủ DIFS (hoặc EIFS nếu khung vừa qua bị lỗi), trạm đếm tiếp từ giá trị đã đóng băng mà không chọn lại $b$, góp phần cải thiện tính công bằng ngắn hạn. Khi $b = 0$, trạm phát khung DATA; nếu giải mã đúng FCS, máy thu chờ SIFS rồi gửi trả khung ACK.
+Trong giai đoạn backoff, trạm rút ngẫu nhiên đều một số nguyên $b \in \{0, 1, \dots, CW\}$ (khởi tạo $CW = CW_{\min} = 31$), ứng với thời gian chờ $T_{\mathrm{backoff}} = b\sigma$. Bộ đếm $b$ giảm đi $1$ sau mỗi khe $\sigma = 20\,\mu$s kênh rỗi và lập tức bị \textbf{đóng băng (freeze)} nếu kênh trở nên bận do trạm khác phát trước. Khi kênh rỗi trở lại đủ DIFS, trạm tiếp tục đếm từ giá trị đã đóng băng mà không rút lại số mới, giúp trạm đã chờ lâu dần có lợi thế công bằng. Khi $b = 0$, trạm phát khung DATA; nếu giải mã thành công (đạt ngưỡng SNIR và đúng FCS), máy thu chờ SIFS $= 10\,\mu$s rồi gửi khung ACK.
 
-Nếu nhận được ACK trước khi hết \texttt{ACKTimeout}, trạm đặt lại $CW \leftarrow CW_{\min}$ và xóa bộ đếm thử lại. Ngược lại, trạm coi lần truyền đã thất bại, tăng bộ đếm thử lại và mở rộng cửa sổ tranh chấp theo thuật toán BEB:
-\begin{equation}
-    CW \leftarrow \min\bigl(2(CW + 1) - 1,\; CW_{\max}\bigr)
+\paragraph{Lùi mũ nhị phân (BEB), phát lại và lọc bản trùng.}
+Nếu không nhận được ACK trước khi hết \texttt{ACKTimeout} (do va chạm hoặc mất ACK), trạm phát tăng bộ đếm thử lại và mở rộng cửa sổ tranh chấp theo công thức:
+\begin{equation}\label{eq:beb}
+    CW \leftarrow \min\bigl(2(CW + 1) - 1,\; CW_{\max}\bigr).
 \end{equation}
-Với 802.11g, $CW$ tăng qua $6$ bậc gấp đôi ($15 \rightarrow 31 \rightarrow 63 \rightarrow 127 \rightarrow 255 \rightarrow 511 \rightarrow 1023$) rồi giữ ở $1023$. Khi vượt quá giới hạn thử lại (\texttt{dot11ShortRetryLimit} $= 7$; với khung dài hơn ngưỡng RTS, chuẩn quy định thêm \texttt{dot11LongRetryLimit} mặc định bằng $4$), tầng MAC loại bỏ khung và đặt lại $CW \leftarrow CW_{\min}$~\cite{ieee80211-2020}.
+Với chuẩn IEEE 802.11b DSSS, $CW$ tăng qua $5$ bậc gấp đôi: $31 \rightarrow 63 \rightarrow 127 \rightarrow 255 \rightarrow 511 \rightarrow 1023$, rồi giữ ở $1023$. Khi nhận được ACK thành công, trạm đặt lại $CW \leftarrow CW_{\min} = 31$. Nếu số lần thử vượt quá giới hạn (\texttt{dot11ShortRetryLimit} $= 7$, hoặc \texttt{dot11LongRetryLimit} $= 4$ đối với khung vượt ngưỡng RTS), tầng MAC hủy khung và đặt lại $CW$~\cite{ieee80211-2020}.
 
-\section{Cơ chế RTS/CTS và bài toán nút ẩn, nút lộ}
+Trong trường hợp khung DATA đã tới đích nguyên vẹn nhưng khung ACK bị lỗi trên đường phản hồi, trạm phát vẫn phải phát lại khung DATA với cùng \textbf{số thứ tự} (\texttt{SeqNo}) và bật cờ \texttt{Retry = 1}. Tầng MAC bên nhận lưu lại số thứ tự các khung vừa nhận từ từng địa chỉ nguồn; khi thấy bản phát lại trùng lặp, nó \textbf{lọc bỏ bản trùng} (không chuyển lên tầng ứng dụng lần thứ hai) nhưng vẫn gửi trả ACK để bên phát kết thúc việc truyền lại~\cite{ieee80211-2020}.
 
-Do phạm vi truyền vô tuyến bị giới hạn, mạng WLAN gặp hai hiện tượng hình học phổ biến~\cite{tanenbaum2021,kurose2021}: \textbf{bài toán nút ẩn} (Hình~\ref{fig:hidden}), khi hai trạm $A$ và $C$ ngoài tầm cảm nhận của nhau nhưng cùng phát tới $B$ khiến CCA không phát hiện được nhau và va chạm xảy ra kéo dài tại $B$; và \textbf{bài toán nút lộ}, trong chuỗi $A$--$B$--$C$--$D$ khi $B$ truyền cho $A$ thì $C$ nghe thấy sóng mang của $B$ nên trì hoãn truyền cho $D$ dù hai liên kết $B \to A$ và $C \to D$ không nhất thiết gây nhiễu nhau, làm giảm khả năng tái sử dụng không gian.
+\paragraph{Độ nhạy với trễ lan truyền và hiệu ứng gần--xa (bắt tín hiệu).}
+Do sóng điện từ lan truyền với vận tốc $c \approx 3 \times 10^8$~m/s, hai trạm cách nhau khoảng cách $d$ có trễ lan truyền $\tau = d / c$. Nếu trạm thứ hai bắt đầu phát trong khoảng thời gian $\delta < \tau$ sau trạm thứ nhất, sóng của trạm thứ nhất chưa kịp tới nên trạm thứ hai vẫn cảm nhận kênh rỗi và phát chồng lấn. Chính vì vậy, độ dài khe thời gian $\sigma$ trong 802.11b ($20\,\mu$s) được chọn đủ lớn để bao trùm trễ lan truyền tối đa, thời gian chuyển mạch thu--phát và trễ xử lý CCA.
 
-\begin{figure}[htbp]
+Bên cạnh đó, trong mô hình vô tuyến vật lý có xét SNIR (không phải kênh đĩa đơn vị), khi hai khung đến chồng lấn tại máy thu, kết quả phụ thuộc vào thứ tự đến và chênh lệch công suất thu (\textbf{hiệu ứng gần--xa / bắt tín hiệu}). Nếu máy thu khóa vào tín hiệu mạnh tới trước và tỷ số SNIR (coi tín hiệu yếu tới sau là nhiễu) vẫn vượt ngưỡng giải mã, khung mạnh vẫn được thu thành công; ngược lại, nếu tín hiệu yếu tới trước khiến máy thu khóa vào tín hiệu yếu (khi không có cơ chế bắt tín hiệu muộn -- \emph{late capture}), tín hiệu mạnh tới sau sẽ biến thành nhiễu lớn phá hỏng khung đang thu, khiến cả hai khung cùng mất.
+
+\section{Cơ chế RTS/CTS, bài toán nút ẩn và nút lộ}
+
+Do phạm vi truyền và cảm nhận vô tuyến hữu hạn, mạng WLAN tồn tại hai bài toán hình học kinh điển (Hình~\ref{fig:hidden-exposed})~\cite{tanenbaum2021,kurose2021,macaw1994}:
+\begin{itemize}
+  \item \textbf{Bài toán nút ẩn (hidden terminal):} hai trạm $A$ và $D$ nằm ngoài tầm cảm nhận sóng mang của nhau nhưng đều trong vùng phủ của máy thu $C$. Khi $A$ đang truyền cho $C$, $D$ cảm nhận kênh quanh mình rỗi nên phát đồng thời cho $C$, gây va chạm tại $C$ suốt khoảng chồng lấn của hai khung DATA.
+  \item \textbf{Bài toán nút lộ (exposed terminal):} khi $B$ truyền cho $A$, trạm $C$ nằm trong tầm nghe của $B$ nên cảm nhận kênh bận và phải hoãn truyền cho đích $D$ ở ngoài tầm của $B$. Trong trường hợp lý tưởng khi $A$ không bị nhiễu bởi $C$ và $D$ không bị nhiễu bởi $B$, hai liên kết $B \to A$ và $C \to D$ có thể truyền song song; việc $C$ hoãn làm giảm khả năng tái sử dụng không gian.
+\end{itemize}
+
+\begin{figure}[!htb]
 \centering
-\resizebox{0.75\linewidth}{!}{\input{figs/tikz_hidden}}
-\caption{Bài toán nút ẩn: A và C cùng trong tầm của B nhưng không nghe thấy nhau (nhóm tự vẽ; khoảng cách đúng như cấu hình \texttt{HiddenNet}).}
-\label{fig:hidden}
+\begin{subfigure}[b]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.82,font=\footnotesize]
+  \draw[blue!55,fill=blue!6,opacity=0.7] (0,0) circle (1.75);
+  \draw[red!55,fill=red!6,opacity=0.7] (3.1,0) circle (1.75);
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (A) at (0,0) {A};
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (C) at (1.55,0) {C};
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (D) at (3.1,0) {D};
+  \draw[-{Stealth},thick,blue!80!black] (A) -- (C);
+  \draw[-{Stealth},thick,red!80!black] (D) -- (C);
+  \draw[dashed,<->,gray!80!black] (0,-0.95) -- node[below,font=\scriptsize]{ngoài tầm nghe nhau} (3.1,-0.95);
+  \node[blue!80!black,font=\scriptsize] at (-0.65,1.35) {tầm A};
+  \node[red!80!black,font=\scriptsize] at (3.75,1.35) {tầm D};
+  \node[above=2mm of C,font=\scriptsize\bfseries,red!75!black] {va chạm tại C};
+\end{tikzpicture}
+\caption{Bài toán nút ẩn: A và D không nghe nhau nên phát đè tại C.}
+\label{fig:hidden-theory}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.82,font=\footnotesize]
+  \draw[blue!55,fill=blue!6,opacity=0.7] (1.3,0) circle (1.55);
+  \draw[orange!70!black,fill=orange!8,opacity=0.7] (2.6,0) circle (1.55);
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (A) at (0,0) {A};
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (B) at (1.3,0) {B};
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (C) at (2.6,0) {C};
+  \node[circle,draw,fill=white,minimum size=0.6cm,font=\bfseries] (D) at (3.9,0) {D};
+  \draw[-{Stealth},thick,blue!80!black] (B) -- (A);
+  \draw[-{Stealth},thick,dashed,orange!80!black] (C) -- (D);
+  \draw[<->,red!70!black,dotted,thick] (B) to[bend left=28] node[above,font=\scriptsize]{C nghe B $\Rightarrow$ hoãn} (C);
+  \node[blue!80!black,font=\scriptsize] at (0.65,-1.25) {tầm B};
+  \node[orange!80!black,font=\scriptsize] at (3.25,-1.25) {tầm C};
+\end{tikzpicture}
+\caption{Bài toán nút lộ: C nghe sóng của B nên hoãn phát tới D.}
+\label{fig:exposed-theory}
+\end{subfigure}
+\caption{Hai bài toán hình học vô tuyến kinh điển trong mạng WLAN (nhóm tự vẽ).}
+\label{fig:hidden-exposed}
 \end{figure}
 
-\begin{figure}[htbp]
+Để khắc phục bài toán nút ẩn và giảm chi phí va chạm, DCF hỗ trợ tùy chọn bắt tay bốn bước \textbf{RTS/CTS} (Hình~\ref{fig:rtscts})~\cite{ieee80211-2020,kurose2021}. Sau khi thắng tranh chấp backoff, bên gửi phát khung \textbf{RTS} ngắn (20~byte) mang $\mathrm{Duration}_{\mathrm{RTS}} = 3\,\mathrm{SIFS} + T_{\mathrm{CTS}} + T_{\mathrm{DATA}} + T_{\mathrm{ACK}}$ để các nút quanh bên gửi cập nhật NAV. Nếu kênh tại bên nhận rỗi ($\mathrm{NAV} = 0$), đích chờ SIFS rồi trả khung \textbf{CTS} (14~byte) mang $\mathrm{Duration}_{\mathrm{CTS}} = 2\,\mathrm{SIFS} + T_{\mathrm{DATA}} + T_{\mathrm{ACK}}$. Mọi nút quanh bên nhận -- đặc biệt là các nút ẩn không nghe được RTS -- đều giải mã được CTS, đặt NAV và giữ im lặng trọn phần truyền DATA và ACK kế tiếp. Nếu xảy ra tranh chấp đồng thời giữa hai khung RTS, tổn thất chỉ bằng thời lượng khung RTS ngắn thay vì trọn khung DATA dài.
+
+\begin{figure}[!htb]
 \centering
 \resizebox{\linewidth}{!}{\input{figs/tikz_rtscts}}
-\caption{Trao đổi RTS/CTS/DATA/ACK và thiết lập NAV ở trạm nghe được RTS và nút ẩn chỉ nghe được CTS (nhóm tự vẽ).}
+\caption{Trao đổi RTS/CTS/DATA/ACK và thiết lập NAV ở trạm nghe được RTS cùng nút ẩn chỉ nghe được CTS (nhóm tự vẽ).}
 \label{fig:rtscts}
 \end{figure}
 
-Để giảm thiểu thiệt hại từ nút ẩn, DCF hỗ trợ tùy chọn bắt tay bốn bước \textbf{RTS/CTS} (Hình~\ref{fig:rtscts})~\cite{ieee80211-2020,kurose2021}. Sau khi thắng tranh chấp backoff, trạm nguồn gửi khung RTS (20~byte) mang $\mathrm{Duration}_{\mathrm{RTS}} = 3\,\mathrm{SIFS} + T_{\mathrm{CTS}} + T_{\mathrm{DATA}} + T_{\mathrm{ACK}}$ để các nút quanh bên gửi cập nhật NAV. Nếu nhận đúng RTS và kênh tại bên nhận rỗi ($\mathrm{NAV} = 0$), đích chờ SIFS rồi phát khung CTS (14~byte) với $\mathrm{Duration}_{\mathrm{CTS}} = 2\,\mathrm{SIFS} + T_{\mathrm{DATA}} + T_{\mathrm{ACK}}$. Mọi nút quanh bên nhận -- bao gồm nút ẩn không nghe thấy RTS -- đều nhận CTS, đặt NAV và giữ im lặng trong suốt phần DATA và ACK tiếp theo (mỗi bước cách nhau SIFS). Nếu hết \texttt{CTSTimeout} mà không nhận được CTS, bên gửi áp dụng BEB và thử lại; khi đó va chạm chỉ tiêu tốn thời lượng ngắn của khung RTS thay vì trọn khung DATA.
+Tuy nhiên, bắt tay RTS/CTS phát sinh phụ phí cố định $T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} + 2\tau$ cho mỗi khung dữ liệu~\cite{xu2003}. Chuẩn 802.11 dùng tham số \texttt{rtsThreshold} (byte) để chỉ kích hoạt RTS/CTS cho khung vượt ngưỡng ($0$~B là luôn bật, lớn hơn kích thước khung cực đại là tắt)~\cite{ieee80211-2020,inet-docs}. Ngoài ra, RTS/CTS không giải quyết được bài toán nút lộ và vẫn có thể gặp va chạm ở giai đoạn RTS.
 
-Tuy nhiên, RTS/CTS làm phát sinh chi phí điều khiển cố định $T_{\mathrm{overhead,RTS}} = T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} + 2\delta$ (với $\delta$ là độ trễ lan truyền). Ở tốc độ 54~Mbit/s (khung điều khiển 24~Mbit/s), chi phí này khá đáng kể với khung ngắn hoặc khi ít tranh chấp và không có nút ẩn. Vì vậy, chuẩn 802.11 dùng tham số \texttt{rtsThreshold} (byte) để chỉ bật RTS/CTS cho khung vượt ngưỡng ($0$ là luôn bật, lớn hơn kích thước khung cực đại là tắt)~\cite{ieee80211-2020,inet-docs}. Cần lưu ý rằng RTS/CTS vẫn có thể gặp va chạm giữa các khung RTS (hoặc giữa RTS của nút ẩn và CTS), đồng thời cơ chế truyền thống này chưa giải quyết được bài toán nút lộ.
+\section{Góc nhìn phân tích hiệu năng và chỉ tiêu đánh giá}\label{sec:chi-tieu}
 
-\section{Mô hình giải tích Bianchi cho trạng thái tải bão hòa}\label{sec:bianchi}
-
-Mô hình chuỗi Markov hai chiều của Bianchi~\cite{bianchi2000} là công cụ giải tích kinh điển để ước lượng thông lượng bão hòa của IEEE 802.11 DCF, dựa trên bốn giả thiết lý tưởng hóa: (i) mạng đơn bước gồm $N$ trạm luôn ở trạng thái bão hòa (hàng đợi luôn có khung sẵn sàng); (ii) kênh truyền lý tưởng, mọi trạm nghe thấy nhau (không có nút ẩn, lỗi bit hay hiệu ứng bắt giữ tín hiệu); (iii) xác suất va chạm có điều kiện $p$ là hằng số và độc lập với lịch sử truyền lại (xấp xỉ trường trung bình, thường chính xác hơn khi $N$ và $CW_{\min}$ đủ lớn nhưng vẫn tồn tại sai số nhất định); và (iv) bậc backoff hữu hạn $i \in \{0, \dots, m\}$ với $W_i = 2^i W$, $W = CW_{\min} + 1$, $W_m = 2^m W = CW_{\max} + 1$ (với 802.11g: $W = 16$, $m = 6$) và không giới hạn số lần thử lại.
-
-Giải phân bố dừng của chuỗi Markov hai chiều $\{s(t), b(t)\}$ (bậc backoff và bộ đếm backoff theo khe thời gian ảo) cho ra xác suất $\tau$ một trạm phát khung trong một khe ngẫu nhiên, kết hợp với điều kiện va chạm khi ít nhất một trong $N - 1$ trạm còn lại cũng phát~\cite{bianchi2000}:
-\begin{align}
-    \tau &= \frac{2(1 - 2p)}{(1 - 2p)(W + 1) + pW\bigl(1 - (2p)^m\bigr)} \label{eq:bianchi-tau} \\
-    p &= 1 - (1 - \tau)^{N - 1} \label{eq:bianchi-p}
-\end{align}
-Với $N \ge 2$, $\tau(p)$ đơn điệu giảm và $p(\tau)$ đơn điệu tăng trên $[0, 1]$, nên hệ~\eqref{eq:bianchi-tau}--\eqref{eq:bianchi-p} có nghiệm duy nhất $(\tau^*, p^*) \in (0, 1)^2$ và có thể giải bằng phương pháp số (chia đôi hoặc lặp điểm bất động).
-
-Trên một khe thời gian ảo bất kỳ, xác suất $P_{\mathrm{tr}}$ có ít nhất một trạm phát và xác suất có điều kiện $P_s$ lần truyền đó thành công (đúng một trạm phát) lần lượt là:
-\begin{equation}
-    P_{\mathrm{tr}} = 1 - (1 - \tau)^N, \quad P_s = \frac{N\tau(1 - \tau)^{N-1}}{P_{\mathrm{tr}}} = \frac{N\tau(1 - \tau)^{N-1}}{1 - (1 - \tau)^N}
-\end{equation}
-Xét ba biến cố xung khắc của một khe ảo -- kênh rỗi (xác suất $1 - P_{\mathrm{tr}}$, thời lượng $\sigma$), truyền thành công ($P_{\mathrm{tr}} P_s$, thời lượng $T_s$, truyền tải trọng trung bình $E[P]$) và va chạm ($P_{\mathrm{tr}}(1 - P_s)$, thời lượng $T_c$) -- thông lượng bão hòa theo Bianchi được xác định bởi~\cite{bianchi2000}:
-\begin{equation}\label{eq:bianchi-S}
-    S = \frac{P_s P_{\mathrm{tr}} E[P]}{(1 - P_{\mathrm{tr}})\sigma + P_{\mathrm{tr}} P_s T_s + P_{\mathrm{tr}}(1 - P_s) T_c}
-\end{equation}
-Khi $E[P]$ tính theo thời gian truyền tải trọng, $S \in (0, 1)$ là hiệu suất kênh chuẩn hóa; khi $E[P]$ tính theo số bit và các thời lượng tính theo giây, $S$ là thông lượng tuyệt đối (bit/s).
-
-Gọi $H = \mathrm{PHY}_{\mathrm{hdr}} + \mathrm{MAC}_{\mathrm{hdr}}$ là thời lượng tiêu đề, $\delta$ là độ trễ lan truyền, $E[P^*]$ là thời lượng tải trọng dài nhất trong các khung va chạm ($E[P^*] = E[P]$ với gói cố định), và $\mathrm{RTS}, \mathrm{CTS}, \mathrm{ACK}$ là thời lượng các khung điều khiển tương ứng (trong 802.11g ERP-OFDM, mỗi khung vật lý cộng thêm phần mở rộng tín hiệu $6\,\mu$s). Thời lượng $T_s, T_c$ cho hai cơ chế truy nhập là:
-\begin{align}
-    T_s^{\mathrm{bas}} &= H + E[P] + \mathrm{SIFS} + \delta + \mathrm{ACK} + \mathrm{DIFS} + \delta \\
-    T_c^{\mathrm{bas}} &= H + E[P^*] + \mathrm{DIFS} + \delta \label{eq:bianchi-tc-bas} \\
-    T_s^{\mathrm{rts}} &= \mathrm{RTS} + \mathrm{SIFS} + \delta + \mathrm{CTS} + \mathrm{SIFS} + \delta + H + E[P] \nonumber \\
-                       &\quad + \mathrm{SIFS} + \delta + \mathrm{ACK} + \mathrm{DIFS} + \delta \\
-    T_c^{\mathrm{rts}} &= \mathrm{RTS} + \mathrm{DIFS} + \delta \label{eq:bianchi-tc-rts}
-\end{align}
-
-So sánh~\eqref{eq:bianchi-tc-bas} và~\eqref{eq:bianchi-tc-rts} trong mẫu số của~\eqref{eq:bianchi-S} thể hiện sự đánh đổi của RTS/CTS: khi $N$ lớn và $E[P]$ dài, $T_c^{\mathrm{rts}}$ nhỏ hơn nhiều so với $T_c^{\mathrm{bas}}$; ngược lại khi $N$ nhỏ, phụ phí RTS/CTS trong $T_s^{\mathrm{rts}}$ làm giảm thông lượng. So với chuẩn 802.11 đầy đủ và mô phỏng INET, mô hình Bianchi gốc có một số điểm khác biệt gồm: (i) không giới hạn số lần thử lại (khác với giới hạn 7 lần và đặt lại $CW$ khi hủy khung); (ii) dùng DIFS sau va chạm thay vì EIFS ở các trạm nghe thấy khung hỏng (và \texttt{ACKTimeout}/\texttt{CTSTimeout} ở trạm phát); và (iii) các giả thiết lý tưởng về bão hòa, kênh không lỗi và xác suất va chạm không đổi. Do đó, mức độ khớp giữa mô hình và mô phỏng phụ thuộc vào kịch bản cụ thể; khi điều kiện bám sát giả thiết, mô hình Bianchi là mốc đối chiếu giải tích phù hợp~\cite{bianchi2000}.
-
-\section{Các chỉ tiêu đánh giá hiệu năng}\label{sec:chi-tieu}
-Năm chỉ tiêu được đo trong khoảng ổn định $T_{\mathrm{sim}}$ (giây); cách lấy số liệu từ INET nêu ở Mục~\ref{sec:thuthap}.
+Trong nghiên cứu hiệu năng IEEE 802.11 DCF, mô hình chuỗi Markov hai chiều kinh điển của Bianchi~\cite{bianchi2000} cho phép ước lượng thông lượng bão hòa của $N$ trạm cùng nghe thấy nhau trên kênh lý tưởng thông qua xác suất truyền $\tau$ trong một khe ảo và xác suất va chạm $p = 1 - (1 - \tau)^{N-1}$. Tuy nhiên, mô hình Bianchi giả thiết mọi nút nghe nhau (không có nút ẩn) và không giới hạn số lần thử lại. Với bộ mô phỏng giáo dục tập trung minh họa trực quan từng cơ chế trên topo 4 nút có cả nút ẩn D, đồ án không lấy mô hình Bianchi làm mục tiêu đối chiếu chính mà đánh giá định lượng ở kịch bản tải nặng S12 bằng bốn chỉ tiêu trực tiếp đo từ INET trong cửa sổ ổn định $T_{\text{đo}} = 4{,}5$~s:
 \begin{itemize}
-  \item \textbf{Thông lượng} (goodput tầng ứng dụng, không tính tiêu đề tầng dưới và khung phát lại), từ $N_{\mathrm{rx}}$ gói nhận đúng có tải trọng $L_k$ bit: $\mathrm{Thr} = \sum_{k=1}^{N_{\mathrm{rx}}} L_k / (T_{\mathrm{sim}}\cdot10^6)$ Mbit/s; thông lượng từng luồng $x_i$ tính tương tự.
-  \item \textbf{PDR} $= N_{\mathrm{rx}}/N_{\mathrm{tx,app}}$: độ tin cậy, giảm khi tràn hàng đợi MAC hoặc vượt giới hạn thử lại.
-  \item \textbf{Tỷ lệ thử lại} $R_{\mathrm{retry}} = N_{\mathrm{retx}}/(N_{\mathrm{init}}+N_{\mathrm{retx}})$: cường độ tranh chấp MAC, tương ứng xác suất va chạm $p$ của mô hình Bianchi.
-  \item \textbf{Trễ đầu-cuối} $\bar D = \frac{1}{N_{\mathrm{rx}}}\sum_k (t_k^{\mathrm{rx}} - t_k^{\mathrm{tx}})$: gồm trễ hàng đợi, trễ truy nhập (backoff, phát lại), thời gian phát khung và trễ lan truyền.
-  \item \textbf{Chỉ số công bằng Jain}~\cite{jain1984} trên $n$ luồng: $J = \left(\sum_i x_i\right)^2 / \left(n\sum_i x_i^2\right) \in [1/n, 1]$; $J=1$ khi mọi luồng bằng nhau, $J=k/n$ khi chỉ $k$ luồng chia đều kênh còn $n-k$ luồng bị ``đói''.
+  \item \textbf{Thông lượng tầng ứng dụng (goodput):} từ số gói $N_{\mathrm{rx}}$ (mỗi gói mang tải trọng $L = 100$~byte $= 800$~bit) nhận đúng tại nút đích C trong khoảng đo $T_{\mathrm{đo}}$:
+  \begin{equation}
+    \mathrm{Thr} = \frac{N_{\mathrm{rx}} \cdot L}{T_{\text{đo}} \cdot 10^6}\quad (\text{Mbit/s}).
+  \end{equation}
+  \item \textbf{Số khung phát và tỷ lệ thành công theo từng nguồn:} với mỗi nguồn $X \in \{A, B, D\}$, so sánh số gói nhận được ACK (\texttt{okX}) với tổng số lần phát khung DATA kể cả phát lại (\texttt{txX}); hiệu $\texttt{txX} - \texttt{okX}$ phản ánh trực tiếp cường độ va chạm và phát lại.
+  \item \textbf{Số gói bị hủy do vượt giới hạn thử lại (\texttt{dropX}):} đo tín hiệu \texttt{retryLimitReached} tại tầng MAC, cho thấy mức độ tắc nghẽn nghiêm trọng khi một trạm liên tục va chạm.
+  \item \textbf{Chỉ số công bằng Jain}~\cite{jain1984} trên $n$ nguồn đang hoạt động có số gói thành công $x_i = \texttt{ok}_i$:
+  \begin{equation}\label{eq:jain}
+    J = \frac{\left(\sum_{i=1}^{n} x_i\right)^2}{n \sum_{i=1}^{n} x_i^2} \in \left[\frac{1}{n},\, 1\right].
+  \end{equation}
+  Giá trị $J = 1$ biểu thị các nguồn chia kênh hoàn toàn công bằng; $J \approx k/n$ cho thấy chỉ $k$ nguồn chiếm hầu hết kênh còn $n - k$ nguồn rơi vào trạng thái ``đói'' kênh.
 \end{itemize}
-
-\section{Các điểm giản lược của mô phỏng so với mạng Wi-Fi thực tế}
-
-Mô hình mô phỏng xây dựng trên OMNeT++ 6.5 và INET Framework 4.7~\cite{omnetpp-manual,inet-docs} với mô-đun \texttt{Ieee80211Mac} (802.11g DCF). Nhằm cô lập hành vi tranh chấp CSMA/CA và đối chiếu với mô hình Bianchi, cấu hình mô phỏng áp dụng năm giản lược so với Wi-Fi thực tế~\cite{ieee80211-2020,inet-docs}:
-\begin{enumerate}
-    \item \textbf{Kênh đĩa đơn vị (Unit-disk) 300~m}: Bỏ qua suy hao log-distance, bóng che, pha-đinh đa đường, nhiễu nhiệt và vùng chuyển tiếp; trong 300~m không có lỗi bit nếu không va chạm, ngoài ranh giới không thu được tín hiệu.
-    \item \textbf{Tốc độ cố định, không thích nghi tốc độ}: Giữ cố định 54~Mbit/s (DATA) và 24~Mbit/s (điều khiển/ACK), tránh các thuật toán như ARF/Minstrel nhầm va chạm với suy giảm SNR.
-    \item \textbf{Chế độ ad hoc (IBSS)}: Liên lạc trực tiếp không qua AP, bỏ khung Beacon định kỳ, dò kênh, xác thực, kết nối và tiết kiệm năng lượng.
-    \item \textbf{Không có QoS/EDCA và các kỹ thuật của 802.11n/ac/ax}: một hàng đợi DCF thuần túy, không phân hạng AIFS/$CW$/TXOP theo 802.11e, không gộp khung (A-MPDU, A-MSDU), Block ACK, MIMO hay OFDMA.
-    \item \textbf{Không có hiệu ứng bắt giữ (capture)}: mọi khung chồng lấn đều hỏng, kể cả khung có SINR đủ cao.
-\end{enumerate}
-
