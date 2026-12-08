@@ -145,6 +145,13 @@ Cấu hình \texttt{Scenario04\_Collision} kế thừa từ S03, dùng \texttt{s
 \label{fig:s04-ladder}
 \end{figure}
 
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s04.png}
+\caption{Qtenv, S04 tại $t = 1{,}627$~ms: DATA của A và C chồng lấn tại B (tia đỏ nét đứt, B báo \texttt{ERROR}); A và C đang \texttt{WAIT ACK}.}
+\label{fig:s04-qtenv}
+\end{figure}
+
 \paragraph{Diễn biến mô phỏng.}
 Theo Hình~\ref{fig:s04-ladder} và nhật ký \texttt{S04.txt}:
 \begin{enumerate}
@@ -188,6 +195,13 @@ Cấu hình \texttt{Scenario05\_HiddenTerminal} (\texttt{seed-set = 0}, giới h
 \label{fig:s05-ladder}
 \end{figure}
 
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s05.png}
+\caption{Qtenv, S05 tại $t = 1{,}670$~ms: C thu hỏng vì DATA của A và D chồng lấn (tia đỏ nét đứt từ hai phía); D vẫn đang phát vì không nghe A.}
+\label{fig:s05-qtenv}
+\end{figure}
+
 \paragraph{Diễn biến mô phỏng.}
 Theo Hình~\ref{fig:s05-theory}, Hình~\ref{fig:s05-ladder} và nhật ký \texttt{S05.txt}:
 \begin{enumerate}
@@ -219,6 +233,13 @@ Cấu hình \texttt{Scenario06\_ExposedTerminal} (\texttt{seed-set = 0}, giới 
 \includegraphics[width=0.84\linewidth,height=0.40\textheight,keepaspectratio]{S06_ladder.png}
 \caption{Giản đồ nguồn--đích của kịch bản S06 (nút lộ): C nghe sóng của B nên hoãn (\texttt{BUSY} rồi \texttt{NAV}), phải chờ B hoàn tất giao dịch với A mới được gửi tới D.}
 \label{fig:s06-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s06.png}
+\caption{Qtenv, S06 tại $t = 1{,}675$~ms: A gửi ACK cho B; C có gói cho D nhưng đang \texttt{NAV} vì đã nghe DATA của B, dù D hoàn toàn rỗi.}
+\label{fig:s06-qtenv}
 \end{figure}
 
 \paragraph{Diễn biến mô phỏng.}
@@ -261,6 +282,15 @@ Cấu hình \texttt{Scenario07\_RTS\_CTS} kế thừa S05 (cùng luồng A$\to$C
 \includegraphics[width=0.84\linewidth,height=0.40\textheight,keepaspectratio]{S07_ladder.png}
 \caption{Giản đồ nguồn--đích của kịch bản S07 (RTS/CTS): trao đổi đủ bốn khung RTS--CTS--DATA--ACK cho A rồi tới D, không có khung thu hỏng.}
 \label{fig:s07-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_s07a.png}\caption{$t = 1{,}757$~ms: C phát CTS (tím); CTS tới cả D, nút không nghe được RTS của A.}\end{subfigure}
+\par\medskip
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=\linewidth]{qtenv_s07b.png}\caption{$t = 1{,}903$~ms: A phát DATA cho C; D giữ \texttt{NAV} nên không phát đè.}\end{subfigure}
+\caption{Qtenv, S07: CTS của C đặt NAV cho nút ẩn D, DATA của A tới C không bị va chạm.}
+\label{fig:s07-qtenv}
 \end{figure}
 
 \paragraph{Diễn biến mô phỏng.}
@@ -331,6 +361,13 @@ Cấu hình \texttt{Scenario09\_ACKLoss} kế thừa S01 (\texttt{seed-set = 10}
 \includegraphics[width=0.72\linewidth,height=0.39\textheight,keepaspectratio]{S09_ladder.png}
 \caption{Giản đồ nguồn--đích của kịch bản S09 (mất ACK và lọc bản trùng): DATA lần đầu tới B thành công nhưng ACK hỏng ở A; A phát lại với \texttt{Retry=1}, B lọc bản trùng nhưng vẫn gửi ACK.}
 \label{fig:s09-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s09.png}
+\caption{Qtenv, S09 tại $t = 2{,}257$~ms: ACK của B vẫn đang tới A nhưng A đã thu hỏng phần đầu khung, hết giờ chờ và chuyển sang \texttt{RETRY cw=63}.}
+\label{fig:s09-qtenv}
 \end{figure}
 
 \paragraph{Diễn biến mô phỏng.}
@@ -457,6 +494,13 @@ Cấu hình \texttt{Scenario12\_Saturation} (thời gian mô phỏng $5$~s, bỏ
 \includegraphics[width=0.86\linewidth,height=0.41\textheight,keepaspectratio]{S12_ladder.png}
 \caption{Giản đồ nguồn--đích của kịch bản S12 (lượt minh họa \texttt{-r 33}): minh họa va chạm lặp lại giữa D với A và B khiến $CW$ của D tăng lên $127$.}
 \label{fig:s12-ladder}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{qtenv_s12.png}
+\caption{Qtenv, S12 (lượt 33) tại $t = 3{,}550$~ms: A không nghe thấy D nên phát DATA khi DATA của nút ẩn D đang tới C; hai khung chồng lấn, C báo \texttt{ERROR}; B đóng băng backoff.}
+\label{fig:s12-qtenv}
 \end{figure}
 
 \paragraph{Diễn biến mô phỏng (lượt \texttt{-r 33}, 5~ms đầu).}

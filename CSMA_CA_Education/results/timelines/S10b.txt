@@ -1,7 +1,7 @@
-      0.00 us  A state IDLE (cw=31)
-      0.00 us  B state IDLE (cw=31)
-      0.00 us  C state IDLE (cw=31)
       0.00 us  D state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
+      0.00 us  A state IDLE (cw=31)
+      0.00 us  C state IDLE (cw=31)
    1000.00 us  C state DIFS+BACKOFF (cw=31)
    1000.00 us  C state IDLE (cw=31)
    1000.00 us  C radio Transmission started NearFar-C-0

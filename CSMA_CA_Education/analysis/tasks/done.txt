@@ -1,4 +1,0 @@
-g1_basic rc=0
-g2_classic rc=0
-g4_satur rc=0
-g3_reliab rc=0

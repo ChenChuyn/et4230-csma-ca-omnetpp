@@ -1,9 +1,0 @@
-Đọc trước: D:/MMT/CSMA_CA_Education/analysis/BRIEF_COMMON.md và simulations/omnetpp.ini.
-Nhóm: g1_basic. File được phép ghi: simulations/g1_basic.ini, analysis/verify_g1_basic.md, results/** . Không sửa file khác.
-
-Topology chung nhóm này: A ──→ B ←── C, D không hoạt động. Đặt A, B, C sao cho A và C đều giải mã được tới B và A, C cảm nhận được nhau (vd A=100, B=400, C=700 m). D đặt xa (vd 1300 m) và không phát.
-
-1. [Config Scenario02_BusyChannel]: A gửi 1 gói tới B ở t≈1 ms. Trong lúc DATA của A đang trên kênh, C sinh 1 gói tới B (startTime rơi giữa lúc A phát). Log phải cho thấy C hoãn (kênh bận), chờ hết giao dịch DATA+SIFS+ACK của A, rồi DIFS + backoff, rồi phát; B nhận cả hai thành công, không va chạm.
-2. [Config Scenario03_RandomBackoff]: A và C sinh gói cùng lúc khi kênh rỗi, cả hai rút backoff khác nhau (mục tiêu kiểu A ít khe, C nhiều khe, ví dụ 3 và 7; không bắt buộc đúng 3/7 nhưng phải khác nhau rõ và A < C). Quét seed-set để chọn. Log phải cho thấy A phát trước; C đóng băng bộ đếm với số khe còn lại (INET ghi "remaining slots"/backoffslots khi defer — hãy tìm trong Contention.cc cách nó ghi) rồi sau ACK của A chờ DIFS, đếm tiếp phần còn lại và phát. Ghi rõ số khe đã rút, số khe còn lại khi đóng băng.
-3. [Config Scenario04_Collision]: A và C cùng truy nhập kênh trong cùng một khe → DATA chồng lấn tại B, B không giải mã được (Reception ended unsuccessfully), không gửi ACK, A và C ACK timeout, CW tăng 31→63 (CW_new = min(2CW+1, CWmax)), rút backoff mới, truyền lại, cuối cùng thành công và CW trở về 31. Cách khuyến nghị: quét seed-set để A và C rút cùng số khe ở lần đầu, và lần thử lại khác nhau. Nếu cách đó không khả thi, có thể dùng backoffOptimization=true cho riêng config này và cho cả hai sinh gói cùng thời điểm khi kênh đã rỗi lâu (ghi rõ lý do).
-Mỗi kịch bản sim-time-limit ~ 30 ms. Báo cáo theo BRIEF_COMMON.

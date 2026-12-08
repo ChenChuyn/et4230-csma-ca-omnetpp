@@ -1,2 +1,0 @@
-agy3 rc=0
-agy2 rc=0
