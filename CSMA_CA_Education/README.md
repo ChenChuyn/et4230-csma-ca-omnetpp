@@ -110,7 +110,7 @@ Hướng dẫn chi tiết cho từng kịch bản (xem gì, kết quả mong đ�
 | `S11a_PropagationDelay_1us.cmd` / `S11b_PropagationDelay_10us.cmd` | S11: δ < τ / δ > τ |
 | `S12_Saturation.cmd` | S12, lượt 3 nguồn, tải bão hòa |
 
-Qtenv mở lên, bấm **Run**. Các file dùng OMNeT++ tại `C:\omnetpp`; cài chỗ khác thì sửa dòng `set "OPP=..."` trong `chay_kich_ban/_chay.cmd`.
+Qtenv mở lên, bấm **Run**. Lần đầu sau khi clone cần nhấp đúp `setup.cmd` ở thư mục gốc repo (xem [README gốc](../README.md#cài-đặt)). Các file tự tìm OMNeT++ ở `C:\omnetpp`, `C:\omnetpp-6.5.0`, `D:\omnetpp`…; cài chỗ khác thì đặt biến môi trường `OMNETPP_ROOT`.
 
 ### Từ dòng lệnh
 
@@ -122,10 +122,10 @@ Trong cửa sổ OMNeT++ (`mingwenv`), tại thư mục này:
 ./run.sh Cmdenv Scenario10_NearFar -r 1      # lượt 1 = offset 1,2 µs
 ```
 
-Từ Git Bash (thư mục cha `D:/MMT`):
+Từ Git Bash (thư mục gốc repo):
 
 ```bash
-tools/opp.sh /d/MMT/CSMA_CA_Education 'sh run.sh Qtenv Scenario07_RTS_CTS'
+tools/opp.sh "$PWD/CSMA_CA_Education" 'sh run.sh Qtenv Scenario07_RTS_CTS'
 ```
 
 Kết quả ghi vào `results/<Config>/`. Kịch bản S01–S11 có thêm `.elog`, mở trong OMNeT++ IDE để xem Sequence Chart.
@@ -133,7 +133,7 @@ Kết quả ghi vào `results/<Config>/`. Kịch bản S01–S11 có thêm `.elo
 ### Tạo lại diễn biến và ảnh lý thuyết
 
 ```bash
-tools/opp.sh /d/MMT/CSMA_CA_Education/simulations 'sh ../analysis/timelines.sh'   # -> results/timelines/*.txt
+../tools/opp.sh "$PWD/simulations" 'sh ../analysis/timelines.sh'   # -> results/timelines/*.txt
 python analysis/theory_figs.py                                                    # -> docs/img/SXX_theory.png (cần xelatex, PyMuPDF)
 python analysis/ladder_figs.py                                                    # -> docs/img/SXX_ladder.png
 python analysis/write_docs.py                                                     # -> docs/ScenarioXX.md
@@ -142,7 +142,7 @@ python analysis/write_docs.py                                                   
 ### Build lại thư viện `src/libcsmaedu.dll` (chỉ khi sửa C++)
 
 ```bash
-tools/opp.sh /d/MMT/CSMA_CA_Education/src 'bash build.sh'
+../tools/opp.sh "$PWD/src" 'bash build.sh'      # chạy tại CSMA_CA_Education/
 ```
 
 ## 5. Cấu trúc thư mục

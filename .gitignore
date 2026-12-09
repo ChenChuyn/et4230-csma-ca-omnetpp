@@ -19,3 +19,5 @@ report/*.xdv
 report/build.log
 __pycache__/
 /.metadata/
+# gói INET đăng lên Release (tools/pack_inet.py)
+dist/

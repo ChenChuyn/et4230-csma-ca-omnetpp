@@ -2,7 +2,8 @@
 
 ## Cách chạy chung
 
-1. Mở thư mục `D:\MMT\CSMA_CA_Education\chay_kich_ban\` trong File Explorer.
+0. Lần đầu sau khi clone: nhấp đúp `setup.cmd` ở thư mục gốc repo (cần OMNeT++ 6.5.0, xem [README gốc](../../README.md#cài-đặt)).
+1. Mở thư mục `CSMA_CA_Education\chay_kich_ban\` trong File Explorer.
 2. **Nhấp đúp** file `.cmd` của kịch bản muốn xem. Một cửa sổ dòng lệnh đen mở ra; để nguyên, Qtenv sẽ hiện lên sau vài giây.
 3. Trong Qtenv, dùng các nút trên thanh công cụ:
 
@@ -54,7 +55,7 @@
 
 ## Chạy không cần giao diện (lấy số liệu)
 
-Mở *OMNeT++ 6.5.0 Shell*, chuyển tới `D:\MMT\CSMA_CA_Education` rồi chạy:
+Mở *OMNeT++ 6.5.0 Shell*, chuyển tới thư mục `CSMA_CA_Education` của repo rồi chạy:
 
 ```bash
 ./run.sh Cmdenv Scenario05_HiddenTerminal
@@ -66,5 +67,6 @@ Kết quả ghi vào `results/<Config>/`.
 ## Nếu có lỗi
 
 - Cửa sổ đen dừng lại kèm thông báo: đọc dòng lỗi.
-- Nếu OMNeT++ không cài ở `C:\omnetpp`: sửa dòng `set "OPP=..."` trong `_chay.cmd`.
+- *Khong tim thay OMNeT++*: đặt biến môi trường `OMNETPP_ROOT` trỏ tới thư mục cài OMNeT++ 6.5.0.
+- *Chua co INET 4.7.0*: nhấp đúp `setup.cmd` ở thư mục gốc repo.
 - Lỗi *Cannot remove old output vector file ... Permission denied*: đang có một Qtenv khác chạy cùng kịch bản. Đóng cửa sổ đó rồi chạy lại.
