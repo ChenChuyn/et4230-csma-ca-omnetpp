@@ -36,6 +36,15 @@ LINE = re.compile(
     r"(?:state (.+?) \(cw=(\d+)\)|radio "
     r"(Transmission started|Reception ended: (?:successfully|unsuccessfully)) (\S+))\s*"
 )
+EXTRA = re.compile(
+    r"\s*(\d+(?:\.\d+)?) us\s+([A-D]) "
+    r"(?:timeout (CTS|ACK) reason=(timeout|rxerror|unexpected)|"
+    r"backoff (\d+) slots ifs=(\d+)us end=(\d+(?:\.\d+)?)us)\s*"
+)
+QUEUE = re.compile(
+    r"\s*(\d+(?:\.\d+)?) us\s+([A-D]) queue "
+    r"(?:-|[A-D?](?: x(?:[2-9]|[1-9]\d+))?)\s*"
+)
 DATA_NAME = re.compile(
     r"(?:UdpBasicAppData|ACKLoss-A|NearFar-[AC]|Propagation-[AC]|Source[ABD])-\d+"
 )
@@ -108,23 +117,63 @@ class Frame:
         return kind(self.packet)
 
 
-def read_events(path):
-    events = []
+@dataclass(frozen=True)
+class Timeout:
+    time: float
+    node: str
+    what: str
+    reason: str
+    line: int
+
+
+@dataclass(frozen=True)
+class Backoff:
+    time: float
+    node: str
+    slots: int
+    ifs: float
+    end: float
+    line: int
+
+
+def read_timeline(path):
+    """Validate every line, including auxiliary records and their ordering.
+
+    Keep auxiliary records separate so existing state/radio checks cannot treat
+    a queue, timeout or backoff record as a state badge with CW=0.
+    """
+    events, timeouts, backoffs = [], [], []
+    previous_time = -math.inf
     with path.open(encoding="utf-8-sig") as stream:
         for number, line in enumerate(stream, 1):
-            if not line.strip():
-                continue
             match = LINE.fullmatch(line)
-            require(match, f"line {number}: malformed timeline: {line.strip()!r}")
-            t, node, state, cw, radio, packet = match.groups()
-            event = Event(float(t), node, state or radio, packet or "", int(cw or 0), number)
-            require(not events or event.time >= events[-1].time,
+            extra, queue = EXTRA.fullmatch(line), QUEUE.fullmatch(line)
+            require(match or extra or queue,
+                    f"line {number}: malformed timeline (expected state/radio, queue, "
+                    f"timeout CTS|ACK reason=timeout|rxerror|unexpected, or backoff "
+                    f"with nonnegative slots/IFS/end): {line.strip()!r}")
+            time = float((match or extra or queue).group(1))
+            require(math.isfinite(time) and time >= previous_time,
                     f"line {number}: timestamps are not ordered")
-            if event.packet:
-                kind(event.packet)
-            events.append(event)
+            previous_time = time
+            if match:
+                _, node, state, cw, radio, packet = match.groups()
+                event = Event(time, node, state or radio, packet or "", int(cw or 0), number)
+                if event.packet:
+                    kind(event.packet)
+                events.append(event)
+            elif extra:
+                _, node, what, reason, k, ifs, end = extra.groups()
+                if what:
+                    timeouts.append(Timeout(time, node, what, reason, number))
+                else:
+                    backoffs.append(Backoff(time, node, int(k), float(ifs), float(end), number))
     require(events, "empty timeline")
-    return events
+    return events, timeouts, backoffs
+
+
+def read_events(path):
+    return read_timeline(path)[0]
 
 
 def select(events, node=None, action=None, packet_kind=None, start=-math.inf, end=math.inf):
@@ -132,6 +181,24 @@ def select(events, node=None, action=None, packet_kind=None, start=-math.inf, en
             and (action is None or e.action == action)
             and (packet_kind is None or (e.packet and kind(e.packet) == packet_kind))
             and start - STAMP_TOL <= e.time <= end + STAMP_TOL]
+
+
+def transmitted_frames(events, open_tail=False):
+    """Use the TRANSMITTING badge's real CW, shared with Check.frames."""
+    frames = []
+    starts = select(events, action=TX)
+    for event in starts:
+        badges = [e for e in events if e.node == event.node
+                  and e.line > event.line and not e.packet]
+        require(badges and badges[0].action == "TRANSMITTING"
+                and abs(badges[0].time - event.time) <= STAMP_TOL,
+                f"{event.node} {event.packet}: missing TRANSMITTING state")
+        endings = [e for e in badges[1:] if e.action != "TRANSMITTING"]
+        end = endings[0].time if endings else None
+        require(end is not None or (open_tail and event == starts[-1]),
+                f"{event.node} {event.packet}: timeline ends before transmission completes")
+        frames.append(Frame(event, end, badges[0].cw))
+    return frames
 
 
 class Check:
@@ -143,20 +210,10 @@ class Check:
 
     def __init__(self, events, routes, optimized=False, open_tail=False):
         self.events, self.routes = events, routes
-        self.frames = []
-        for event in select(events, action=TX):
-            badges = [e for e in events if e.node == event.node
-                      and e.line > event.line and not e.packet]
-            require(badges and badges[0].action == "TRANSMITTING"
-                    and abs(badges[0].time - event.time) <= STAMP_TOL,
-                    f"{event.node} {event.packet}: missing TRANSMITTING state")
-            endings = [e for e in badges[1:] if e.action != "TRANSMITTING"]
-            end = endings[0].time if endings else None
-            require(end is not None or (open_tail and event == select(events, action=TX)[-1]),
-                    f"{event.node} {event.packet}: timeline ends before transmission completes")
-            self.frames.append(Frame(event, end, badges[0].cw))
+        self.frames = transmitted_frames(events, open_tail)
         require(self.frames, "no transmitted frames")
         self.common(optimized)
+        rts_handshakes(self)  # CSMA/CA đầy đủ: mọi DATA đi sau RTS -> CTS
 
     def tx(self, node=None, packet_kind="DATA"):
         return [f for f in self.frames if (node is None or f.node == node)
@@ -242,7 +299,7 @@ class Check:
             if f.kind in ("DATA", "RTS"):
                 require(f.node in self.routes, f"unexpected sender {f.node}")
             if f.end is not None:
-                near(f.end - f.time, {"DATA": 312, "RTS": 207, "CTS": 304, "ACK": 304}[f.kind],
+                near(f.end - f.time, {"DATA": 312, "RTS": 272, "CTS": 304, "ACK": 304}[f.kind],
                      f"{f.node} {f.packet}: frame airtime")
 
         # Validate both directions: every addressed successful DATA needs an ACK;
@@ -292,6 +349,175 @@ class Check:
                     previous[f.packet] = f
 
 
+RESPONSE_TIMEOUT = SIFS + SLOT + 192.0   # INET: SIFS + slot + PHY-RXSTART delay (DSSS long PLCP)
+AIRTIME = {"DATA": 312.0, "RTS": 272.0, "CTS": 304.0, "ACK": 304.0}
+
+
+def check_timeouts_backoff(path, events):
+    """Check each wait/attempt and conserve slots across interrupted contention."""
+    parsed, timeouts, backoffs = read_timeline(path)
+    require(parsed == events, "state/radio events do not match the timeline")
+    frames = transmitted_frames(events, open_tail=True)
+    by_line = {f.event.line: f for f in frames}
+
+    def receptions(frame, node, action=OK):
+        # The radio also reports PLCP-part successes (notably in S09). Only a
+        # complete propagated frame end can satisfy or abort a MAC receive step.
+        end = frame.time + AIRTIME[frame.kind] + delay(frame.node, node)
+        return [e for e in select(events, node, action)
+                if e.packet == frame.packet and abs(e.time - end) <= STAMP_TOL]
+
+    # Recover the destination of each CTS/ACK through its causal RTS/DATA,
+    # successful reception and SIFS. Names alone cannot distinguish an overheard
+    # CTS for A from the CTS C was waiting for (S10a).
+    response_to = {}
+    for reply in frames:
+        if reply.kind not in ("CTS", "ACK"):
+            continue
+        sent = "RTS" if reply.kind == "CTS" else "DATA"
+        causes = [f for f in frames if f.kind == sent and f.node != reply.node
+                  and any(abs(reply.time - e.time - SIFS) <= STAMP_TOL
+                          for e in receptions(f, reply.node))]
+        require(len(causes) == 1,
+                f"{reply.node} {reply.kind} at {reply.time:.2f} us: no unique request/SIFS cause")
+        response_to[reply.event.line] = causes[0]
+
+    # Check the actual RTS attempts, not radio Event.cw (which is always zero).
+    for node in "ABCD":
+        mine = [f for f in frames if f.node == node and f.kind == "RTS"]
+        for prev, cur in zip(mine, mine[1:]):
+            if cur.cw > prev.cw:
+                require(any(x.node == node and prev.event.line < x.line < cur.event.line
+                            for x in timeouts),
+                        f"{node}: CW {prev.cw}->{cur.cw} at {cur.time:.2f} us "
+                        "without a CTS/ACK timeout")
+
+    waiting = {}
+    for record in sorted(events + timeouts, key=lambda e: e.line):
+        node = record.node
+        pending = waiting.get(node)
+        if isinstance(record, Timeout):
+            tag = (f"line {record.line}: {node} {record.what} timeout "
+                   f"reason={record.reason} at {record.time:.2f} us")
+            require(pending is not None,
+                    tag + ": no active wait (response already received or wait already aborted)")
+            expected = "CTS" if pending.kind == "RTS" else "ACK"
+            require(record.what == expected, tag + f": waiting for {expected}, not {record.what}")
+            end = pending.time + AIRTIME[pending.kind]
+            deadline = end + RESPONSE_TIMEOUT
+            require(record.time >= end - STAMP_TOL, tag + ": before request frame ended")
+            if record.reason == "timeout":
+                near(record.time, deadline, tag + ": receive-start deadline")
+                require(not any(response_to.get(f.event.line) == pending
+                                and receptions(f, node)
+                                and end - STAMP_TOL <= receptions(f, node)[0].time <= deadline + STAMP_TOL
+                                for f in frames),
+                        tag + ": addressed response received before deadline")
+            else:
+                action = BAD if record.reason == "rxerror" else OK
+                ended = [f for f in frames if f.node != node
+                         and any(abs(e.time - record.time) <= STAMP_TOL
+                                 for e in receptions(f, node, action))]
+                require(ended, tag + f": no complete '{action}' at that time")
+                # INET 4.7 mac/coordinationfunction/Dcf.cc::handleMessage
+                # suppresses startRxTimeout while Rx::isReceptionInProgress().
+                # A failed reception may thus abort later than the deadline;
+                # it must have started before it, not be an unrelated later RX.
+                if record.reason == "rxerror":
+                    # Dcf::corruptedFrameReceived aborts only after startRxTimer
+                    # is no longer scheduled; earlier PHY errors are ignored.
+                    require(record.time >= deadline - TOL,
+                            tag + ": rxerror before receive-start deadline")
+                    require(any(f.time + delay(f.node, node) <= deadline + STAMP_TOL
+                                for f in ended),
+                            tag + ": failed reception started after deadline")
+                else:
+                    # Dcf::processLowerFrame passes an overheard response to
+                    # FrameSequenceHandler after the timer expires; in
+                    # framesequence/PrimitiveFrameSequences.cc RtsCtsFs::completeStep
+                    # rejects it unless isForUs && ST_CTS. This is S10a's CTS
+                    # for A, successfully overheard by C, not a CTS for C.
+                    require(any(response_to.get(f.event.line) != pending for f in ended),
+                            tag + ": received the expected addressed response")
+            waiting.pop(node)
+        elif record.action == TX and kind(record.packet) in ("RTS", "DATA"):
+            require(pending is None,
+                    f"{node}: new {kind(record.packet)} at {record.time:.2f} us "
+                    "before previous CTS/ACK wait completed or timed out")
+            waiting[node] = by_line[record.line]
+        elif record.action == OK and pending is not None:
+            if any(response_to.get(f.event.line) == pending
+                   and record in receptions(f, node) for f in frames):
+                waiting.pop(node)
+
+    blockers = {"BACKOFF FREEZE", "NAV WAIT", "CHANNEL BUSY/DEFER"}
+    for b in backoffs:
+        tag = f"line {b.line}: {b.node} backoff at {b.time:.2f} us"
+        # mac/contention/Contention.cc::scheduleTransmissionRequest can reduce
+        # the wait with backoffOptimization. The visualizer reports IFS=0 and
+        # remaining slots from the deadline; k need not be zero.
+        require(b.ifs in (0.0, DIFS, 364.0), tag + f": invalid IFS {b.ifs:g} us")
+        near(b.end, b.time + b.ifs + b.slots * SLOT,
+             tag + f": end = t + IFS + {b.slots} slots", STAMP_TOL)
+        badges = [e for e in events if e.node == b.node and not e.packet]
+        # backoffStarted is emitted before the observer reports its new badge,
+        # including a CW increase at the same timestamp (S09).
+        current = next((e for e in badges if e.line > b.line
+                        and abs(e.time - b.time) <= STAMP_TOL), None)
+        if current is None:
+            current = next((e for e in reversed(badges) if e.line < b.line), None)
+        require(current is not None, tag + ": no state with current CW")
+        require(0 <= b.slots <= current.cw,
+                tag + f": {b.slots} slots outside 0..{current.cw}")
+
+    for node in "ABCD":
+        mine = [b for b in backoffs if b.node == node]
+        previous_access = 0
+        for f in frames:
+            if f.node != node or f.kind != "RTS":
+                continue  # CTS/ACK/DATA within SIFS do not start contention.
+            candidates = [b for b in mine if previous_access < b.line < f.event.line]
+            require(candidates, f"{node} RTS at {f.time:.2f} us: missing preceding backoff")
+            b = candidates[-1]
+            near(f.time, b.end, f"{node}: RTS after backoff at {b.time:.2f} us", STAMP_TOL)
+            previous_access = f.event.line
+
+        for old, new in zip(mine, mine[1:]):
+            if any(f.node == node and old.line < f.event.line < new.line for f in frames):
+                continue
+            tag = (f"{node}: resumed backoff at {new.time:.2f} us "
+                   f"after {old.time:.2f} us")
+            require(new.slots <= old.slots,
+                    tag + f": remaining slots increased {old.slots}->{new.slots}")
+            # Contention::handleWithFSM emits stateChanged both before and
+            # after the FSM transition. scheduleTransmissionRequest emits
+            # backoffStarted inside that transition: a same-time DEFER badge
+            # before DIFS+BACKOFF is the OLD state, not another freeze. S05 at
+            # 8052.75 us and S12 at 9940.86 us expose this ordering explicitly.
+            activation = next((e for e in events if e.node == node
+                               and old.line < e.line < new.line
+                               and e.action == "DIFS+BACKOFF"
+                               and abs(e.time - old.time) <= STAMP_TOL), None)
+            start_line = activation.line if activation else old.line
+            stops = [e for e in events if e.node == node and start_line < e.line < new.line
+                     and e.action in blockers]
+            if stops and stops[0].time <= old.end + STAMP_TOL:
+                # INET 4.7 mac/contention/Contention.cc::computeRemainingBackoffSlots:
+                # remainingSlots = ceil((scheduledTransmissionTime-now)/slotTime);
+                # if (remainingSlots < backoffSlots) backoffSlots = remainingSlots;
+                # The min excludes any unfinished IFS; never add IFS as slots.
+                stop = stops[0].time
+                low, high = [min(old.slots, max(0, math.ceil((old.end - stop + eps) / SLOT)))
+                             for eps in (-STAMP_TOL, STAMP_TOL)]
+                require(low <= new.slots <= high,
+                        tag + f": {new.slots} slots left, expected {low}..{high} "
+                        f"at freeze {stop:.2f} us (old end {old.end:.2f} us)")
+            # The badge prioritizes NAV/error/retry over contention, so a stop
+            # may be hidden or only become visible after the old deadline.
+            # Without a reliable stop timestamp, only monotonicity is provable.
+    return timeouts
+
+
 def overlap(a, b, receiver=None):
     require(a.end is not None and b.end is not None, "cannot establish overlap of incomplete frames")
     da = delay(a.node, receiver) if receiver else 0
@@ -311,29 +537,29 @@ def two_clean(events, routes):
 def check_S01(events):
     c = Check(events, {"A": "B"})
     c.clean()
-    require(len(c.tx()) == 1 and len(c.tx("A")) == 1, "expected exactly one DATA from A")
-    require(len(c.tx(packet_kind="ACK")) == 1, "expected exactly one ACK")
+    for k in ("RTS", "CTS", "DATA", "ACK"):
+        require(len(c.tx(packet_kind=k)) == 1, f"expected exactly one {k}")
     c.all_delivered()
 
 
 def check_S02(events):
     c = two_clean(events, {"A": "B", "C": "B"})
-    a, other = c.first("A"), c.first("C")
+    a, other = c.first("A", "RTS"), c.first("C", "RTS")
     require(c.states("C", "CHANNEL BUSY/DEFER", a.time, a.end),
-            "C did not defer while A was transmitting DATA")
-    c.after_ack(a, other)
+            "C did not defer while A was transmitting RTS")
+    c.after_ack(c.first("A"), other)
 
 
 def check_S03(events):
     c = two_clean(events, {"A": "B", "C": "B"})
-    winner, loser = sorted(c.tx(), key=lambda f: f.time)
+    winner, loser = sorted((c.first(n, "RTS") for n in ("A", "C")), key=lambda f: f.time)
     starts = [c.states(f.node, "DIFS+BACKOFF")[0] for f in (winner, loser)]
     near(starts[0].time, starts[1].time, "contenders must start together", STAMP_TOL)
     frozen = c.states(loser.node, "BACKOFF FREEZE", winner.time, winner.end)
-    require(frozen, f"{loser.node}: no BACKOFF FREEZE during winner's DATA")
+    require(frozen, f"{loser.node}: no BACKOFF FREEZE during winner's RTS")
     near(frozen[0].time - winner.time, delay(winner.node, loser.node),
          "freeze follows arrival of winner's carrier", STAMP_TOL)
-    remaining = c.after_ack(winner, loser)
+    remaining = c.after_ack(c.first(winner.node), loser)
     consumed = math.floor((frozen[0].time - starts[1].time - DIFS + STAMP_TOL) / SLOT)
     winning_slots = slots(winner.time - starts[0].time, 31, "winner initial backoff")
     require(remaining > 0 and consumed >= 0 and winning_slots < consumed + remaining <= 31,
@@ -342,20 +568,21 @@ def check_S03(events):
 
 def check_S04(events):
     c = Check(events, {"A": "B", "C": "B"})
-    a, other = c.first("A"), c.first("C")
-    near(a.time, other.time, "first DATA must start simultaneously", STAMP_TOL)
-    require(overlap(a, other, "B"), "first DATA do not overlap at B")
+    a, other = c.first("A", "RTS"), c.first("C", "RTS")
+    near(a.time, other.time, "first RTS must start simultaneously", STAMP_TOL)
+    require(overlap(a, other, "B"), "first RTS do not overlap at B")
     c.failed(a)
+    require(not select(events, action=BAD, packet_kind="DATA"), "collision corrupted DATA rather than only RTS")
     for f in (a, other):
         c.retry(f)
-        require(len(c.tx(f.node)) >= 2, f"{f.node}: missing DATA retry")
+        require(len(c.tx(f.node, "RTS")) >= 2, f"{f.node}: missing RTS retry")
     c.all_delivered()
 
 
 def check_S05(events):
     c = Check(events, {"A": "C", "D": "C"})
-    a, d = c.first("A"), c.first("D")
-    require(overlap(a, d) and overlap(a, d, "C"), "hidden A/D DATA must overlap at C")
+    a, d = c.first("A", "RTS"), c.first("D", "RTS")
+    require(overlap(a, d) and overlap(a, d, "C"), "hidden A/D RTS must overlap at C")
     require(not c.states("D", "BACKOFF FREEZE", a.time, d.time)
             and not c.states("D", "CHANNEL BUSY/DEFER", a.time, d.time),
             "D sensed/deferred to A before its hidden-terminal transmission")
@@ -368,12 +595,12 @@ def check_S05(events):
 def check_S06(events):
     c = Check(events, {"B": "A", "C": "D"})
     c.clean()
-    b, other = c.first("B"), c.first("C")
-    require(c.rx(b, "C"), "C did not overhear B's DATA addressed to A")
+    b, other = c.first("B", "RTS"), c.first("C", "RTS")
+    require(c.rx(b, "C"), "C did not overhear B's RTS addressed to A")
     require(c.states("C", "CHANNEL BUSY/DEFER", b.time, b.end),
             "C did not defer to B despite having destination D")
-    require(not c.rx(b, "D"), "D unexpectedly decoded B's DATA")
-    c.after_ack(b, other)
+    require(not c.rx(b, "D"), "D unexpectedly decoded B's RTS")
+    c.after_ack(c.first("B"), other)
     c.all_delivered()
     # No counterfactual claim that C->D would succeed while B->A is active.
 
@@ -449,10 +676,10 @@ def check_S09(events):
 
 def near_far(events):
     c = Check(events, {"A": "B", "C": "B"}, optimized=True)
-    a, other = c.first("A"), c.first("C")
+    a, other = c.first("A", "RTS"), c.first("C", "RTS")
     require(0 < a.time - other.time < delay("A", "C"),
             "A must start after C but before C's carrier reaches A")
-    require(overlap(a, other, "B"), "near/far DATA do not overlap at B")
+    require(overlap(a, other, "B"), "near/far RTS do not overlap at B")
     c.all_delivered()
     return c, a, other
 
@@ -461,11 +688,11 @@ def check_S10a(events):
     c, a, other = near_far(events)
     require(a.time + delay("A", "B") < other.time + delay("C", "B"),
             "strong A signal did not arrive first at B")
-    require(c.delivered(a), "B failed to decode/ACK strong A despite its earlier arrival")
-    require(not c.rx(other, "B") and not c.delivered(other), "weak C unexpectedly succeeded during overlap")
+    require(c.response(a, "B", "CTS"), "B failed to decode/CTS strong A despite its earlier arrival")
+    require(not c.rx(other, "B"), "weak C unexpectedly succeeded during overlap")
     require(not select(events, "B", BAD), "B logged a reception error instead of capturing A")
     c.retry(other)
-    require(len(c.tx("A")) == 1 and len(c.tx("C")) >= 2, "only weak C should retry")
+    require(len(c.tx("A", "RTS")) == 1 and len(c.tx("C", "RTS")) >= 2, "only weak C should retry")
 
 
 def check_S10b(events):
@@ -473,34 +700,34 @@ def check_S10b(events):
     require(other.time + delay("C", "B") < a.time + delay("A", "B"),
             "weak C signal did not arrive first at B")
     c.failed(other)
-    require(not c.rx(a, "B") and not c.delivered(a), "unexpected late capture of strong A")
+    require(not c.rx(a, "B"), "unexpected late capture of strong A")
     for f in (a, other):
         c.retry(f)
-        require(len(c.tx(f.node)) >= 2, f"{f.node}: no retry after first-signal lock failure")
+        require(len(c.tx(f.node, "RTS")) >= 2, f"{f.node}: no retry after first-signal lock failure")
 
 
 def check_S11a(events):
     c = Check(events, {"A": "B", "C": "B"}, optimized=True)
-    a, other = c.first("A"), c.first("C")
+    a, other = c.first("A", "RTS"), c.first("C", "RTS")
     require(0 < other.time - a.time < delay("A", "C"), "delta must be below A-C propagation delay")
-    require(overlap(a, other, "B"), "DATA did not overlap at B despite delta < tau")
+    require(overlap(a, other, "B"), "RTS did not overlap at B despite delta < tau")
     c.failed(a)
     for f in (a, other):
         c.retry(f)
-        require(len(c.tx(f.node)) >= 2, f"{f.node}: no retry after propagation collision")
+        require(len(c.tx(f.node, "RTS")) >= 2, f"{f.node}: no retry after propagation collision")
     c.all_delivered()
 
 
 def check_S11b(events):
     c = Check(events, {"A": "B", "C": "B"}, optimized=True)
     c.clean()
-    a, other = c.first("A"), c.first("C")
+    a, other = c.first("A", "RTS"), c.first("C", "RTS")
     busy = c.states("C", "CHANNEL BUSY/DEFER", a.time, a.end)
     require(busy, "C did not defer when its packet arrived after A's carrier")
     require(busy[0].time - a.time > delay("A", "C"), "delta must exceed propagation delay")
     require(c.states("C", "RECEIVING", a.time, busy[0].time), "C was not receiving A before deferral")
-    require(not overlap(a, other, "B"), "DATA collided despite delta > tau")
-    c.after_ack(a, other)
+    require(not overlap(a, other, "B"), "RTS collided despite delta > tau")
+    c.after_ack(c.first("A"), other)
     require(len(c.tx()) == 2, "expected one DATA per source without retransmissions")
     c.all_delivered()
 
@@ -511,21 +738,22 @@ def check_S12(events):
         require(len({f.packet for f in c.tx(node)}) >= 2, f"{node}: no sustained multi-packet traffic")
         require(c.states(node, "BACKOFF FREEZE"), f"{node}: no contention freeze under load")
         require(any(c.delivered(f) for f in c.tx(node)), f"{node}: no successful exchange under load")
-        require(any(e.cw >= 63 for e in c.states(node, "RETRANSMISSION")), f"{node}: no CW growth")
     for a in c.tx("A"):
         for b in c.tx("B"):
             if a.end is not None and b.end is not None:
                 require(not overlap(a, b, "C"), "sensing peers A/B overlapped in this evidence run")
-    errors = select(events, "C", BAD, "DATA")
-    require(len(errors) >= 2, "no repeated DATA collisions at C under heavy load")
-    for peer in ("A", "B"):
-        pairs = [(d, f) for d in c.tx("D") for f in c.tx(peer)
-                 if d.end is not None and f.end is not None and overlap(d, f, "C")]
-        require(any(c.rx(d, "C", BAD) or c.rx(f, "C", BAD) for d, f in pairs),
-                f"no failed reception caused by hidden D/{peer} overlap")
-    d_attempts = c.tx("D")
-    require(len(d_attempts) >= 3 and len({f.packet for f in d_attempts}) == 1,
-            "hidden D did not repeatedly retry its blocked packet")
+    require(any(e.cw >= 63 for n in ("A", "B") for e in c.states(n, "RETRANSMISSION")),
+            "no CW growth at the sensing senders A/B")
+    errors = select(events, "C", BAD, "RTS")
+    require(len(errors) >= 2, "no repeated RTS collisions at C under heavy load")
+    require(not select(events, "C", BAD, "DATA"), "DATA collided despite RTS/CTS")
+    # Hidden D collides with A or B; with RTS/CTS the overlapping frames are RTS.
+    pairs = [(d, f) for d in c.tx("D", "RTS") for peer in ("A", "B") for f in c.tx(peer, "RTS")
+             if d.end is not None and f.end is not None and overlap(d, f, "C")]
+    require(any(c.rx(d, "C", BAD) or c.rx(f, "C", BAD) for d, f in pairs),
+            "no failed reception caused by a hidden D overlap")
+    d_attempts = c.tx("D", "RTS")
+    require(len(d_attempts) >= 2, "hidden D did not retry its blocked packet")
     require(any(e.cw >= 127 for e in c.states("D", "RETRANSMISSION")),
             "D's CW did not grow beyond its first retry")
     # Do not require D to succeed or the final in-flight B DATA to finish.
@@ -549,8 +777,16 @@ def main(argv=None):
         name = canonical.get(requested.upper(), requested)
         try:
             require(name in CHECKS, "unknown scenario; choose " + ", ".join(CHECKS))
-            events = read_events(ROOT / "results" / "timelines" / (name + ".txt"))
+            path = ROOT / "results" / "timelines" / (name + ".txt")
+            events = read_events(path)
             CHECKS[name](events)
+            timeouts = check_timeouts_backoff(path, events)
+            if name == "S09":
+                require(any(x.node == "A" and x.what == "ACK" and x.reason == "rxerror"
+                            for x in timeouts), "S09: missing A timeout ACK reason=rxerror")
+            if name == "S10a":
+                require(any(x.node == "C" and x.what == "CTS" and x.reason == "unexpected"
+                            for x in timeouts), "S10a: missing C timeout CTS reason=unexpected")
         except (AssertionError, OSError, UnicodeError) as error:
             print(f"FAIL {name}: {error}")
             failed = True

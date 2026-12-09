@@ -28,4 +28,6 @@ Chi tiết (build lại thư viện C++, tạo lại hình và tài liệu): [`C
 
 ## Ghi chú
 - Mã INET: LGPL v3, không sửa. Hai module `PacketRayVisualizer`, `MacStateVisualizer` chỉ quan sát signal, không đổi kết quả mô phỏng.
+- `EduDcf` (bản sao `Dcf.ned` của INET) chỉ thay bộ chọn tốc độ để RTS theo `controlFrameBitrate` (2 Mbit/s, ≈ 272 µs), gần bằng DATA (≈ 312 µs) và CTS/ACK (≈ 304 µs).
+- Mọi kịch bản chạy đủ RTS → CTS → DATA → ACK (`rtsThreshold = 0B`); `NavCtsPolicy` cho bên nhận trả CTS theo NAV như chuẩn 802.11. Mỗi nút hiện `muốn phát → X` khi có gói chờ gửi.
 - Khai báo sử dụng AI: phụ lục D của báo cáo.

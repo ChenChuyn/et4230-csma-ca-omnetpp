@@ -1,13 +1,10 @@
 # thư viện ngoài (tải lại theo README)
 deps/
-# kết quả thô của OMNeT++ (sinh lại bằng tools/run_all.sh)
-results/*/
-results/*.log
+# kết quả thô của OMNeT++
 *.vec
 *.vci
 *.sca
-# sản phẩm build
-src/csmaca/out/
+# sản phẩm build báo cáo
 report/*.aux
 report/*.bbl
 report/*.blg
@@ -21,12 +18,4 @@ report/*.toc
 report/*.xdv
 report/build.log
 __pycache__/
-src/csmaca/Makefile.*
-results/rerun/
-results/trace/*.vec
-results/trace/*.vci
-results/trace/*.log
-# CSV thô không nén (repo giữ bản .csv.gz)
-results/*.csv
-results/steps/
 /.metadata/

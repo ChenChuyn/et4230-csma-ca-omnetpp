@@ -97,13 +97,13 @@ network CSMA4Nodes
 \end{Verbatim}
 
 \section{Ánh xạ các khối cấu hình trong \texttt{omnetpp.ini}}
-Phần \texttt{[General]} thiết lập tọa độ cố định bốn nút, mô hình \texttt{Ieee80211ScalarRadio} ($20$~mW, $-85$~dBm, $-88$~dBm, SNIR $4$~dB), chuẩn 802.11b (\texttt{opMode = "b"}, DATA $11$~Mbit/s, CTS/ACK $1$~Mbit/s, $CW \in [31, 1023]$, \texttt{rtsThreshold = 3000B}, \texttt{backoffOptimization = false}) và \texttt{UdpSink} cổng 5000 trên mọi nút. Mười hai khối \texttt{[Config ...]} kế tiếp chỉ ghi đè các tham số đặc trưng cho từng thí nghiệm:
+Phần \texttt{[General]} thiết lập tọa độ cố định bốn nút, mô hình \texttt{Ieee80211ScalarRadio} ($20$~mW, $-85$~dBm, $-88$~dBm, SNIR $4$~dB), chuẩn 802.11b (\texttt{opMode = "b"}, DATA $11$~Mbit/s, CTS/ACK $1$~Mbit/s, $CW \in [31, 1023]$, \texttt{rtsThreshold = 0B} (RTS/CTS cho mọi kịch bản), DCF \texttt{EduDcf} với \texttt{NavCtsPolicy}, \texttt{backoffOptimization = false}) và \texttt{UdpSink} cổng 5000 trên mọi nút. Mười hai khối \texttt{[Config ...]} kế tiếp chỉ ghi đè các tham số đặc trưng cho từng thí nghiệm:
 \begin{itemize}
   \item \texttt{Scenario01\_IdleChannel} đến \texttt{Scenario04\_Collision}: chuỗi kế thừa cho A, C gửi B với các hạt giống chọn lọc (\texttt{seed-set} $= 0, 6, 6, 30$); riêng S04 bật \texttt{sameTransmissionStartTimeCheck = "ignore"}.
-  \item \texttt{Scenario05\_HiddenTerminal} và \texttt{Scenario07\_RTS\_CTS}: A và D gửi C ($3$ gói/nút cách $3$~ms); S07 kế thừa S05 và đặt \texttt{rtsThreshold = 0B}, D bắt đầu lúc $1{,}8$~ms.
+  \item \texttt{Scenario05\_HiddenTerminal} và \texttt{Scenario07\_RTS\_CTS}: A và D gửi C ($3$ gói/nút cách $3$~ms); S07 kế thừa S05, D bắt đầu lúc $1{,}8$~ms.
   \item \texttt{Scenario06\_ExposedTerminal}: B$\to$A từ $1$~ms, C$\to$D từ $1{,}5$~ms ($5$ gói/nút cách $1$~ms).
-  \item \texttt{Scenario08\_RTSCollision}: A, C cùng gửi B lúc $1$~ms, bật \texttt{rtsThreshold = 0B}, \texttt{backoffOptimization = true} và \texttt{sameTransmissionStartTimeCheck = "ignore"}.
-  \item \texttt{Scenario09\_ACKLoss}: kế thừa S01 (\texttt{seed-set = 10}), gắn \texttt{Ieee80211NistErrorModel} (\texttt{snirOffset = -29.5dB}), \texttt{separateReceptionParts = true} và \texttt{PcapRecorder} trên nút A.
+  \item \texttt{Scenario08\_RTSCollision}: A, C cùng gửi B lúc $1$~ms, bật \texttt{backoffOptimization = true} và \texttt{sameTransmissionStartTimeCheck = "ignore"}.
+  \item \texttt{Scenario09\_ACKLoss}: kế thừa S01 (\texttt{seed-set = 14}), gắn \texttt{Ieee80211\allowbreak{}Nist\allowbreak{}Error\allowbreak{}Model} (\texttt{snirOffset = -28.5dB}), \texttt{separateReceptionParts = true} và \texttt{PcapRecorder} trên nút A.
   \item \texttt{Scenario10\_NearFar}: A $40$~mW, C $10$~mW, \texttt{backoffOptimization = true}, $20$ vòng cách $20$~ms với \texttt{nearFarOffset} $\in \{0{,}1\,\mu\text{s},\, 1{,}2\,\mu\text{s}\}$.
   \item \texttt{Scenario11\_PropagationDelay}: \texttt{backoffOptimization = true}, A phát lúc $1$~ms, C phát sau $\delta \in \{1\,\mu\text{s},\, 10\,\mu\text{s}\}$.
   \item \texttt{Scenario12\_Saturation}: $5$~s (warm-up $0{,}5$~s), \texttt{repeat = 3}, quét \texttt{senders} $\in \{1,2,3\}$ và bốn mức khoảng đến phân bố mũ ($40$, $10$, $5$, $0{,}5$~ms), ghi scalar theo từng nguồn bằng \texttt{count(demuxApp)}.
