@@ -13,6 +13,6 @@ simple PacketRayVisualizer
         double refPower @unit(W) = default(20mW);        // nút phát công suất khác: tầm = range*sqrt(P/refPower)
         double failedLinger @unit(s) = default(300us);   // tia hỏng giữ thêm để kịp nhìn
         double legendX = default(20);
-        double legendY = default(20);
+        double legendY = default(45);
         @display("i=block/app");
 }

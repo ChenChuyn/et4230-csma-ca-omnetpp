@@ -26,7 +26,7 @@ PROJECTRELATIVE_PATH =
 O = $(PROJECT_OUTPUT_DIR)/$(CONFIGNAME)/$(PROJECTRELATIVE_PATH)
 
 # Object files for local .cc, .msg and .sm files
-OBJS = $O/MacStateVisualizer.o $O/PacketRayVisualizer.o
+OBJS = $O/CtrlRateSelection.o $O/MacStateVisualizer.o $O/NavCtsPolicy.o $O/PacketRayVisualizer.o
 
 # Message files
 MSGFILES =

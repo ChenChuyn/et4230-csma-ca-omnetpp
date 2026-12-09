@@ -90,11 +90,11 @@ Khác với các mô hình đơn giản hóa dạng kênh đĩa đơn vị (unit
 Mô hình PHY & \texttt{Ieee80211ScalarRadio}, \texttt{FreeSpacePathLoss}, \texttt{ConstantSpeedPropagation} \\
 Công suất phát / độ nhạy / CCA / SNIR & $20$~mW (riêng S10: A $40$~mW, C $10$~mW) / $-85$~dBm / $-88$~dBm / $4$~dB \\
 Chuẩn MAC và chế độ & IEEE 802.11b DSSS (\texttt{opMode = "b"}), chế độ ad hoc (\texttt{AdhocHost}) \\
-Tốc độ DATA / RTS / CTS, ACK & DATA $11$~Mbit/s; RTS $11$~Mbit/s (INET chọn); CTS và ACK $1$~Mbit/s \\
-Thời lượng khung trên kênh & DATA ($100$~B) $\approx 312\,\mu$s; ACK/CTS $\approx 304\,\mu$s; RTS $\approx 207\,\mu$s \\
+Tốc độ DATA / RTS / CTS, ACK & DATA $11$~Mbit/s; RTS $2$~Mbit/s (\texttt{controlFrameBitrate}, qua \texttt{EduDcf}); CTS và ACK $1$~Mbit/s \\
+Thời lượng khung trên kênh & DATA ($100$~B) $\approx 312\,\mu$s; ACK/CTS $\approx 304\,\mu$s; RTS ($2$~Mbit/s) $\approx 272\,\mu$s \\
 Tham số thời gian DCF & Khe $\sigma = 20\,\mu$s, $\mathrm{SIFS} = 10\,\mu$s, $\mathrm{DIFS} = 50\,\mu$s \\
 Cửa sổ tranh chấp & $CW_{\min} = 31$, $CW_{\max} = 1023$ \\
-Ngưỡng RTS / phân mảnh & \texttt{rtsThreshold = 3000B} (tắt; bật là \texttt{0B}), \texttt{fragmentationThreshold = 2346B} \\
+Ngưỡng RTS / phân mảnh & \texttt{rtsThreshold = 0B} (RTS/CTS bật cho mọi khung dữ liệu ở cả 12 kịch bản), \texttt{fragmentationThreshold = 2346B} \\
 Tối ưu hóa backoff lần đầu & \texttt{backoffOptimization = false} (mặc định luôn chờ DIFS + backoff; bật \texttt{true} ở S08, S10, S11) \\
 Ứng dụng UDP & \texttt{UdpSink} cổng 5000 trên mọi nút; nút gửi dùng \texttt{UdpBasicApp}, tải trọng $100$~B \\
 Phân giải địa chỉ / định tuyến & \texttt{GlobalArp}, tắt định tuyến tĩnh (\texttt{addStaticRoutes = false}) \\
@@ -102,7 +102,7 @@ Phân giải địa chỉ / định tuyến & \texttt{GlobalArp}, tắt định 
 \end{tabular}
 \end{table}
 
-Lý do chọn tải trọng UDP bằng $100$~byte ở tốc độ $11$~Mbit/s (thời lượng phát $\approx 312\,\mu$s bao gồm tiền tố PLCP DSSS $192\,\mu$s và tiêu đề MAC/IP/UDP) là để khung DATA dài gần tương đương khung ACK và CTS ($1$~Mbit/s, $\approx 304\,\mu$s) và khung RTS ($\approx 207\,\mu$s). Nhờ vậy, khi chạy hoạt hình trong Qtenv (với tốc độ hiển thị đặt bởi \texttt{signalPropagationAnimationSpeed = 1500/3e8} và \texttt{signalTransmissionAnimationSpeed = 100000/3e8}), mỗi khung đều chạy khoảng $1$~giây và tia truyền lan tới nút kề trong khoảng nửa giây, giúp người học dễ dàng quan sát đầy đủ cả khung điều khiển lẫn khung dữ liệu mà không phải chờ quá lâu.
+Lý do chọn tải trọng UDP bằng $100$~byte ở tốc độ $11$~Mbit/s (thời lượng phát $\approx 312\,\mu$s bao gồm tiền tố PLCP DSSS $192\,\mu$s và tiêu đề MAC/IP/UDP) là để khung DATA dài gần tương đương khung ACK và CTS ($1$~Mbit/s, $\approx 304\,\mu$s) và khung RTS ($2$~Mbit/s, $\approx 272\,\mu$s). Nhờ vậy, khi chạy hoạt hình trong Qtenv (với tốc độ hiển thị đặt bởi \texttt{signalPropagationAnimationSpeed = 1500/3e8} và \texttt{signalTransmissionAnimationSpeed = 100000/3e8}), mỗi khung đều chạy khoảng $1$~giây và tia truyền lan tới nút kề trong khoảng nửa giây, giúp người học dễ dàng quan sát đầy đủ cả khung điều khiển lẫn khung dữ liệu mà không phải chờ quá lâu.
 
 \section{Hai mô-đun trực quan hóa tự phát triển}
 
@@ -138,40 +138,46 @@ Mô-đun theo dõi 15 tín hiệu tầng MAC và PHY (gồm \texttt{stateChanged
 \textbf{Nhãn trên nút} & \textbf{Màu biểu tượng} & \textbf{Ý nghĩa trạng thái} \\
 \midrule
 \emph{(không chữ)} & Xám & Rỗi (\texttt{IDLE}) \\
-\texttt{BACKOFF} & Vàng & Đang chờ DIFS và đếm lùi backoff (\texttt{DIFS+BACKOFF}) \\
-\texttt{FREEZE} & Vàng sẫm & Backoff đóng băng vì kênh bận (\texttt{BACKOFF FREEZE}) \\
+\texttt{DIFS còn \dots\ µs} / \texttt{BACKOFF còn $k$ khe} & Vàng & Đang chờ DIFS (EIFS nếu vừa thu hỏng) rồi đếm lùi backoff, kèm đồng hồ (\texttt{DIFS+BACKOFF}) \\
+\texttt{FREEZE, giữ $k$ khe} & Vàng sẫm & Backoff đóng băng vì kênh bận, giữ số khe còn lại (\texttt{BACKOFF FREEZE}) \\
 \texttt{BUSY} & Cam & Có gói chờ nhưng kênh bận, hoãn truyền (\texttt{CHANNEL BUSY/DEFER}) \\
-\texttt{NAV} & Cam đậm & Đang hoãn theo NAV từ trường Duration (\texttt{NAV WAIT}) \\
-\texttt{TX} & Xanh dương & Đang phát khung (\texttt{TRANSMITTING}) \\
+\texttt{NAV còn \dots\ µs} & Cam đậm & Đang hoãn theo NAV từ trường Duration của khung nghe được (\texttt{NAV WAIT}) \\
+\texttt{SIFS} & Tím & Khoảng SIFS giữa các khung trong chính trao đổi của nút (\texttt{SIFS}) \\
+\texttt{TX RTS/CTS/DATA/ACK} & Xanh dương & Đang phát khung đó (\texttt{TRANSMITTING}) \\
 \texttt{RX} & Xanh lá & Đang thu khung (\texttt{RECEIVING}) \\
-\texttt{WAIT ACK} / \texttt{WAIT CTS} & Tím & Đang chờ khung phản hồi sau khi phát xong \\
+\texttt{WAIT CTS/ACK, hết giờ sau \dots\ µs} & Tím & Chờ phản hồi; hết giờ $= \mathrm{SIFS} + \sigma + 192\,\mu$s $= 222\,\mu$s sau cuối RTS/DATA, hoặc khi khung đang thu lúc đó kết thúc \\
 \texttt{ERROR} & Đỏ & Vừa thu hỏng do va chạm hoặc lỗi (\texttt{COLLISION/RX ERROR}) \\
-\texttt{RETRY cw=63} & Hồng & Chờ phát lại với cửa sổ $CW$ đã tăng (\texttt{RETRANSMISSION}) \\
+\texttt{CTS TIMEOUT} / \texttt{ACK TIMEOUT} & Hồng & Đã hết giờ chờ CTS/ACK (kèm nguyên nhân nếu thu hỏng hoặc thu khung khác); dòng dưới là đồng hồ NAV/DIFS/backoff của lần phát lại, kèm \texttt{cw=63} khi $CW$ đã tăng \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Một quy tắc hiển thị quan trọng trong hàm \texttt{labelFor()} của \texttt{MacStateVisualizer} (Bảng~\ref{tab:mac-states}) là \textbf{nhãn \texttt{NAV} được ưu tiên hơn \texttt{FREEZE}}: khi một nút đang đóng băng backoff nhưng bộ đếm NAV vẫn còn hiệu lực, nút sẽ hiển thị \texttt{NAV} (cam đậm). Nhãn \texttt{FREEZE} chỉ xuất hiện khi backoff đóng băng do đang nghe tín hiệu trên kênh mà chưa cập nhật NAV (ví dụ trong lúc đang thu DATA/RTS của nút khác) hoặc khi NAV đã hết hạn. Do đó, ngay thời điểm một nút nghe xong DATA/RTS của nút khác, nhãn trên nút chuyển từ \texttt{FREEZE} sang \texttt{NAV}, nhưng bộ đếm backoff bên trong vẫn tiếp tục bị đóng băng cho tới hết giao dịch.
+Một quy tắc hiển thị quan trọng trong hàm \texttt{labelFor()} của \texttt{MacStateVisualizer} (Bảng~\ref{tab:mac-states}) là \textbf{nhãn \texttt{NAV} được ưu tiên hơn \texttt{FREEZE}}: khi một nút đang đóng băng backoff nhưng bộ đếm NAV vẫn còn hiệu lực, nút sẽ hiển thị \texttt{NAV} (cam đậm). Nhãn \texttt{FREEZE} chỉ xuất hiện khi backoff đóng băng do đang nghe tín hiệu trên kênh mà chưa cập nhật NAV (ví dụ trong lúc đang thu DATA/RTS của nút khác) hoặc khi NAV đã hết hạn. Do đó, ngay thời điểm một nút nghe xong DATA/RTS của nút khác, nhãn trên nút chuyển từ \texttt{FREEZE} sang \texttt{NAV}, nhưng bộ đếm backoff bên trong vẫn tiếp tục bị đóng băng cho tới hết giao dịch. Ngoài ra, nút đã nghe RTS, CTS hoặc DATA của một cặp khác giữ nhãn \texttt{NAV} suốt trao đổi đó, kể cả khi đang thu khung kế tiếp; NAV mà INET tự đặt theo khung của chính nút phát thì không tính, để bên gửi và bên nhận vẫn hiện \texttt{RX}/\texttt{WAIT}; khoảng SIFS của chính trao đổi (kể cả bên nhận trước khi trả CTS/ACK) hiện \texttt{SIFS}.
+
+Ngoài nhãn trạng thái, dưới tên mỗi nút có dòng thứ hai cho biết nút 	extbf{có đang muốn phát hay không}: 	exttt{muốn phát}~$	o$~	exttt{X} (kèm số gói nếu nhiều hơn một) khi hàng đợi MAC còn khung chờ gửi tới X, hoặc 	exttt{không có gói}. Giá trị này đọc thụ động từ hai hàng đợi của 	exttt{Dcaf} (hàng chờ và khung đang xử lý), không gọi hàm nào làm đổi hàng đợi. Thanh trạng thái phía trên ghi đồng thời trạng thái và đích muốn phát của cả bốn nút, còn log Cmdenv ghi dòng 	exttt{[QUEUE]} mỗi khi giá trị đổi để 	exttt{timeline.py} đưa vào diễn biến.
 
 \section{Quy trình thu thập diễn biến và kiểm chứng tự động}
 
 Để bảo đảm mọi diễn biến trình bày trong tài liệu và báo cáo đều khớp hoàn toàn với kết quả mô phỏng thật thay vì suy diễn bằng tay, nhóm xây dựng chuỗi xử lý tự động trong thư mục \texttt{analysis/}:
 \begin{enumerate}
   \item \textbf{Chạy Cmdenv và rút diễn biến (\texttt{timelines.sh} $\rightarrow$ \texttt{timeline.py}):} \texttt{timelines.sh} chạy lại 14 lượt minh họa (S01--S09, S10a/b, S11a/b và lượt bão hòa S12 \texttt{-r 33}) ở chế độ Cmdenv với mức log \texttt{detail}. Sau đó \texttt{timeline.py} lọc các dòng \texttt{[STATE]} của \texttt{MacStateVisualizer} cùng các sự kiện phát/thu vô tuyến (\texttt{Transmission started}, \texttt{Reception ended: successfully/unsuccessfully}) để tạo 14 tệp chuẩn hóa theo đơn vị $\mu$s trong \texttt{results/timelines/*.txt}.
-  \item \textbf{Kiểm thử cơ chế tự động (\texttt{verify\_scenarios.py}):} viết hoàn toàn bằng thư viện chuẩn Python, đọc từng tệp \texttt{results/timelines/*.txt} (riêng S09 đọc thêm \texttt{S09.log} để kiểm tra cờ \texttt{retry = true}, thông điệp \texttt{Dropping duplicate} và bộ đếm gói ứng dụng tại B) và kiểm chứng độc lập các ràng buộc của IEEE 802.11b DCF: thời lượng khung (DATA $312\,\mu$s, RTS $207\,\mu$s, CTS/ACK $304\,\mu$s với sai số $\pm 0{,}5\,\mu$s), khoảng SIFS $= 10\,\mu$s trước mọi ACK/CTS, công thức DIFS $+ k\sigma$ với $0 \le k \le CW$, quy tắc đóng băng và đếm tiếp số khe còn lại ở S03, nhân đôi $CW$ đúng chuỗi $\{31,63,127,255,511,1023\}$, trùng lặp thời gian thực tại bên thu khi va chạm, cơ chế NAV của CTS ở S07, khóa tín hiệu tới trước ở S10a/b và ngưỡng trễ lan truyền $\tau$ ở S11a/b. Kết quả chạy kiểm thử đạt \textbf{14/14 PASS}.
+  \item \textbf{Kiểm thử cơ chế tự động (\texttt{verify\_scenarios.py}):} viết hoàn toàn bằng thư viện chuẩn Python, đọc từng tệp \texttt{results/timelines/*.txt} (riêng S09 đọc thêm \texttt{S09.log} để kiểm tra cờ \texttt{retry = true}, thông điệp \texttt{Dropping duplicate} và bộ đếm gói ứng dụng tại B) và kiểm chứng độc lập các ràng buộc của IEEE 802.11b DCF: thời lượng khung (DATA $312\,\mu$s, RTS $272\,\mu$s, CTS/ACK $304\,\mu$s với sai số $\pm 0{,}5\,\mu$s), khoảng SIFS $= 10\,\mu$s trước mọi ACK/CTS, công thức DIFS $+ k\sigma$ với $0 \le k \le CW$, quy tắc đóng băng và đếm tiếp số khe còn lại ở S03, nhân đôi $CW$ đúng chuỗi $\{31,63,127,255,511,1023\}$, trùng lặp thời gian thực tại bên thu khi va chạm, mọi khung DATA phải đi sau đúng một cặp RTS$\to$CTS thành công, cơ chế NAV của CTS ở S07, khóa tín hiệu tới trước ở S10a/b và ngưỡng trễ lan truyền $\tau$ ở S11a/b. Kết quả chạy kiểm thử đạt \textbf{14/14 PASS}.
   \item \textbf{Sinh giản đồ TikZ và tài liệu kịch bản (\texttt{theory\_figs.py}, \texttt{ladder\_figs.py}, \texttt{write\_docs.py}):} hai script đầu vẽ mới 24 ảnh TikZ (\texttt{SXX\_theory.png} dạng trục ngang kèm topo và \texttt{SXX\_ladder.png} dạng cột dọc nguồn--đích) lưu vào \texttt{docs/img/}; \texttt{write\_docs.py} sinh 12 tệp \texttt{docs/Scenario01..12\_*.md} với các mốc thời gian đã đối chiếu trực tiếp từ \texttt{results/timelines/*.txt}.
 \end{enumerate}
 
 \section{Các giới hạn kỹ thuật của INET 4.7.0 cần lưu ý}\label{sec:gioihan-inet}
 
-Trong quá trình đối chiếu log chi tiết với chuẩn IEEE 802.11, nhóm ghi nhận tám đặc điểm kỹ thuật và giới hạn của INET 4.7.0 (được tổng hợp trong Mục~6 của \texttt{README.md}) cần nắm rõ khi phân tích các kịch bản ở Chương~\ref{chap:ketqua}:
+Trong quá trình đối chiếu log chi tiết với chuẩn IEEE 802.11, nhóm ghi nhận mười một đặc điểm kỹ thuật và giới hạn của INET 4.7.0 (được tổng hợp trong Mục~6 của \texttt{README.md}) cần nắm rõ khi phân tích các kịch bản ở Chương~\ref{chap:ketqua}:
 \begin{enumerate}
-  \item \textbf{NAV của chính nút phát:} INET cập nhật NAV theo trường \texttt{Duration} của cả khung RTS/DATA mà chính nút vừa phát. Sau va chạm, dù đã hết giờ chờ ACK/CTS, nút vẫn phải chờ hết khoảng NAV tự đặt này, khiến khoảng trống trước khi phát lại dài hơn lý thuyết (thêm $\approx 92\,\mu$s sau va chạm DATA ở S04 và $\approx 728\,\mu$s sau va chạm RTS ở S08). Ngoài ra, bên đang trao đổi cũng có thể xuất hiện trạng thái NAV ngắn trong khoảng SIFS.
+  \item \textbf{NAV của chính nút phát:} INET cập nhật NAV theo trường \texttt{Duration} của cả khung RTS/DATA mà chính nút vừa phát. Sau va chạm, dù đã hết giờ chờ ACK/CTS, nút vẫn phải chờ hết khoảng NAV tự đặt này, khiến khoảng trống trước khi phát lại dài hơn lý thuyết (thêm $\approx 728\,\mu$s sau mỗi lần hết giờ chờ CTS: S04, S05, S08, S10b, S11a, S12). Trong SIFS của chính trao đổi, bộ trực quan hiện \texttt{SIFS} chứ không hiện NAV.
+  \item \textbf{Không dùng EIFS sau khi thu hỏng phản hồi:} chuẩn 802.11 dùng EIFS sau một khung thu hỏng. Ở S09, A thu hỏng ACK đúng lúc đang chờ ACK; INET hủy trao đổi và cho A chờ DIFS, vì bộ tranh chấp đang rỗi nên bỏ qua sự kiện thu hỏng. Nút không tham gia trao đổi vẫn dùng EIFS bình thường.
+  \item \textbf{Không xóa NAV khi RTS không được trả CTS:} chuẩn cho phép nút đặt NAV theo RTS xóa NAV nếu không thấy khung tiếp theo sau $2\cdot\mathrm{SIFS} + \mathrm{CTS} + \mathrm{PHY\text{-}RXSTART} + 2$ khe. INET 4.7.0 không làm việc này, nên khi RTS va chạm (S05, S12) nút nghe RTS giữ NAV tới hết Duration của RTS ($\approx 950\,\mu$s).
   \item \textbf{Ưu tiên hiển thị NAV hơn FREEZE:} như đã phân tích ở mục trên, khi backoff đang đóng băng mà NAV còn hiệu lực thì nút hiện \texttt{NAV} thay vì \texttt{FREEZE}; sự chuyển nhãn từ \texttt{FREEZE} sang \texttt{NAV} sau khi thu xong khung không làm mất trạng thái đóng băng backoff.
   \item \textbf{Không hỗ trợ bắt tín hiệu muộn (late capture):} khi bộ thu đã khóa vào một tín hiệu tới trước, INET không chuyển sang giải mã tín hiệu mạnh hơn tới sau, thể hiện trực tiếp ở lượt S10b.
-  \item \textbf{Tốc độ phát khung RTS:} INET tự động chọn tốc độ bắt buộc cao nhất cho khung RTS ($11$~Mbit/s, thời lượng $\approx 207\,\mu$s), trong khi khung CTS và ACK vẫn giữ tốc độ cơ bản $1$~Mbit/s ($\approx 304\,\mu$s).
+  \item \textbf{Tốc độ phát khung RTS:} INET gốc luôn phát RTS ở tốc độ bắt buộc cao nhất ($11$~Mbit/s, $\approx 207\,\mu$s) và bỏ qua \texttt{controlFrameBitrate}. Dự án thay \texttt{Dcf} bằng \texttt{EduDcf} (bản sao, chỉ đổi mô-đun chọn tốc độ thành \texttt{CtrlRateSelection}) để RTS phát ở $2$~Mbit/s ($\approx 272\,\mu$s), gần bằng CTS/ACK ($1$~Mbit/s, $\approx 304\,\mu$s). Ở $1$~Mbit/s RTS quá bền: B vẫn giải mã được RTS của A trong S08 nên không còn va chạm.
+  \item \textbf{Điều kiện trả CTS:} INET gốc (\texttt{CtsPolicy}) chỉ trả CTS khi cả kênh vật lý và NAV đều rỗi, trong khi chuẩn 802.11 chỉ yêu cầu NAV rỗi. Ở S10a, B giải mã được RTS của A trong lúc tín hiệu yếu của C vẫn còn trên kênh, nên INET gốc không trả CTS. Dự án thay bằng \texttt{NavCtsPolicy} (gán qua \texttt{ctsPolicy.typename}), chỉ xét NAV như chuẩn.
   \item \textbf{Cho phép phát đúng cùng thời điểm:} các kịch bản S04, S08 và S12 đặt \texttt{sameTransmissionStartTimeCheck = "ignore"} để bỏ cảnh báo đồng thời khi hai nút hợp lệ rút trùng khe backoff hoặc cùng kích hoạt phát đồng thời; thiết lập này không làm thay đổi phép tính nhiễu hay SNIR.
-  \item \textbf{Lỗi ACK có kiểm soát ở S09:} bộ thu của riêng nút A được gắn \texttt{Ieee80211\allowbreak{}Nist\allowbreak{}Error\allowbreak{}Model} với \texttt{snirOffset = -29.5dB} cùng \texttt{separateReceptionParts = true} để tạo lỗi mất mào đầu PHY của ACK và kích hoạt đúng hết giờ chờ ACK; đây là lỗi kênh có chủ đích chứ không phải va chạm.
+  \item \textbf{Lỗi ACK có kiểm soát ở S09:} bộ thu của riêng nút A được gắn \texttt{Ieee80211\allowbreak{}Nist\allowbreak{}Error\allowbreak{}Model} với \texttt{snirOffset = -28.5dB} cùng \texttt{separateReceptionParts = true} để phần dữ liệu (PSDU) của ACK bị hỏng trong khi mào đầu PHY vẫn thu được; A hủy trao đổi lúc ACK thu xong (\texttt{ACK TIMEOUT (ACK thu hỏng)}). CTS và ACK cùng tốc độ nên có cùng xác suất hỏng; \texttt{seed-set = 14} chọn lượt mà CTS tới A thành công còn ACK đầu tiên thì hỏng. Đây là lỗi kênh có chủ đích chứ không phải va chạm.
   \item \textbf{Giới hạn đối chứng ở S06 (nút lộ):} trên topo 4 nút cố định, nút A cũng nằm trong tầm nghe của C ($522$~m) còn tín hiệu D tới C yếu hơn tín hiệu B, nên không thể dựng thêm một lượt đối chứng ``C bỏ qua B mà vẫn không ảnh hưởng A''. Kịch bản S06 vì thế tập trung minh họa hành vi cảm nhận bận và hoãn của nút lộ.
   \item \textbf{Điều chỉnh công suất phát riêng cho S10:} chỉ riêng kịch bản gần--xa đổi công suất phát (A $40$~mW, C $10$~mW) nhằm tạo độ chênh công suất thu $10{,}8$~dB tại B (thay vì $4{,}8$~dB ở topo mặc định $20$~mW), bảo đảm B giải mã thành công A dù bị C gây nhiễu ở lượt S10a mà vẫn giữ C giải mã được khi không va chạm ($-84{,}4$~dBm $> -85$~dBm).
 \end{enumerate}

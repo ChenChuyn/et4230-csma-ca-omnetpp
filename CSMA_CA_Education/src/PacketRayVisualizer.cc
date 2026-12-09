@@ -95,6 +95,8 @@ class PacketRayVisualizer : public cSimpleModule, public cListener
             r.line = new cLineFigure("ray");
             r.line->setLineColor(cFigure::Color(colorOf(p.kind)));
             r.line->setLineWidth(node == addressed ? 5 : 2);
+            r.line->setCapStyle(cFigure::CAP_ROUND);
+            r.line->setLineOpacity(node == addressed ? 1.0 : 0.45);
             r.line->setZoomLineWidth(false);
             if (node == addressed)
                 r.line->setEndArrowhead(cFigure::ARROW_TRIANGLE);
@@ -116,6 +118,7 @@ class PacketRayVisualizer : public cSimpleModule, public cListener
                 r.failedUntil = now + failedLinger;
                 r.line->setLineColor(cFigure::Color("red"));
                 r.line->setLineStyle(cFigure::LINE_DASHED);
+                r.line->setLineOpacity(1.0);
             }
         }
     }
@@ -125,15 +128,35 @@ class PacketRayVisualizer : public cSimpleModule, public cListener
             {"RTS", "orange"}, {"CTS", "darkviolet"}, {"DATA", "royalblue"},
             {"ACK", "forestgreen"}, {"hỏng", "red"}};
         double x = par("legendX").doubleValue(), y = par("legendY").doubleValue();
+        auto legend = new cGroupFigure("frameLegend");
+        legend->setZIndex(20);
+        getSimulation()->getSystemModule()->getCanvas()->addFigure(legend);
+        auto box = new cRectangleFigure("legendBox");
+        box->setBounds(cFigure::Rectangle(x, y, 130, 126));
+        box->setFilled(true);
+        box->setFillColor(cFigure::WHITE);
+        box->setLineColor(cFigure::Color("#cbd5e1"));
+        box->setCornerRadius(8);
+        legend->addFigure(box);
+        y += 10;
         for (auto& item : items) {
+            auto sample = new cLineFigure("frameColor");
+            sample->setStart(cFigure::Point(x + 12, y + 9));
+            sample->setEnd(cFigure::Point(x + 42, y + 9));
+            sample->setLineColor(cFigure::Color(item.color));
+            sample->setLineWidth(4);
+            sample->setCapStyle(cFigure::CAP_ROUND);
+            if (strcmp(item.color, "red") == 0)
+                sample->setLineStyle(cFigure::LINE_DASHED);
+            legend->addFigure(sample);
             auto text = new cTextFigure("legend");
             text->setText(item.text);
-            text->setColor(cFigure::Color(item.color));
+            text->setColor(cFigure::Color("#334155"));
             text->setFont(cFigure::Font("", 12, cFigure::FONT_BOLD));
-            text->setPosition(cFigure::Point(x, y));
+            text->setPosition(cFigure::Point(x + 54, y));
             text->setAnchor(cFigure::ANCHOR_NW);
-            group->addFigure(text);
-            x += 12 * (strlen(item.text) + 2) * 0.75;
+            legend->addFigure(text);
+            y += 22;
         }
     }
 
@@ -154,6 +177,7 @@ class PacketRayVisualizer : public cSimpleModule, public cListener
             nodes.push_back(node);
         }
         group = new cGroupFigure("packetRays");
+        group->setZIndex(1);
         system->getCanvas()->addFigure(group);
         addLegend();
         for (auto name : {"packetSentToLower", "transmissionStateChanged", "packetDropped"}) {
@@ -182,10 +206,13 @@ class PacketRayVisualizer : public cSimpleModule, public cListener
                 continue;
             }
             Coord u = (r.to - r.from) / r.d;
-            Coord a = r.from + u * tail, b = r.from + u * std::max(head, 0.0);
+            // Clip only the drawing to the node rims; propagation and expiry stay unchanged.
+            double visibleTail = std::max(28.0, tail);
+            double visibleHead = std::min(r.d - 28.0, std::max(head, 0.0));
+            Coord a = r.from + u * visibleTail, b = r.from + u * visibleHead;
             r.line->setStart(cFigure::Point(a.x, a.y));
             r.line->setEnd(cFigure::Point(b.x, b.y));
-            r.line->setVisible(head > tail);
+            r.line->setVisible(visibleHead > visibleTail);
             ++it;
         }
     }

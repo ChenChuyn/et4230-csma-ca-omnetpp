@@ -92,48 +92,49 @@ def T(s, d, t0, t1, k, bad=(), sl=SL): return ("tx", s, d, t0, t1, k, set(bad), 
 def M(n, t, txt, red=False): return ("mark", n, t, txt.replace("\n", r"\\"), red)
 
 
+def X(s, r, t, hs=(), hr=(), ack_bad=False, sl=SL):
+    """Trao đổi đầy đủ RTS → CTS → DATA → ACK từ t; hs/hr: cột khác nghe bên gửi/bên nhận. Hết lúc t + 5,5 + 4·sl."""
+    hs, hr = list(hs), list(hr)
+    return [T(s, [r] + hs, t, t+1, "rts", sl=sl), B(r, t+1+sl, t+1.5+sl, "sifs"), T(r, [s] + hr, t+1.5+sl, t+2.5+sl, "cts", sl=sl),
+            B(s, t+2.5+2*sl, t+3+2*sl, "sifs"), T(s, [r] + hs, t+3+2*sl, t+4+2*sl, "data", sl=sl),
+            B(r, t+4+3*sl, t+4.5+3*sl, "sifs"), T(r, [s] + hr, t+4.5+3*sl, t+5.5+3*sl, "ack", [s] if ack_bad else (), sl=sl)]
+
+
 SRC_DST = {"A": "nguồn", "B": "đích"}
 LAD = {
-"S01": fig("S01 — Kênh rỗi", [dict(cols=["A", "B"], roles=SRC_DST, tmax=10, events=[
-    B("A", 0, 1, "difs"), B("A", 1, 2.5, "bo", "backoff 15 khe"), T("A", ["B"], 2.5, 6.5, "data"),
-    B("B", 7.3, 7.8, "sifs"), T("B", ["A"], 7.8, 8.8, "ack")])]),
-"S02": fig("S02 — Kênh bận: C hoãn, rồi DIFS + backoff", [dict(cols=["A", "B", "C"], tmax=19.5, events=[
-    B("A", 0, 1, "difs"), B("A", 1, 2, "bo", "BO 9"), T("A", ["B"], 2, 6, "data"),
-    M("C", 2.9, "gói của C đến"), B("C", 3.2, 6.8, "busy", "nghe A → hoãn"),
-    B("B", 6.8, 7.3, "sifs"), T("B", ["A"], 7.3, 8.3, "ack"), B("C", 6.8, 9.1, "nav", "NAV"),
-    B("C", 9.1, 10.1, "difs"), B("C", 10.1, 12.1, "bo", "BO 20"), T("C", ["B"], 12.1, 16.1, "data"),
-    B("B", 16.9, 17.4, "sifs"), T("B", ["C"], 17.4, 18.4, "ack")])]),
-"S03": fig("S03 — Backoff ngẫu nhiên và đóng băng", [dict(cols=["A", "B", "C"], tmax=19, events=[
-    B("A", 0, 1, "difs"), B("A", 1, 1.6, "bo", "BO 3"), T("A", ["B"], 1.6, 5.6, "data"),
-    B("C", 0, 1, "difs"), B("C", 1, 1.6, "bo", "20→17"), B("C", 1.6, 6.4, "frz", "đóng băng, còn 17 khe"),
-    B("B", 6.4, 6.9, "sifs"), T("B", ["A"], 6.9, 7.9, "ack"), B("C", 6.4, 8.7, "nav", "NAV"),
-    B("C", 8.7, 9.7, "difs"), B("C", 9.7, 11.7, "bo", "17 khe còn lại"), T("C", ["B"], 11.7, 15.7, "data"),
-    B("B", 16.5, 17, "sifs"), T("B", ["C"], 17, 18, "ack")])]),
-"S04": fig("S04 — Va chạm, CW 31 → 63, phát lại", [dict(cols=["A", "B", "C"], tmax=26, events=[
+"S01": fig("S01 — Kênh rỗi: RTS → CTS → DATA → ACK", [dict(cols=["A", "B"], roles=SRC_DST, tmax=11.5, events=[
+    B("A", 0, 1, "difs"), B("A", 1, 2.5, "bo", "backoff 15 khe"), *X("A", "B", 2.5)])]),
+"S02": fig("S02 — Kênh bận: C hoãn, NAV, rồi DIFS + backoff", [dict(cols=["A", "B", "C"], tmax=22.6, events=[
+    B("A", 0, 1, "difs"), B("A", 1, 2, "bo", "BO 9"), *X("A", "B", 2, hs="C", hr="C"),
+    M("C", 2.9, "gói của C đến"), B("C", 2.9, 3.8, "busy", "hoãn"), B("C", 3.8, 10.7, "nav", "NAV"),
+    B("C", 10.7, 11.7, "difs"), B("C", 11.7, 13.7, "bo", "BO 20"), *X("C", "B", 13.7, hs="A", hr="A")])]),
+"S03": fig("S03 — Backoff ngẫu nhiên và đóng băng", [dict(cols=["A", "B", "C"], tmax=22.2, events=[
+    B("A", 0, 1, "difs"), B("A", 1, 1.6, "bo", "BO 3"), *X("A", "B", 1.6, hs="C", hr="C"),
+    B("C", 0, 1, "difs"), B("C", 1, 2.4, "bo", "20→17"), B("C", 2.4, 3.4, "frz", "còn 17"), B("C", 3.4, 10.3, "nav", "NAV"),
+    B("C", 10.3, 11.3, "difs"), B("C", 11.3, 13.3, "bo", "17 khe còn lại"), *X("C", "B", 13.3, hs="A", hr="A")])]),
+"S04": fig("S04 — Va chạm RTS, CW 31 → 63, phát lại", [dict(cols=["A", "B", "C"], tmax=25.5, events=[
     B("A", 0, 2, "bo", "DIFS + BO 13"), B("C", 0, 2, "bo", "DIFS + BO 13"),
-    T("A", ["B"], 2, 6, "data", ["B"]), T("C", ["B"], 2, 6, "data", ["B"]),
-    B("A", 6, 8.5, "wait", "chờ ACK"), B("C", 6, 8.5, "wait", "chờ ACK"),
-    M("A", 8.8, "hết giờ ACK\nCW = 63", True), M("C", 8.8, "hết giờ ACK, CW = 63", True),
-    B("A", 9.4, 10, "bo", ""), B("C", 9.4, 10, "bo", ""), T("C", ["B"], 10, 14, "data"),
-    B("A", 10, 17.1, "frz", "đóng băng"), B("B", 14.8, 15.3, "sifs"), T("B", ["C"], 15.3, 16.3, "ack"),
-    B("A", 17.1, 18.5, "bo", "DIFS + phần còn lại"), T("A", ["B"], 18.5, 22.5, "data"),
-    B("B", 23.3, 23.8, "sifs"), T("B", ["A"], 23.8, 24.8, "ack")])]),
-"S05": fig("S05 — Nút ẩn: A và D cùng gửi C", [dict(cols=["A", "C", "D"], tmax=26.6, events=[
-    B("A", 0, 2, "bo", "DIFS + BO"), T("A", ["C"], 2, 6, "data", ["C"]),
-    M("D", 2.0, "không nghe A\n→ thấy kênh rỗi"), B("D", 2.6, 3.4, "difs"), T("D", ["C"], 3.4, 7.4, "data", ["C"]),
-    B("A", 6, 8.5, "wait", "chờ ACK"), M("A", 8.9, "CW = 63", True), B("D", 7.4, 9.9, "wait", "chờ ACK"), M("D", 10.3, "CW = 63", True),
-    B("A", 9.2, 17.5, "bo", "BO, không nghe D"), B("D", 10.6, 11.4, "bo", ""), T("D", ["C"], 11.4, 15.4, "data"),
-    B("C", 16.2, 16.7, "sifs"), T("C", ["A", "D"], 16.7, 17.7, "ack"), B("A", 17.5, 18.5, "frz", "đóng băng"),
-    B("A", 18.5, 19.5, "bo", ""), T("A", ["C"], 19.5, 23.5, "data"), B("C", 24.3, 24.8, "sifs"), T("C", ["A"], 24.8, 25.8, "ack")])]),
-"S06": fig("S06 — Nút lộ: C nghe B nên phải chờ", [dict(cols=["A", "B", "C", "D"], tmax=18, events=[
-    B("B", 0, 2, "bo", "DIFS + BO"), T("B", ["A"], 2, 6, "data"), M("C", 2.9, "gói của C đến"),
-    B("C", 3.2, 6.8, "busy", "nghe B → hoãn"), M("D", 4.5, "không nghe B"),
-    B("A", 6.8, 7.3, "sifs"), T("A", ["B"], 7.3, 8.3, "ack"), B("C", 6.8, 9.1, "nav", "NAV"),
-    B("C", 9.1, 10.5, "bo", "DIFS + BO"), T("C", ["D"], 10.5, 14.5, "data"),
-    B("D", 15.3, 15.8, "sifs"), T("D", ["C"], 15.8, 16.8, "ack")])]),
+    T("A", ["B"], 2, 3, "rts", ["B"]), T("C", ["B"], 2, 3, "rts", ["B"]),
+    B("A", 3, 5, "wait", "chờ CTS"), B("C", 3, 5, "wait", "chờ CTS"),
+    M("A", 5.3, "hết giờ CTS\nCW = 63", True), M("C", 5.3, "hết giờ CTS, CW = 63", True),
+    B("A", 5.8, 7.2, "bo", ""), B("C", 5.8, 6.4, "bo", ""), *X("C", "B", 6.4, hs="A", hr="A"),
+    B("A", 7.2, 8.2, "frz", "đóng băng"), B("A", 8.2, 15.1, "nav", "NAV"),
+    B("A", 15.1, 16.5, "bo", "DIFS + phần còn lại"), *X("A", "B", 16.5, hs="C", hr="C")])]),
+"S05": fig("S05 — Nút ẩn: RTS của A và D chồng lấn tại C", [dict(cols=["A", "C", "D"], tmax=16.5, events=[
+    B("A", 0, 2, "bo", "DIFS + BO"), T("A", ["C"], 2, 3, "rts", ["C"]),
+    M("D", 2.3, "không nghe A\n→ thấy kênh rỗi"), B("D", 2.3, 2.8, "difs", ""), T("D", ["C"], 2.8, 3.8, "rts", ["C"]),
+    B("A", 3, 5.2, "wait", "chờ CTS"), M("A", 5.5, "CW = 63", True), B("D", 3.8, 6, "wait", "chờ CTS"), M("D", 6.3, "CW = 63", True),
+    B("D", 6.6, 7.4, "bo", ""), *X("D", "C", 7.4, hr="A"),
+    B("A", 6, 10.5, "bo", "BO (CW = 63)"), B("A", 10.5, 11.5, "frz", "nghe CTS"), B("A", 11.5, 16.1, "nav", "NAV theo CTS")])]),
+# Ô BO (0 khe) được nới rộng để đọc nhãn, không thêm thời gian chờ.
+"S06": fig("S06 — Nút lộ: C nghe B nên phải chờ", [dict(cols=["A", "B", "C", "D"], tmax=21.2, events=[
+    B("B", 0, 2, "bo", "DIFS + BO"), *X("B", "A", 2, hs="C", hr="C"),
+    M("C", 2.9, "gói của C đến"), B("C", 2.9, 3.8, "busy", "hoãn"), B("C", 3.8, 10.7, "nav", "NAV"), M("D", 4.5, "không nghe B"),
+    B("C", 10.7, 11.7, "difs"), B("C", 11.7, 12.3, "bo", "BO (0 khe)"), *X("C", "D", 12.3, hs="AB")])]),
 "S07": fig("S07 — RTS/CTS: D nghe CTS của C nên đặt NAV", [dict(cols=["A", "C", "D"], tmax=19.5, events=[
     B("A", 0, 2, "bo", "DIFS + BO"), T("A", ["C"], 2, 3, "rts"), B("C", 3.8, 4.3, "sifs"),
-    T("C", ["A", "D"], 4.3, 5.3, "cts"), M("D", 3.6, "không nghe RTS"), M("D", 4.6, "gói của D đến"),
+    T("C", ["A", "D"], 4.3, 5.3, "cts"), M("D", 3.6, "không nghe RTS"), M("D", 5.2, "gói của D đến"),
+    B("D", 5.2, 6.1, "busy", "hoãn"),
     B("A", 6.1, 6.6, "sifs"), T("A", ["C"], 6.6, 10.6, "data"), B("D", 6.1, 13.7, "nav", "NAV theo Duration của CTS"),
     B("C", 11.4, 11.9, "sifs"), T("C", ["A", "D"], 11.9, 12.9, "ack"),
     B("D", 13.7, 15.2, "bo", "DIFS + BO"), T("D", ["C"], 15.2, 16.2, "rts"), B("C", 17, 17.5, "sifs"), T("C", ["D"], 17.5, 18.5, "cts")])]),
@@ -141,35 +142,35 @@ LAD = {
     T("A", ["B"], 0, 1, "rts", ["B"]), T("C", ["B"], 0, 1, "rts", ["B"]),
     B("A", 1, 2.5, "wait", "chờ CTS"), B("C", 1, 2.5, "wait", "chờ CTS"),
     M("A", 2.8, "hết giờ CTS\nCW = 63", True), M("C", 2.8, "hết giờ CTS, CW = 63", True),
-    B("A", 3.4, 5, "bo", "BO mới"), T("A", ["B"], 5, 6, "rts"), B("C", 3.4, 5.8, "bo", "BO mới"),
-    B("B", 6.8, 7.3, "sifs"), T("B", ["A", "C"], 7.3, 8.3, "cts"), B("C", 5.8, 16.7, "nav", "nghe RTS/CTS → NAV"),
-    B("A", 9.1, 9.6, "sifs"), T("A", ["B"], 9.6, 13.6, "data"), B("B", 14.4, 14.9, "sifs"), T("B", ["A"], 14.9, 15.9, "ack")])]),
-"S09": fig("S09 — Mất ACK, phát lại, lọc bản trùng", [dict(cols=["A", "B"], roles=SRC_DST, tmax=19, events=[
-    B("A", 0, 1, "difs"), B("A", 1, 2, "bo", "BO"), T("A", ["B"], 2, 6, "data"), M("B", 6.3, "giao gói lên app"),
-    B("B", 6.8, 7.3, "sifs"), T("B", ["A"], 7.3, 8.3, "ack", ["A"]), M("A", 9.6, "hết giờ ACK\nCW = 63", True),
-    B("A", 10, 11, "difs"), B("A", 11, 12, "bo", "BO"), T("A", ["B"], 12, 16, "data"), M("B", 15.6, "Retry = 1, cùng SeqNo\n→ bản trùng, bỏ"),
-    B("B", 16.8, 17.3, "sifs"), T("B", ["A"], 17.3, 18.3, "ack")])]),
-"S10": fig("S10 — Gần–xa: B khóa vào tín hiệu tới trước", [
-    dict(sub="(a) A (gần, mạnh) tới B trước", cols=["A", "B", "C"], tmax=8, events=[
-        T("C", ["B"], 0, 4, "data", ["B"], sl=1.2), T("A", ["B"], 0.1, 4.1, "data", sl=0.6), M("B", -0.1, "khóa vào A"),
-        B("B", 4.7, 5.2, "sifs"), T("B", ["A"], 5.2, 6.2, "ack", sl=0.6), B("C", 4, 6.9, "wait", "chờ ACK"), M("C", 7.3, "hết giờ → phát lại", True)]),
-    dict(sub="(b) C (xa, yếu) tới B trước", cols=["A", "B", "C"], tmax=8, events=[
-        T("C", ["B"], 0, 4, "data", ["B"], sl=1.2), T("A", ["B"], 0.9, 4.9, "data", ["B"], sl=0.6), M("B", -0.1, "khóa vào C"),
-        B("A", 4.9, 7, "wait", "chờ ACK"), B("C", 4, 6.9, "wait", "chờ ACK"), M("A", 7.4, "hết giờ", True), M("C", 7.3, "hết giờ", True)])]),
+    B("A", 3.4, 5, "bo", "BO mới"), T("A", ["B", "C"], 5, 6, "rts"), B("C", 3.4, 5.8, "bo", "BO mới"),
+    B("B", 6.8, 7.3, "sifs"), T("B", ["A", "C"], 7.3, 8.3, "cts"), B("C", 5.8, 6.8, "frz", "nghe RTS"), B("C", 6.8, 16.7, "nav", "NAV theo RTS/CTS"),
+    B("A", 9.1, 9.6, "sifs"), T("A", ["B", "C"], 9.6, 13.6, "data"), B("B", 14.4, 14.9, "sifs"), T("B", ["A", "C"], 14.9, 15.9, "ack")])]),
+"S09": fig("S09 — Mất ACK, làm lại trao đổi, lọc bản trùng", [dict(cols=["A", "B"], roles=SRC_DST, tmax=22.4, events=[
+    B("A", 0, 1, "difs"), B("A", 1, 2, "bo", "BO"), *X("A", "B", 2, ack_bad=True), M("B", 8.4, "giao gói lên app"),
+    M("A", 10.7, "hết giờ ACK\nCW = 63", True), B("A", 10.7, 12.4, "eifs"), B("A", 12.4, 13.4, "bo", "BO"),
+    *X("A", "B", 13.4), M("B", 19.8, "Retry = 1, cùng SeqNo\n→ bản trùng, bỏ")])]),
+"S10": fig("S10 — Gần–xa: B khóa vào RTS tới trước", [
+    dict(sub="(a) A (gần, mạnh) tới B trước", cols=["A", "B", "C"], tmax=9, events=[
+        T("C", ["B"], 0, 1, "rts", ["B"], sl=1.2), T("A", ["B"], 0.1, 1.1, "rts", sl=0.6), M("B", 0.7, "khóa vào A"),
+        B("B", 1.7, 2.2, "sifs"), T("B", ["A", "C"], 2.2, 3.2, "cts", sl=0.9), B("C", 1, 4.1, "wait", "chờ CTS"),
+        B("C", 4.1, 8.3, "nav", "NAV theo CTS"), M("C", 4.1, "CTS không cho C\n→ phát lại sau", True),
+        B("A", 4.1, 4.6, "sifs"), T("A", ["B"], 4.6, 5.6, "data", sl=0.6), B("B", 6.2, 6.7, "sifs"), T("B", ["A", "C"], 6.7, 7.7, "ack", sl=0.6)]),
+    dict(sub="(b) C (xa, yếu) tới B trước", cols=["A", "B", "C"], tmax=9, events=[
+        T("C", ["B"], 0, 1, "rts", ["B"], sl=1.2), T("A", ["B"], 0.8, 1.8, "rts", ["B"], sl=0.6), M("B", 1.2, "khóa vào C"),
+        B("A", 1.8, 4.0, "wait", "chờ CTS"), B("C", 1, 3.4, "wait", "chờ CTS"), M("A", 4.0, "hết giờ", True), M("C", 3.4, "hết giờ", True)])]),
 "S11": fig("S11 — Trễ lan truyền τ ≈ 1,74 µs", [
-    dict(sub="(a) δ = 1 µs < τ: C chưa nghe A", cols=["A", "B", "C"], tmax=9, events=[
-        T("A", ["B"], 0, 4, "data", ["B"]), T("C", ["B"], 0.3, 4.3, "data", ["B"]), M("C", -0.1, "kênh còn rỗi"),
-        B("A", 4, 6.5, "wait", "chờ ACK"), B("C", 4.3, 6.8, "wait", "chờ ACK"), M("A", 6.9, "hết giờ", True), M("C", 7.2, "hết giờ", True)]),
-    dict(sub="(b) δ = 10 µs > τ: C đã nghe A", cols=["A", "B", "C"], tmax=9, events=[
-        T("A", ["B"], 0, 4, "data"), M("C", 1.0, "gói đến, kênh bận"), B("C", 1.3, 4.8, "busy", "hoãn"),
-        B("B", 4.8, 5.3, "sifs"), T("B", ["A"], 5.3, 6.3, "ack"), B("C", 4.8, 7.1, "nav", "NAV"),
-        B("C", 7.1, 8.1, "difs"), T("C", ["B"], 8.1, 9, "data")])]),
-"S12": fig("S12 — Tải nặng: A, B luân phiên, D (ẩn) phát đè", [dict(cols=["A", "B", "C", "D"], tmax=15.5, events=[
-    B("A", 0, 2, "bo", "DIFS + BO"), T("A", ["C"], 2, 6, "data", ["C"]), M("B", 2.4, "gói của B đến"),
-    B("B", 2.8, 6.8, "busy", "nghe A → hoãn"), M("D", 2.0, "không nghe A"), B("D", 2.6, 3.5, "bo", ""),
-    T("D", ["C"], 3.5, 7.5, "data", ["C"]), B("A", 6, 8, "wait", "chờ ACK"), M("A", 8.3, "CW = 63", True),
-    B("B", 7, 8.5, "bo", "DIFS + BO"), T("B", ["C"], 8.5, 12.5, "data", ["C"]), B("A", 8.8, 13.3, "frz", "nghe B → đóng băng"),
-    B("D", 7.5, 9.5, "wait", "chờ ACK"), M("D", 9.8, "CW = 63", True), B("D", 10, 10.6, "bo", ""), T("D", ["C"], 10.6, 14.6, "data", ["C"])])]),
+    dict(sub="(a) δ = 1 µs < τ: C chưa nghe A", cols=["A", "B", "C"], tmax=10, events=[
+        T("A", ["B"], 0, 1, "rts", ["B"]), T("C", ["B"], 0.3, 1.3, "rts", ["B"]), M("C", -0.1, "kênh còn rỗi"),
+        B("A", 1, 3.2, "wait", "chờ CTS"), B("C", 1.3, 3.5, "wait", "chờ CTS"), M("A", 3.6, "hết giờ", True), M("C", 3.9, "hết giờ", True)]),
+    dict(sub="(b) δ = 10 µs > τ: C đã nghe A", cols=["A", "B", "C"], tmax=10.5, events=[
+        *X("A", "B", 0, hs="C", hr="C"), M("C", 0.9, "gói đến, kênh bận"), B("C", 0.9, 1.8, "busy", "hoãn"),
+        B("C", 1.8, 8.7, "nav", "NAV"), B("C", 8.7, 9.7, "difs"), B("C", 9.7, 10.3, "bo", "BO (0 khe)")])]),
+"S12": fig("S12 — Tải nặng: D (ẩn) nghe CTS → NAV; phát đè thì va chạm RTS", [dict(cols=["B", "A", "C", "D"], tmax=16, events=[
+    B("A", 0, 2, "bo", "DIFS + BO"), *X("A", "C", 2, hs="B", hr="BD"), M("B", 5.2, "gói của B đến"),
+    B("B", 2.8, 3.8, "rx", "RTS"), B("B", 3.8, 10.7, "nav", "NAV"), M("D", 2.0, "không nghe A"), B("D", 5.1, 6.1, "rx", "CTS"), B("D", 6.1, 10.7, "nav", "NAV theo CTS"),
+    B("A", 10.7, 12, "bo", "DIFS + BO"), B("D", 10.7, 12.3, "bo", "DIFS + BO"), B("B", 10.7, 12.8, "bo", "DIFS + BO"),
+    T("A", ["C", "B"], 12, 13, "rts", ["C"]), T("D", ["C"], 12.3, 13.3, "rts", ["C"]), B("B", 12.8, 13.8, "frz", "nghe A"), B("B", 13.8, 16, "nav", "NAV theo RTS…"),
+    B("A", 13, 15, "wait", "chờ CTS"), M("A", 15.3, "CW = 63", True), B("D", 13.3, 15.3, "wait", "chờ CTS"), M("D", 15.6, "CW = 63", True)])]),
 }
 
 if __name__ == "__main__":

@@ -13,20 +13,20 @@ Toàn bộ các lượt chạy Cmdenv (OMNeT++ 6.5.0 + INET 4.7.0) hoàn thành 
 \toprule
 \textbf{Lượt} & \textbf{Luồng} & \textbf{Gói đích nhận} & \textbf{Cơ chế đã xác minh trên log} & \textbf{Kiểm thử} \\
 \midrule
-S01 & A$\to$B & B: $1/1$ & DIFS + 15 khe, SIFS $=10\,\mu$s, C đặt NAV & PASS \\
-S02 & A,C$\to$B & B: $2/2$ & C hoãn (\texttt{BUSY}) khi A phát, rồi DIFS + 20 khe & PASS \\
+S01 & A$\to$B & B: $1/1$ & DIFS + 15 khe, RTS/CTS/DATA/ACK cách SIFS, C đặt NAV & PASS \\
+S02 & A,C$\to$B & B: $2/2$ & C hoãn (\texttt{BUSY}, NAV) khi A phát RTS, rồi DIFS + 20 khe & PASS \\
 S03 & A,C$\to$B & B: $2/2$ & A thắng (3 khe), C đóng băng và đếm tiếp 17 khe & PASS \\
-S04 & A,C$\to$B & B: $2/2$ & Trùng 13 khe $\to$ va chạm, $CW: 31\to 63$, phát lại & PASS \\
-S05 & A,D$\to$C & C: $6/6$ & D không nghe A, DATA va chạm tại C, $CW\to 63$ & PASS \\
+S04 & A,C$\to$B & B: $2/2$ & Trùng 13 khe $\to$ va chạm RTS, $CW: 31\to 63$, phát lại & PASS \\
+S05 & A,D$\to$C & C: $6/6$ & D không nghe A, RTS va chạm tại C, $CW\to 63$; A nghe CTS $\to$ NAV & PASS \\
 S06 & B$\to$A, C$\to$D & A: $5/5$, D: $5/5$ & C nghe B nên hoãn dù D không nghe B & PASS \\
-S07 & A,D$\to$C & C: $6/6$ & D nghe CTS của C $\to$ NAV, 0 va chạm DATA & PASS \\
-S08 & A,C$\to$B & B: $2/2$ & Va chạm RTS ($207\,\mu$s), hết giờ CTS, 0 hỏng DATA & PASS \\
-S09 & A$\to$B & B: $1$ (lọc trùng) & Mất ACK, \texttt{retry=true}, \texttt{Dropping duplicate} & PASS \\
-S10a & A,C$\to$B ($0{,}1\,\mu$s) & B: $40/40$ & A mạnh tới trước $\to$ bắt tín hiệu A, chỉ C phát lại & PASS \\
-S10b & A,C$\to$B ($1{,}2\,\mu$s) & B: $40/40$ & C yếu tới trước $\to$ cả A và C hỏng, cùng phát lại & PASS \\
-S11a & A,C$\to$B ($\delta=1\,\mu$s) & B: $2/2$ & $\delta < \tau \approx 1{,}74\,\mu$s $\to$ va chạm tại B & PASS \\
+S07 & A,D$\to$C & C: $6/6$ & D nghe CTS của C $\to$ NAV, 0 va chạm & PASS \\
+S08 & A,C$\to$B & B: $2/2$ & Cùng phát RTS ngay (không backoff), hết giờ CTS & PASS \\
+S09 & A$\to$B & B: $1$ (lọc trùng) & Mất ACK, làm lại RTS/CTS/DATA, \texttt{retry=true}, lọc trùng & PASS \\
+S10a & A,C$\to$B ($0{,}1\,\mu$s) & B: $40/40$ & RTS mạnh của A tới trước $\to$ B trả CTS cho A, chỉ C phát lại & PASS \\
+S10b & A,C$\to$B ($1{,}2\,\mu$s) & B: $40/40$ & RTS yếu của C tới trước $\to$ cả hai hỏng, cùng phát lại & PASS \\
+S11a & A,C$\to$B ($\delta=1\,\mu$s) & B: $2/2$ & $\delta < \tau \approx 1{,}74\,\mu$s $\to$ va chạm RTS tại B & PASS \\
 S11b & A,C$\to$B ($\delta=10\,\mu$s) & B: $2/2$ & $\delta > \tau$ $\to$ C nghe kịp A và hoãn, 0 va chạm & PASS \\
-S12 & A,B,D$\to$C (\texttt{-r 33}) & C: $4812$ (A $2372$, B $2374$, D $66$) & A, B luân phiên; D ẩn phát đè lặp lại, $CW \ge 127$ & PASS \\
+S12 & A,B,D$\to$C (\texttt{-r 33}) & C: $2721$ (A $1330$, B $1320$, D $71$) & A, B luân phiên; RTS của D ẩn va chạm lặp lại, $CW \ge 127$ & PASS \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -47,7 +47,7 @@ Hình~\ref{fig:s12-thr} vẽ thông lượng tầng ứng dụng tại đích C 
   ylabel={Thông lượng tại C (Mbit/s)},
   xtick={0,1,2,3},
   xticklabels={low,medium,high,saturated},
-  ymin=0, ymax=1.05,
+  ymin=0, ymax=0.65,
   legend pos=north west,
   filter discard warning=false,
   unbounded coords=discard,
@@ -75,43 +75,43 @@ Hình~\ref{fig:s12-thr} vẽ thông lượng tầng ứng dụng tại đích C 
 \textbf{Cấu hình nguồn} & \textbf{Mức tải} & \textbf{Tải tổng (Mbit/s)} & \textbf{Gói nhận C} & \textbf{Thông lượng (Mbit/s)} & \textbf{Gói hủy (A/B/D)} \\
 \midrule
 1 nguồn (A) & low & $0{,}02$ & $105{,}7 \pm 5{,}9$ & $0{,}0188 \pm 0{,}0010$ & $0{,}0$ / -- / -- \\
- & medium & $0{,}08$ & $457{,}7 \pm 10{,}8$ & $0{,}0814 \pm 0{,}0019$ & $0{,}0$ / -- / -- \\
- & high & $0{,}16$ & $913{,}3 \pm 41{,}7$ & $0{,}1624 \pm 0{,}0074$ & $0{,}0$ / -- / -- \\
- & saturated & $1{,}60$ & $4543{,}0 \pm 12{,}0$ & $0{,}8076 \pm 0{,}0021$ & $0{,}0$ / -- / -- \\
+ & medium & $0{,}08$ & $459{,}7 \pm 11{,}2$ & $0{,}0817 \pm 0{,}0020$ & $0{,}0$ / -- / -- \\
+ & high & $0{,}16$ & $908{,}7 \pm 43{,}6$ & $0{,}1615 \pm 0{,}0078$ & $0{,}0$ / -- / -- \\
+ & saturated & $1{,}60$ & $2829{,}0 \pm 7{,}2$ & $0{,}5029 \pm 0{,}0013$ & $0{,}0$ / -- / -- \\
 \midrule
-2 nguồn (A, B) & low & $0{,}04$ & $224{,}7 \pm 7{,}8$ & $0{,}0399 \pm 0{,}0014$ & $0{,}0$ / $0{,}0$ / -- \\
- & medium & $0{,}16$ & $905{,}0 \pm 45{,}3$ & $0{,}1609 \pm 0{,}0081$ & $0{,}0$ / $0{,}0$ / -- \\
- & high & $0{,}32$ & $1820{,}3 \pm 21{,}4$ & $0{,}3236 \pm 0{,}0038$ & $0{,}0$ / $0{,}0$ / -- \\
- & saturated & $3{,}20$ & $5138{,}3 \pm 1{,}2$ & $0{,}9135 \pm 0{,}0002$ & $0{,}0$ / $0{,}0$ / -- \\
+2 nguồn (A, B) & low & $0{,}04$ & $224{,}0 \pm 8{,}2$ & $0{,}0398 \pm 0{,}0015$ & $0{,}0$ / $0{,}0$ / -- \\
+ & medium & $0{,}16$ & $891{,}0 \pm 11{,}8$ & $0{,}1584 \pm 0{,}0021$ & $0{,}0$ / $0{,}0$ / -- \\
+ & high & $0{,}32$ & $1750{,}0 \pm 77{,}9$ & $0{,}3111 \pm 0{,}0139$ & $0{,}0$ / $0{,}0$ / -- \\
+ & saturated & $3{,}20$ & $3016{,}7 \pm 4{,}0$ & $0{,}5363 \pm 0{,}0007$ & $0{,}0$ / $0{,}0$ / -- \\
 \midrule
-3 nguồn (A, B, D ẩn) & low & $0{,}06$ & $342{,}7 \pm 4{,}7$ & $0{,}0609 \pm 0{,}0008$ & $0{,}0$ / $0{,}0$ / $0{,}0$ \\
- & medium & $0{,}24$ & $1341{,}7 \pm 50{,}5$ & $0{,}2385 \pm 0{,}0090$ & $0{,}0$ / $0{,}0$ / $0{,}0$ \\
- & high & $0{,}48$ & $2649{,}7 \pm 44{,}2$ & $0{,}4711 \pm 0{,}0079$ & $0{,}0$ / $0{,}3$ / $2{,}3$ \\
- & saturated & $4{,}80$ & $4774{,}3 \pm 34{,}3$ & $0{,}8488 \pm 0{,}0061$ & $0{,}7$ / $0{,}7$ / $40{,}3$ \\
+3 nguồn (A, B, D ẩn) & low & $0{,}06$ & $334{,}3 \pm 18{,}0$ & $0{,}0594 \pm 0{,}0032$ & $0{,}0$ / $0{,}0$ / $0{,}0$ \\
+ & medium & $0{,}24$ & $1356{,}0 \pm 59{,}3$ & $0{,}2411 \pm 0{,}0105$ & $0{,}3$ / $0{,}0$ / $0{,}0$ \\
+ & high & $0{,}48$ & $2277{,}7 \pm 20{,}0$ & $0{,}4049 \pm 0{,}0036$ & $2{,}3$ / $2{,}3$ / $14{,}0$ \\
+ & saturated & $4{,}80$ & $2739{,}7 \pm 19{,}6$ & $0{,}4871 \pm 0{,}0035$ & $0{,}0$ / $0{,}0$ / $28{,}3$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Từ Hình~\ref{fig:s12-thr} và Bảng~\ref{tab:s12-all} nổi lên ba quy luật rõ rệt:
+Mọi lượt S12 đều bật RTS/CTS như các kịch bản khác, nên mỗi gói tốn thêm RTS, CTS và hai SIFS. Từ Hình~\ref{fig:s12-thr} và Bảng~\ref{tab:s12-all} nổi lên ba quy luật:
 \begin{enumerate}
-  \item \textbf{Chế độ chưa bão hòa (\texttt{low}, \texttt{medium}, \texttt{high}):} thông lượng tăng tuyến tính gần sát tổng tải đưa vào ở cả ba cấu hình nguồn (ví dụ ở mức \texttt{high}: $0{,}1624$, $0{,}3236$ và $0{,}4711$~Mbit/s ứng với tải tổng $0{,}16$, $0{,}32$ và $0{,}48$~Mbit/s). Tuy nhiên, ngay ở mức \texttt{high} với 3 nguồn, nút ẩn D đã phải phát tới $1539{,}7$ khung DATA để đạt $881{,}7$ ACK (phát lại nhiều hơn hẳn A và B) và bắt đầu có $2{,}3$ gói bị hủy do vượt giới hạn thử lại.
-  \item \textbf{Hiệu suất tăng khi chuyển từ 1 lên 2 nguồn nghe nhau ở mức bão hòa:} với 1 nguồn A, thông lượng đạt $0{,}8076$~Mbit/s (chu kỳ trung bình mỗi gói $\approx 990{,}5\,\mu$s, khớp gần tuyệt đối với tính tay $\mathrm{DIFS}\,(50) + \overline{\mathrm{BO}}\,(15{,}5\times 20 = 310) + \mathrm{DATA}\,(312) + \mathrm{SIFS}\,(10) + \mathrm{ACK}\,(304) + 2\tau\,(3{,}5) = 989{,}5\,\mu$s). Khi thêm nguồn B nghe thấy A, thông lượng bão hòa tăng $13{,}1\%$ lên $0{,}9135$~Mbit/s vì hai nút cùng rút backoff trong $[0, 31]$ có kỳ vọng khoảng chờ cực tiểu $\mathbb{E}[\min(b_A, b_B)] \approx 10{,}2$ khe, nhỏ hơn đáng kể $15{,}5$ khe của một nút đơn lẻ, giúp cắt giảm thời gian kênh rỗi nhiều hơn tổn thất do xác suất va chạm thấp ($\approx 5{,}8\%$).
-  \item \textbf{Suy giảm thông lượng khi xuất hiện nút ẩn D ở mức bão hòa:} thêm nút ẩn D làm thông lượng tổng giảm $7{,}1\%$ từ $0{,}9135$ xuống $0{,}8488$~Mbit/s do các va chạm liên tiếp tại C tiêu tốn trọn khung DATA mà không mang lại gói thành công.
+  \item \textbf{Chế độ chưa bão hòa (\texttt{low}, \texttt{medium}):} thông lượng bám sát tổng tải đưa vào ở cả ba cấu hình nguồn. Ở mức \texttt{high}, $1$ và $2$ nguồn vẫn theo kịp tải ($0{,}1615$ và $0{,}3111$~Mbit/s), nhưng $3$ nguồn chỉ đạt $0{,}4049$~Mbit/s so với tải $0{,}48$~Mbit/s: tải này đã gần sức chứa của kênh khi dùng RTS/CTS ($\approx 0{,}5$~Mbit/s), và nút ẩn D phải phát $975{,}0$ khung RTS để có $485{,}3$ gói thành công, bỏ $14{,}0$ gói vì quá số lần thử.
+  \item \textbf{Sức chứa một nguồn và lợi ích của hai nguồn nghe nhau ở mức bão hòa:} với 1 nguồn A, thông lượng đạt $0{,}5029$~Mbit/s (chu kỳ trung bình mỗi gói $4{,}5\text{ s} / 2829{,}0 \approx 1590{,}7\,\mu$s), khớp tính tay $\mathrm{DIFS}\,(50) + \overline{\mathrm{BO}}\,(15{,}5\times 20 = 310) + \mathrm{RTS}\,(272) + \mathrm{CTS}\,(304) + \mathrm{DATA}\,(312) + \mathrm{ACK}\,(304) + 3\,\mathrm{SIFS}\,(30) + 4\tau\,(7) \approx 1589\,\mu$s. Khi thêm nguồn B nghe thấy A, thông lượng bão hòa tăng $6{,}6\%$ lên $0{,}5363$~Mbit/s: hai nút cùng rút backoff trong $[0, 31]$ có kỳ vọng khoảng chờ cực tiểu $\mathbb{E}[\min(b_A, b_B)] \approx 10{,}2$ khe thay vì $15{,}5$ khe, tức bớt $\approx 106\,\mu$s mỗi chu kỳ ($\approx 6{,}7\%$). Va chạm giữa A và B chỉ mất một RTS ngắn, nên tỷ lệ RTS thành công vẫn đạt $\approx 94{,}3\%$.
+  \item \textbf{Suy giảm khi xuất hiện nút ẩn D ở mức bão hòa:} thông lượng tổng giảm $9{,}2\%$ từ $0{,}5363$ xuống $0{,}4871$~Mbit/s. Va chạm ở đây chỉ là RTS chồng RTS tại C, nhưng mỗi lần va chạm vẫn mất trọn một RTS, hết giờ chờ CTS và khoảng NAV tự đặt của INET.
 \end{enumerate}
 
-\paragraph{Hiện tượng đói kênh nghiêm trọng của nút ẩn D ở tải bão hòa.}
-Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} đối chiếu chi tiết số gói nhận được ACK (\texttt{okX}), số khung DATA đã phát kể cả phát lại (\texttt{txX}), số gói bị hủy do vượt giới hạn thử lại (\texttt{dropX}) và chỉ số công bằng Jain ở mức tải bão hòa (\texttt{loadidx = 3}).
+\paragraph{Hiện tượng đói kênh của nút ẩn D ở tải bão hòa.}
+Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} đối chiếu số gói thành công (\texttt{okX}), số khung RTS đã phát kể cả phát lại (\texttt{rtsX}), số gói bị hủy do vượt giới hạn thử lại (\texttt{dropX}) và chỉ số công bằng Jain ở mức tải bão hòa (\texttt{loadidx = 3}). Với RTS/CTS, khung DATA chỉ được phát sau khi đã nhận CTS nên trong mọi lượt số khung DATA phát bằng đúng số gói thành công: mọi thất bại đều nằm ở RTS.
 
 \begin{table}[!htb]
 \centering\footnotesize
 \caption{Phân tích từng nguồn ở mức tải bão hòa (\texttt{saturated}, $1{,}6$~Mbit/s/nguồn, trung bình 3 lần lặp trong $4{,}5$~s).}\label{tab:s12-sat}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}rrrrrrrrrc}
 \toprule
-\textbf{Cấu hình} & \textbf{okA} & \textbf{okB} & \textbf{okD} & \textbf{txA} & \textbf{txB} & \textbf{txD} & \textbf{dropA} & \textbf{dropB} & \textbf{dropD} & \textbf{Jain $J$} \\
+\textbf{Cấu hình} & \textbf{okA} & \textbf{okB} & \textbf{okD} & \textbf{rtsA} & \textbf{rtsB} & \textbf{rtsD} & \textbf{dropA} & \textbf{dropB} & \textbf{dropD} & \textbf{Jain $J$} \\
 \midrule
-1 nguồn (A) & $4543{,}0$ & -- & -- & $4543{,}0$ & -- & -- & $0{,}0$ & -- & -- & $1{,}000$ \\
-2 nguồn (A, B) & $2556{,}3$ & $2583{,}0$ & -- & $2713{,}7$ & $2740{,}0$ & -- & $0{,}0$ & $0{,}0$ & -- & $1{,}000$ \\
-3 nguồn (A, B, D ẩn) & $2362{,}0$ & $2357{,}7$ & $\mathbf{54{,}7}$ & $2648{,}7$ & $2646{,}7$ & $\mathbf{394{,}0}$ & $0{,}7$ & $0{,}7$ & $\mathbf{40{,}3}$ & $0{,}682$ \\
+1 nguồn (A) & $2829{,}0$ & -- & -- & $2829{,}3$ & -- & -- & $0{,}0$ & -- & -- & $1{,}000$ \\
+2 nguồn (A, B) & $1497{,}0$ & $1519{,}7$ & -- & $1587{,}7$ & $1611{,}0$ & -- & $0{,}0$ & $0{,}0$ & -- & $1{,}000$ \\
+3 nguồn (A, B, D ẩn) & $1347{,}7$ & $1344{,}3$ & $\mathbf{47{,}7}$ & $1555{,}0$ & $1552{,}0$ & $\mathbf{305{,}3}$ & $0{,}0$ & $0{,}0$ & $\mathbf{28{,}3}$ & $0{,}690$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -127,38 +127,38 @@ Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} đối chiếu chi t
   ylabel={Số khung trung bình (trong $4{,}5$~s)},
   xtick={1,2,3},
   xticklabels={Nguồn A, Nguồn B, Nguồn D (ẩn)},
-  ymin=0, ymax=3150,
+  ymin=0, ymax=1900,
   enlarge x limits=0.25,
   legend pos=north east,
   nodes near coords,
   nodes near coords style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=1,/pgf/number format/use comma,/pgf/number format/1000 sep={}},
 ]
-\addplot[fill=blue!55,draw=blue!80!black] coordinates {(1,2362.0) (2,2357.7) (3,54.7)};
-\addlegendentry{Nhận được ACK (\texttt{ok})}
-\addplot[fill=orange!65,draw=orange!85!black] coordinates {(1,2648.7) (2,2646.7) (3,394.0)};
-\addlegendentry{Tổng khung DATA phát (\texttt{tx})}
+\addplot[fill=blue!55,draw=blue!80!black] coordinates {(1,1347.7) (2,1344.3) (3,47.7)};
+\addlegendentry{Gói thành công (\texttt{ok})}
+\addplot[fill=orange!65,draw=orange!85!black] coordinates {(1,1555.0) (2,1552.0) (3,305.3)};
+\addlegendentry{Tổng khung RTS phát (\texttt{rts})}
 \end{axis}
 \end{tikzpicture}
-\caption{So sánh số gói nhận được ACK (\texttt{ok}) và tổng số lần phát khung DATA (\texttt{tx}) giữa ba nguồn A, B và nút ẩn D ở chế độ bão hòa (trung bình 3 lần lặp).}
+\caption{So sánh số gói thành công (\texttt{ok}) và tổng số lần phát RTS (\texttt{rts}) giữa ba nguồn A, B và nút ẩn D ở chế độ bão hòa (trung bình 3 lần lặp).}
 \label{fig:s12-starvation}
 \end{figure}
 
 Số liệu ở Bảng~\ref{tab:s12-sat} và Hình~\ref{fig:s12-starvation} cho thấy sự bất bình đẳng cực độ:
 \begin{itemize}
-  \item Khi chỉ có hai nguồn nghe nhau (A và B), cả hai chia kênh gần như tuyệt đối công bằng ($2556{,}3$ so với $2583{,}0$ gói, $J = 1{,}000$), tỷ lệ thành công mỗi lần phát đạt $\approx 94{,}2\%$ và không có gói nào bị hủy.
-  \item Khi thêm nút ẩn D, chỉ số công bằng Jain giảm mạnh xuống $J = 0{,}682 \approx 2/3$ -- đúng đặc trưng của hệ ba nguồn trong đó hai nguồn chia đều kênh còn một nguồn gần như bị loại bỏ. Nút ẩn D chỉ thành công trung bình \textbf{54,7 gói} (chiếm $1{,}15\%$ tổng gói thành công) dù đã phát \textbf{394,0 lần}: tỷ lệ thành công mỗi lần phát của D chỉ đạt $13{,}9\%$ (tức $86{,}1\%$ thất bại) và D mất trung bình \textbf{40,3 gói} vì vượt giới hạn thử lại, trong khi A và B vẫn duy trì tỷ lệ thành công $\approx 89{,}1\%$ và chỉ hủy $0{,}7$ gói.
+  \item Khi chỉ có hai nguồn nghe nhau (A và B), cả hai chia kênh gần như tuyệt đối công bằng ($1497{,}0$ so với $1519{,}7$ gói, $J = 1{,}000$), tỷ lệ RTS thành công $\approx 94{,}3\%$ và không có gói nào bị hủy.
+  \item Khi thêm nút ẩn D, chỉ số công bằng Jain giảm xuống $J = 0{,}690 \approx 2/3$, đúng đặc trưng của hệ ba nguồn trong đó hai nguồn chia đều kênh còn một nguồn gần như bị loại bỏ. Nút ẩn D chỉ thành công trung bình \textbf{47{,}7 gói} (chiếm $1{,}74\%$ tổng gói thành công) dù đã phát \textbf{305{,}3 RTS}: tỷ lệ RTS thành công của D chỉ đạt $15{,}6\%$, và D mất trung bình \textbf{28{,}3 gói} vì vượt giới hạn thử lại, trong khi A và B vẫn đạt $\approx 86{,}7\%$ và không hủy gói nào.
 \end{itemize}
 
-Cơ chế gây đói kênh xuất phát từ một \textbf{vòng xoáy phản hồi dương của BEB}: vì A và B nghe thấy nhau, chúng luân phiên lấp gần kín kênh truyền tại C bằng các chu kỳ DATA--ACK liên tục. D không nghe DATA của A lẫn B nên hầu như mỗi lần D phát đều rơi trúng lúc A hoặc B đang truyền và gây va chạm tại C. Mỗi lần hỏng, $CW$ của D tăng gấp đôi liên tục ($31 \to 63 \to 127 \to 255 \to 511 \to 1023$) khiến D phải ngủ backoff rất dài; trong khoảng thời gian D đang chờ, A và B liên tiếp truyền thành công nên luôn đặt lại $CW = 31$, giữ vững ưu thế chiếm kênh và đẩy D vào trạng thái đói kéo dài.
+Cơ chế gây đói kênh xuất phát từ một \textbf{vòng xoáy phản hồi dương của BEB}, và RTS/CTS chỉ làm nhẹ đi chứ không phá được vòng xoáy này. Khi C trả CTS cho A hoặc B, D nghe CTS và đặt NAV, nên DATA của A, B được bảo vệ. Nhưng D không nghe RTS của A lẫn B, nên RTS của D thường rơi trúng lúc A hoặc B đang phát RTS và chồng lên nhau tại C. Mỗi lần hỏng, $CW$ của D tăng gấp đôi ($31 \to 63 \to 127 \to \dots$) khiến D phải chờ backoff rất dài; trong lúc đó A và B liên tiếp thành công nên luôn đặt lại $CW = 31$, giữ ưu thế chiếm kênh. Ngoài ra, NAV từ CTS của C cũng buộc D im lặng trong mọi trao đổi của A và B, nên D hầu như chỉ còn những khe hở ngắn giữa hai trao đổi để chen vào.
 
 \section{Thảo luận các vấn đề trọng tâm của CSMA/CA}
 
 Tổng hợp kết quả định tính (S01--S11) và định lượng (S12) rút ra năm nhận định chính về bản chất của IEEE 802.11 DCF:
 \begin{enumerate}
   \item \textbf{Tính hiệu quả của DCF trong mạng nghe thấy nhau:} ở các kịch bản S01--S04 và cấu hình 2 nguồn của S12, cảm nhận sóng mang kết hợp đóng băng backoff và BEB điều phối hoàn toàn phân tán, tránh phần lớn va chạm và bảo đảm công bằng cao ($J = 1{,}000$) mà không cần bộ điều phối trung tâm.
-  \item \textbf{Bài toán nút ẩn là điểm yếu nghiêm trọng nhất của cảm nhận sóng mang:} ở tải nhẹ (S05), va chạm nút ẩn làm tăng trễ và phát lại; ở tải bão hòa với nhiều nút (S12), nút ẩn không chỉ kéo giảm thông lượng chung mà còn tự rơi vào vòng xoáy tăng $CW$ dẫn tới đói kênh ($1{,}15\%$ lưu lượng).
+  \item \textbf{Bài toán nút ẩn là điểm yếu nghiêm trọng nhất của cảm nhận sóng mang:} ở tải nhẹ (S05), RTS của hai nút ẩn va chạm làm tăng trễ và phát lại; ở tải bão hòa với nhiều nút (S12), dù đã có RTS/CTS, nút ẩn vẫn kéo giảm thông lượng chung và tự rơi vào vòng xoáy tăng $CW$ dẫn tới đói kênh ($1{,}74\%$ lưu lượng).
   \item \textbf{Bài toán nút lộ và sự đánh đổi tái sử dụng không gian:} S06 cho thấy cơ chế ``nghe bận thì hoãn'' buộc các liên kết lân cận phải truyền tuần tự ngay cả khi đích ở ngoài tầm nhiễu của bên đang phát. Trên thực tế, để giải quyết nút lộ đòi hỏi đồng bộ chặt hơn hoặc điều khiển công suất/kênh, nằm ngoài phạm vi DCF cơ bản~\cite{macaw1994}.
-  \item \textbf{Đánh đổi của bắt tay RTS/CTS:} S07 chứng minh khung CTS từ nút nhận chặn đứng nút ẩn bằng NAV và loại bỏ hoàn toàn va chạm DATA, còn S08 cho thấy khi trùng khe thì va chạm chỉ làm hỏng khung RTS ngắn ($207\,\mu$s). Đổi lại, mỗi gói phải chịu phụ phí cố định $T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} \approx 531\,\mu$s~\cite{xu2003}. Do đó RTS/CTS đặc biệt hữu ích khi tồn tại nút ẩn và kích thước khung DATA lớn (nên được kiểm soát bởi \texttt{rtsThreshold}), còn với gói rất nhỏ ($100$~B) trong mạng không có nút ẩn thì phụ phí RTS/CTS lớn hơn cả khung DATA ($312\,\mu$s).
+  \item \textbf{Đánh đổi của bắt tay RTS/CTS:} S07 chứng minh khung CTS từ nút nhận chặn đứng nút ẩn bằng NAV, và ở mọi kịch bản va chạm (S04, S05, S08, S10b, S11a, S12) chỉ làm hỏng khung RTS ($272\,\mu$s) chứ không làm hỏng DATA. Tuy vậy S05 và S12 cho thấy RTS/CTS không chống được va chạm RTS giữa hai nút ẩn với nhau. Đổi lại, mỗi gói phải chịu phụ phí cố định $T_{\mathrm{RTS}} + T_{\mathrm{CTS}} + 2\,\mathrm{SIFS} \approx 596\,\mu$s~\cite{xu2003}. Do đó RTS/CTS đặc biệt hữu ích khi tồn tại nút ẩn và kích thước khung DATA lớn (nên được kiểm soát bởi \texttt{rtsThreshold}), còn với gói rất nhỏ ($100$~B) trong mạng không có nút ẩn thì phụ phí RTS/CTS lớn hơn cả khung DATA ($312\,\mu$s): sức chứa một nguồn ở S12 chỉ còn $0{,}50$~Mbit/s, so với $\approx 0{,}81$~Mbit/s nếu tắt RTS/CTS (chu kỳ $\approx 990\,\mu$s thay vì $1590\,\mu$s).
   \item \textbf{Vai trò của tầng vật lý (trễ lan truyền và bắt tín hiệu):} S10 và S11 cho thấy hành vi MAC không thể tách rời vật lý vô tuyến. Trễ lan truyền $\tau$ giải thích trực tiếp ràng buộc chọn độ dài khe $\sigma = 20\,\mu$s, còn hiệu ứng gần--xa nhắc nhở rằng va chạm trên kênh vô tuyến thực tế phụ thuộc chặt chẽ vào SNIR và khả năng khóa tín hiệu của máy thu.
 \end{enumerate}
 

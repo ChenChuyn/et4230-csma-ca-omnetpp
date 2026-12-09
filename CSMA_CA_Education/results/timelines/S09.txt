@@ -1,49 +1,88 @@
       0.00 us  A state IDLE (cw=31)
-      0.00 us  B state IDLE (cw=31)
       0.00 us  C state IDLE (cw=31)
+      0.00 us  B state IDLE (cw=31)
       0.00 us  D state IDLE (cw=31)
+   1000.00 us  A queue B
+   1000.00 us  A backoff 24 slots ifs=50us end=1530.00us
    1000.00 us  A state DIFS+BACKOFF (cw=31)
-   1630.00 us  A state IDLE (cw=31)
-   1630.00 us  A radio Transmission started ACKLoss-A-0
-   1630.00 us  A state TRANSMITTING (cw=31)
-   1631.00 us  B state RECEIVING (cw=31)
-   1631.74 us  C state RECEIVING (cw=31)
-   1942.00 us  A state WAIT ACK (cw=31)
-   1943.00 us  B radio Reception ended: successfully ACKLoss-A-0
-   1943.00 us  B state IDLE (cw=31)
-   1943.74 us  C radio Reception ended: successfully ACKLoss-A-0
-   1943.74 us  C state IDLE (cw=31)
-   1943.74 us  C state NAV WAIT (cw=31)
-   1953.00 us  B radio Transmission started WlanAck
-   1953.00 us  B state TRANSMITTING (cw=31)
-   1954.00 us  A state RECEIVING (cw=31)
-   1954.74 us  C state RECEIVING (cw=31)
-   2098.00 us  A radio Reception ended: successfully WlanAck
-   2146.00 us  A radio Reception ended: unsuccessfully WlanAck
-   2146.00 us  A state WAIT ACK (cw=31)
-   2164.00 us  A state RETRANSMISSION (cw=63)
-   2257.00 us  B state IDLE (cw=31)
-   2258.74 us  C radio Reception ended: successfully WlanAck
-   2258.74 us  C state IDLE (cw=31)
-   2608.00 us  A radio Transmission started ACKLoss-A-0
-   2608.00 us  A state TRANSMITTING (cw=63)
-   2609.00 us  B state RECEIVING (cw=31)
-   2609.74 us  C state RECEIVING (cw=31)
-   2920.00 us  A state WAIT ACK (cw=63)
-   2921.00 us  B radio Reception ended: successfully ACKLoss-A-0
-   2921.00 us  B state IDLE (cw=31)
-   2921.74 us  C radio Reception ended: successfully ACKLoss-A-0
-   2921.74 us  C state IDLE (cw=31)
-   2921.74 us  C state NAV WAIT (cw=31)
-   2931.00 us  B radio Transmission started WlanAck
-   2931.00 us  B state TRANSMITTING (cw=31)
-   2932.00 us  A state RECEIVING (cw=63)
-   2932.74 us  C state RECEIVING (cw=31)
-   3076.00 us  A radio Reception ended: successfully WlanAck
-   3124.00 us  A radio Reception ended: successfully WlanAck
-   3235.00 us  B state IDLE (cw=31)
-   3236.00 us  A radio Reception ended: successfully WlanAck
-   3236.00 us  A state WAIT ACK (cw=63)
-   3236.00 us  A state IDLE (cw=63)
-   3236.74 us  C radio Reception ended: successfully WlanAck
-   3236.74 us  C state IDLE (cw=31)
+   1530.00 us  A state IDLE (cw=31)
+   1530.00 us  A radio Transmission started RTS
+   1530.00 us  A state TRANSMITTING (cw=31)
+   1531.00 us  B state RECEIVING (cw=31)
+   1531.74 us  C state RECEIVING (cw=31)
+   1802.00 us  A state WAIT CTS (cw=31)
+   1803.00 us  B radio Reception ended: successfully RTS
+   1803.00 us  B state IDLE (cw=31)
+   1803.00 us  B state SIFS (cw=31)
+   1803.74 us  C radio Reception ended: successfully RTS
+   1803.74 us  C state IDLE (cw=31)
+   1803.74 us  C state NAV WAIT (cw=31)
+   1813.00 us  B radio Transmission started CTS
+   1813.00 us  B state TRANSMITTING (cw=31)
+   1814.00 us  A state RECEIVING (cw=31)
+   2117.00 us  B state SIFS (cw=31)
+   2118.00 us  A radio Reception ended: successfully CTS
+   2118.00 us  A state WAIT CTS (cw=31)
+   2118.00 us  A state SIFS (cw=31)
+   2118.74 us  C radio Reception ended: successfully CTS
+   2128.00 us  A radio Transmission started ACKLoss-A-0
+   2128.00 us  A state TRANSMITTING (cw=31)
+   2129.00 us  B state RECEIVING (cw=31)
+   2440.00 us  A state WAIT ACK (cw=31)
+   2441.00 us  B radio Reception ended: successfully ACKLoss-A-0
+   2441.00 us  B state SIFS (cw=31)
+   2441.74 us  C radio Reception ended: successfully ACKLoss-A-0
+   2451.00 us  B radio Transmission started WlanAck
+   2451.00 us  B state TRANSMITTING (cw=31)
+   2452.00 us  A state RECEIVING (cw=31)
+   2755.00 us  B state IDLE (cw=31)
+   2755.74 us  C state RECEIVING (cw=31)
+   2756.00 us  A radio Reception ended: unsuccessfully WlanAck
+   2756.00 us  A state WAIT ACK (cw=31)
+   2756.00 us  A state COLLISION/RX ERROR (cw=31)
+   2756.00 us  A timeout ACK reason=rxerror
+   2756.00 us  A state COLLISION/RX ERROR (cw=63)
+   2756.00 us  A backoff 28 slots ifs=50us end=3366.00us
+   2756.00 us  A state DIFS+BACKOFF (cw=63)
+   2756.74 us  C radio Reception ended: successfully WlanAck
+   2756.74 us  C state IDLE (cw=31)
+   3366.00 us  A state RETRANSMISSION (cw=63)
+   3366.00 us  A radio Transmission started RTS
+   3366.00 us  A state TRANSMITTING (cw=63)
+   3367.00 us  B state RECEIVING (cw=31)
+   3367.74 us  C state RECEIVING (cw=31)
+   3638.00 us  A state WAIT CTS (cw=63)
+   3639.00 us  B radio Reception ended: successfully RTS
+   3639.00 us  B state IDLE (cw=31)
+   3639.00 us  B state SIFS (cw=31)
+   3639.74 us  C radio Reception ended: successfully RTS
+   3639.74 us  C state IDLE (cw=31)
+   3639.74 us  C state NAV WAIT (cw=31)
+   3649.00 us  B radio Transmission started CTS
+   3649.00 us  B state TRANSMITTING (cw=31)
+   3650.00 us  A state RECEIVING (cw=63)
+   3953.00 us  B state SIFS (cw=31)
+   3954.00 us  A radio Reception ended: successfully CTS
+   3954.00 us  A state WAIT CTS (cw=63)
+   3954.00 us  A state SIFS (cw=63)
+   3954.74 us  C radio Reception ended: successfully CTS
+   3964.00 us  A state RETRANSMISSION (cw=63)
+   3964.00 us  A radio Transmission started ACKLoss-A-0
+   3964.00 us  A state TRANSMITTING (cw=63)
+   3965.00 us  B state RECEIVING (cw=31)
+   4276.00 us  A state WAIT ACK (cw=63)
+   4277.00 us  B radio Reception ended: successfully ACKLoss-A-0
+   4277.00 us  B state SIFS (cw=31)
+   4277.75 us  C radio Reception ended: successfully ACKLoss-A-0
+   4287.00 us  B radio Transmission started WlanAck
+   4287.00 us  B state TRANSMITTING (cw=31)
+   4288.01 us  A state RECEIVING (cw=63)
+   4591.00 us  B state IDLE (cw=31)
+   4591.75 us  C state RECEIVING (cw=31)
+   4592.01 us  A radio Reception ended: successfully WlanAck
+   4592.01 us  A state WAIT ACK (cw=63)
+   4592.01 us  A state IDLE (cw=63)
+   4592.01 us  A state IDLE (cw=31)
+   4592.01 us  A queue -
+   4592.75 us  C radio Reception ended: successfully WlanAck
+   4592.75 us  C state IDLE (cw=31)
